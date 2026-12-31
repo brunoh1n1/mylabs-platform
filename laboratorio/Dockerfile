@@ -14,6 +14,9 @@ RUN apt-get update \
 # Nenhum programa com setuid: o aluno não tem por onde virar root.
 RUN find / -xdev -perm /6000 -type f -exec chmod a-s {} +
 
+COPY iam_simular.py /usr/lib/python3/dist-packages/iam_simular.py
+RUN printf '#!/bin/sh\nexec python3 -m iam_simular "$@"\n' > /usr/local/bin/iam-simular && chmod 755 /usr/local/bin/iam-simular
+
 COPY bashrc /etc/skel/.bashrc
 COPY tmux.conf /etc/tmux.conf
 
