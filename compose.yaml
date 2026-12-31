@@ -14,7 +14,7 @@ services:
     environment:
       ENDERECO: ${ENDERECO:-:8080}
     ports: ["${PORTA_LOCAL:-127.0.0.1:8080}:8080"]
-    volumes: [certificados:/data]
+    volumes: ["certificados:/data", "./videos:/videos:ro"]
     networks: [publica, interna]
     depends_on:
       api: {condition: service_healthy}
@@ -29,8 +29,16 @@ services:
       CADASTRO: ${CADASTRO:-aberto}
       CODIGO_CONVITE: ${CODIGO_CONVITE:-}
       COOKIE_SEGURO: ${COOKIE_SEGURO:-nao}
+      GOOGLE_ID: ${GOOGLE_ID:-}
+      GOOGLE_SEGREDO: ${GOOGLE_SEGREDO:-}
+      GITHUB_ID: ${GITHUB_ID:-}
+      GITHUB_SEGREDO: ${GITHUB_SEGREDO:-}
+      LINKEDIN_ID: ${LINKEDIN_ID:-}
+      LINKEDIN_SEGREDO: ${LINKEDIN_SEGREDO:-}
+      DISCORD_ID: ${DISCORD_ID:-}
+      DISCORD_SEGREDO: ${DISCORD_SEGREDO:-}
     volumes: [dados:/dados]
-    networks: [interna, execucao]
+    networks: [interna, execucao, saida]
     depends_on:
       executor: {condition: service_healthy}
     read_only: true
@@ -68,6 +76,7 @@ services:
 
 networks:
   publica:
+  saida:
   interna: {internal: true}
   execucao: {internal: true}
 

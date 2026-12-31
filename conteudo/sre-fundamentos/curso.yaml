@@ -3,9 +3,12 @@ resumo: Meça a confiabilidade com SLO, calcule o orçamento de erro e conduza u
 area: SRE
 nivel: intermediário
 ordem: 4
-aulas:
-  - {slug: slo-e-orcamento, titulo: SLO e orçamento de erro, tipo: leitura, minutos: 10}
-  - {slug: calcule-o-orcamento, titulo: "Lab: calcule o orçamento de erro", tipo: lab, minutos: 25}
-  - {slug: servico-fora-do-ar, titulo: "Lab: serviço fora do ar", tipo: lab, minutos: 30}
-  - {slug: depois-do-incidente, titulo: Depois do incidente, tipo: leitura, minutos: 7}
-  - {slug: revisao, titulo: Revisão, tipo: quiz, minutos: 5}
+modulos:
+  - slug: base
+    titulo: Base
+    aulas:
+      - {slug: slo-e-orcamento, titulo: SLO e orçamento de erro, tipo: leitura}
+      - {slug: calcule-o-orcamento, titulo: "Lab: calcule o orçamento de erro", tipo: lab}
+      - {slug: servico-fora-do-ar, titulo: "Lab: serviço fora do ar", tipo: lab}
+      - {slug: depois-do-incidente, titulo: Depois do incidente, tipo: leitura}
+      - {slug: revisao, titulo: Revisão, tipo: quiz}

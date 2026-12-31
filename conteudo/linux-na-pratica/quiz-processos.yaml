@@ -1,0 +1,21 @@
+perguntas:
+  - pergunta: "O load average de uma máquina de 2 núcleos é `9.1, 4.0, 1.2`. O que isso diz?"
+    opcoes: ["A carga está caindo", "A carga está subindo e já existe fila", "A máquina está ociosa", "Falta memória"]
+    certa: 1
+    explicacao: O primeiro número é o do último minuto. Ele é o maior e passa muito dos 2 núcleos.
+  - pergunta: Por que tentar `kill` antes de `kill -9`?
+    opcoes: ["O `-9` exige root", "O sinal padrão dá tempo de o programa salvar e fechar arquivos", "O `-9` só funciona em zumbis", "O `kill` simples é mais rápido"]
+    certa: 1
+    explicacao: O KILL corta o processo sem que ele saiba, e o trabalho em andamento pode ficar pela metade.
+  - pergunta: Há 200 processos zumbis com o mesmo pai. O que resolve?
+    opcoes: ["`kill -9` em cada zumbi", "Aumentar a memória", "Corrigir ou reiniciar o processo pai", "Limpar o `/tmp`"]
+    certa: 2
+    explicacao: O zumbi já terminou. Falta o pai ler o resultado dele.
+  - pergunta: Você editou `loja.service`, e a mudança não teve efeito ao reiniciar o serviço. O que faltou?
+    opcoes: ["`systemctl daemon-reload`", "`chmod +x loja.service`", "Reiniciar a máquina", "`journalctl -f`"]
+    certa: 0
+    explicacao: O systemd só relê os arquivos de unidade quando você pede.
+  - pergunta: O status mostra `203/EXEC`. Onde você olha primeiro?
+    opcoes: ["Na memória da máquina", "No caminho e na permissão de execução do `ExecStart`", "No firewall", "Na senha do usuário"]
+    certa: 1
+    explicacao: O 203 indica que o systemd nem conseguiu executar o programa indicado.

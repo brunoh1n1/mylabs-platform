@@ -1,0 +1,28 @@
+cenas:
+  - titulo: O terminal sem medo
+    fala: Boas-vindas ao curso Linux na prática. Neste primeiro módulo, você vai se localizar, criar pastas e mover arquivos usando só o teclado.
+  - titulo: Por que o terminal?
+    fala: A tela com botões muda de sistema para sistema. O terminal é quase igual em um servidor na nuvem, em um contêiner ou no seu computador. E tudo o que você digita pode virar um script e se repetir sozinho.
+    pontos: ["Funciona igual em quase todo servidor", "Pode ser repetido e automatizado", "Deixa registro do que foi feito"]
+  - titulo: Uma árvore só
+    fala: No Linux, tudo parte de uma única raiz, a barra. Dentro dela ficam as pastas do sistema. Configurações ficam em etc, registros em var log, e as pastas das pessoas em home.
+    tabela: [["Pasta", "O que guarda"], ["`/etc`", "configurações"], ["`/var/log`", "registros"], ["`/home`", "pastas das pessoas"], ["`/tmp`", "arquivos temporários"]]
+  - titulo: Onde estou? O que há aqui?
+    fala: Três comandos resolvem quase tudo no começo. O primeiro mostra onde você está. O segundo lista o que existe na pasta. O terceiro leva você para outra.
+    terminal: |-
+      $ pwd
+      /home/aluno
+      $ ls
+      entrada  projeto
+      $ cd projeto
+      $ pwd
+      /home/aluno/projeto
+  - titulo: A anatomia de um comando
+    fala: Todo comando segue o mesmo desenho. Primeiro o programa, depois as opções, que mudam o comportamento, e por fim os alvos. Quando você enxerga essas três partes, qualquer comando novo fica legível.
+    fluxo: ["`ls` programa", "`-la` opções", "`/var/log` alvo"]
+  - titulo: Deixe o Tab trabalhar
+    fala: Uma dica que vale o módulo inteiro. Digite as primeiras letras de um arquivo e aperte Tab. O shell completa o nome e evita erro de digitação. Se nada acontecer, aperte duas vezes para ver as opções.
+    pontos: ["`Tab` completa nomes", "`Seta para cima` repete comandos", "`Ctrl` + `R` busca no histórico", "`Ctrl` + `C` cancela"]
+  - titulo: Agora é com você
+    fala: Leia os dois textos do módulo e abra o laboratório. Você vai organizar a pasta de um servidor que alguém deixou bagunçada.
+    pontos: ["Leia sobre caminhos e curingas", "Aprenda a pedir ajuda ao sistema", "Organize o servidor no laboratório"]

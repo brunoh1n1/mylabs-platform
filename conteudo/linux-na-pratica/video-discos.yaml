@@ -1,0 +1,27 @@
+cenas:
+  - titulo: Disco cheio e backup
+    fala: Disco cheio derruba banco de dados, login e site ao mesmo tempo. Neste módulo, você aprende a achar o que ocupa espaço e a fazer um backup que volta de verdade.
+  - titulo: Duas perguntas diferentes
+    fala: O df mostra quanto resta em cada disco. O du mostra quanto cada pasta ocupa. Comece pelo primeiro para saber qual disco encheu, e use o segundo para descer até o culpado.
+    terminal: |-
+      $ df -h /var
+      Filesystem  Size  Used Avail Use% Mounted on
+      /dev/sda2    40G   39G  180M 100% /var
+      $ du -h --max-depth=1 /var | sort -h | tail -2
+      31G /var/log
+      39G /var
+  - titulo: Apaguei e não liberou
+    fala: Você apaga um log enorme e o disco continua cheio. Isso acontece porque um programa ainda está com o arquivo aberto. O espaço só volta quando ele fecha o arquivo ou reinicia.
+    fluxo: ["Nome apagado", "Programa ainda usa", "Reinicia o serviço", "Espaço livre"]
+  - titulo: Um nome é só um ponteiro
+    fala: No Linux, o nome aponta para o conteúdo. Um link simbólico é um atalho para outro nome. É assim que muitas equipes trocam a versão de um site em um instante, apenas mudando para onde o atalho aponta.
+    terminal: |-
+      $ ln -sfn versoes/2.4 atual
+      $ ls -l atual
+      atual -> versoes/2.4
+  - titulo: Backup é o que volta
+    fala: Copiar é metade do trabalho. Um backup que ninguém testou é só uma esperança. Guarde três cópias, em dois tipos de mídia, com uma fora do lugar. E restaure de vez em quando para ter certeza.
+    pontos: ["Três cópias dos dados", "Dois tipos de armazenamento", "Uma cópia fora do local", "Restauração testada"]
+  - titulo: Agora é com você
+    fala: No laboratório, você vai fazer um backup, conferir a integridade, perder os dados de propósito e trazer tudo de volta.
+    pontos: ["Compacte e confira", "Perca os dados", "Restaure e compare"]

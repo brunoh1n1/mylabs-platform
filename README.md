@@ -4,11 +4,14 @@ Plataforma de código aberto para aprender tecnologia **praticando**: cursos em 
 
 - **Terminal de verdade**, sem instalar nada. Cai a conexão e o trabalho continua lá.
 - **Verificação por tarefa**, com dica e solução.
+- **Vídeo curto em cada módulo**, narrado e com terminal animado, gerado a partir de um roteiro em YAML.
+- **Trilhas** que ordenam os cursos até um objetivo.
+- **Pontos, níveis, sequência de dias, medalhas e ranking**, com a opção de não aparecer.
 - **Quizzes, progresso e certificado** com código que qualquer pessoa confere.
 - **Conteúdo em YAML e Markdown**: um curso novo é um pull request, sem mexer em código.
-- **Pouco dado pessoal**: só usuário, senha embaralhada e progresso. Não pede e-mail.
+- **Pouco dado pessoal**: só usuário, senha embaralhada e progresso. Não pede e-mail, nem quando a pessoa entra com [Google, GitHub, LinkedIn ou Discord](docs/redes-sociais.md).
 
-Já vêm 7 cursos e 14 laboratórios: Linux, Git, automação para DevOps, SRE, cibersegurança, IAM na nuvem e AIOps.
+Já vêm 7 cursos: Linux, Git, automação para DevOps, SRE, cibersegurança, IAM na nuvem e AIOps.
 
 ## Rodar no seu computador
 
@@ -20,7 +23,7 @@ echo "EXECUTOR_TOKEN=$(openssl rand -hex 32)" > .env
 docker compose up -d --build --wait
 ```
 
-Abra http://localhost:8080 e crie sua conta. Para virar administrador e ver o painel:
+Abra http://localhost:8080 e crie sua conta. Para baixar os vídeos, rode `scripts/baixar_videos.sh`. Para virar administrador e ver o painel:
 
 ```bash
 docker compose exec api python -m app.admin promover SEU_USUARIO
@@ -38,6 +41,10 @@ docker compose exec api python -m app.admin promover SEU_USUARIO
 | `laboratorio` | a imagem que cada aluno recebe |
 
 Quando alguém clica em **Iniciar laboratório**, o executor cria um contêiner e roda o `preparar` do lab. Ao clicar em **Verificar tarefas**, cada `verificar` roda como root dentro desse contêiner, e o código de saída `0` significa tarefa cumprida. No fim do prazo, o contêiner é apagado.
+
+### Pontos
+
+Cada origem vale uma vez só, então refazer não soma: vídeo e leitura 10, quiz 30, tarefa de laboratório 20 (ou 5, se a pessoa abriu a solução), curso 200, trilha 500. As regras estão em [`api/app/jogo.py`](api/app/jogo.py).
 
 ### Isolamento
 
@@ -67,11 +74,12 @@ EXECUTOR_TOKEN=...
 docker compose pull && docker compose up -d --wait
 ```
 
-O certificado HTTPS é emitido sozinho. `scripts/atualizar.sh` traz a versão nova e `scripts/backup.sh` copia o banco. Agende os dois.
+O certificado HTTPS é emitido sozinho. `scripts/atualizar.sh` traz a versão nova e os vídeos, e `scripts/backup.sh` copia o banco. Agende os dois.
 
 | Variável | Para quê |
 |---|---|
 | `CADASTRO` | `aberto`, `convite` (exige `CODIGO_CONVITE`) ou `fechado` |
+| `GOOGLE_ID`, `GOOGLE_SEGREDO` e outros | [entrar com redes sociais](docs/redes-sociais.md) |
 | `LAB_MAX_SESSOES` | quantos labs ao mesmo tempo |
 | `LAB_MEMORIA_MB`, `LAB_CPUS` | limite de cada lab |
 

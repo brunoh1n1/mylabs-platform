@@ -3,8 +3,11 @@ resumo: Reduza o ruído dos alertas e detecte anomalias com um código que você
 area: AIOps
 nivel: avançado
 ordem: 7
-aulas:
-  - {slug: do-alerta-a-causa, titulo: Do alerta à causa, tipo: leitura, minutos: 9}
-  - {slug: agrupe-os-alertas, titulo: "Lab: agrupe os alertas", tipo: lab, minutos: 25}
-  - {slug: detecte-anomalias, titulo: "Lab: detecte anomalias", tipo: lab, minutos: 35}
-  - {slug: revisao, titulo: Revisão, tipo: quiz, minutos: 5}
+modulos:
+  - slug: base
+    titulo: Base
+    aulas:
+      - {slug: do-alerta-a-causa, titulo: Do alerta à causa, tipo: leitura}
+      - {slug: agrupe-os-alertas, titulo: "Lab: agrupe os alertas", tipo: lab}
+      - {slug: detecte-anomalias, titulo: "Lab: detecte anomalias", tipo: lab}
+      - {slug: revisao, titulo: Revisão, tipo: quiz}

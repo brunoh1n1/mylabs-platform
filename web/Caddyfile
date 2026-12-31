@@ -23,6 +23,11 @@
 		}
 		reverse_proxy api:8000
 	}
+	handle_path /videos/* {
+		root * /videos
+		header Cache-Control "public, max-age=3600"
+		file_server
+	}
 	handle {
 		root * /srv
 		@fixos path /assets/*

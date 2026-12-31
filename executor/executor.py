@@ -41,6 +41,7 @@ def configuracao(expira: int) -> dict:
         "NetworkMode": "none",
         "ReadonlyRootfs": True,
         "Tmpfs": {
+            "/opt/lab": "rw,exec,nosuid,nodev,size=8m,mode=0755",
             "/home/aluno": "rw,exec,nosuid,nodev,size=48m,uid=1000,gid=1000,mode=0755",
             "/tmp": "rw,exec,nosuid,nodev,size=16m,mode=1777",
             "/srv": "rw,exec,nosuid,nodev,size=16m,mode=0755",

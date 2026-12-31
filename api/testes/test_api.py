@@ -100,7 +100,7 @@ def test_lab(ana):
     assert ana.post(LAB).json()["restam"] > 60
     ana.estado["codigos"] = [0, 1, 0, 0]
     r = ana.post("/api/lab/verificar").json()
-    assert r == {"tarefas": [True, False, True, True], "concluido": False}
+    assert r["tarefas"] == [True, False, True, True] and not r["concluido"]
     assert ana.post("/api/lab/verificar").json()["concluido"]
     assert "linux-na-pratica/organize-o-servidor" in ana.get("/api/eu").json()["feitas"]
 

@@ -1,0 +1,23 @@
+cenas:
+  - titulo: Projeto final
+    fala: Chegou a hora de juntar tudo. Neste último módulo, você assume um servidor com vários problemas ao mesmo tempo, como acontece na vida real.
+  - titulo: Um método vale mais que um comando
+    fala: Diante de um problema novo, siga sempre as mesmas etapas. Observe, levante uma hipótese, teste, corrija uma coisa só e confira. Pular etapas parece rápido, mas costuma dobrar o tempo.
+    fluxo: ["Observe", "Hipótese", "Teste", "Corrija", "Confira"]
+  - titulo: O primeiro minuto
+    fala: Ao entrar em uma máquina desconhecida, estes comandos dão o retrato geral. Há quanto tempo está ligada, quanto resta de disco e de memória, e quem está gastando processador.
+    terminal: |-
+      $ uptime
+      09:14 up 41 days, load average: 0.42, 0.51, 0.60
+      $ df -h /
+      /dev/sda1   40G   38G  2.0G  95% /
+      $ free -h | head -2
+  - titulo: O que mudou?
+    fala: Se funcionava ontem e hoje não, alguma coisa mudou. Uma versão nova, uma configuração, um certificado que venceu, um disco que encheu. Procure a mudança antes de procurar o defeito.
+    pontos: ["Arquivos alterados nas últimas horas", "Última publicação", "Datas de validade", "Crescimento de disco"]
+  - titulo: Deixe rastro
+    fala: Anote o que você viu e o que alterou, com o horário. Faça cópia antes de editar. Quem assumir o plantão depois de você, talvez você mesmo, vai agradecer.
+    pontos: ["Copie antes de editar", "Mude uma coisa por vez", "Anote com horário"]
+  - titulo: Agora é com você
+    fala: São seis tarefas, sem roteiro pronto. Tudo o que você precisa já foi visto no curso. Boa sorte, e aproveite o caminho.
+    pontos: ["Sem passo a passo", "Volte aos textos quando precisar", "A revisão libera o certificado"]

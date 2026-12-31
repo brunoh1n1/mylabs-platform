@@ -1,0 +1,21 @@
+perguntas:
+  - pergunta: Uma conta chamada `backup2` tem UID 0. O que isso significa?
+    opcoes: ["É uma conta comum de serviço", "Ela tem os mesmos poderes do root", "Está desativada", "Só pode ler arquivos"]
+    certa: 1
+    explicacao: O sistema decide pelo número. Qualquer conta com UID 0 é root.
+  - pergunta: O que acontece ao rodar `usermod -G docker ana`, sem o `-a`?
+    opcoes: ["Ana entra no grupo docker e mantém os outros", "Ana fica só com o grupo docker entre os complementares", "O comando falha", "O grupo docker é apagado"]
+    certa: 1
+    explicacao: Sem o `-a`, a lista de grupos complementares é substituída.
+  - pergunta: Uma pasta tem permissão `2770` e grupo `projeto`. Que grupo terá um arquivo criado ali por Ana?
+    opcoes: ["O grupo principal de Ana", "root", "projeto", "Nenhum"]
+    certa: 2
+    explicacao: O 2 na frente é o setgid, que faz os novos arquivos herdarem o grupo da pasta.
+  - pergunta: Com `umask 077`, com que permissão nasce um arquivo novo?
+    opcoes: ["600", "644", "700", "777"]
+    certa: 0
+    explicacao: O arquivo parte de 666, e a umask retira tudo do grupo e dos outros.
+  - pergunta: Por que o serviço web roda com uma conta própria?
+    opcoes: ["Para ficar mais rápido", "Para aparecer no ranking de processos", "Para limitar o que um invasor alcança se o serviço for comprometido", "Porque o Linux exige"]
+    certa: 2
+    explicacao: Quem compromete o serviço herda apenas as permissões daquela conta.

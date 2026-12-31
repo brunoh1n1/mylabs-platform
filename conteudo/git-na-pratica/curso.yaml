@@ -3,8 +3,11 @@ resumo: Do primeiro commit ao conflito resolvido, entendendo o que o Git guarda 
 area: DevOps
 nivel: iniciante
 ordem: 2
-aulas:
-  - {slug: como-o-git-pensa, titulo: Como o Git pensa, tipo: leitura, minutos: 8}
-  - {slug: primeiro-repositorio, titulo: "Lab: primeiro repositório", tipo: lab, minutos: 20}
-  - {slug: resolva-o-conflito, titulo: "Lab: resolva o conflito", tipo: lab, minutos: 25}
-  - {slug: revisao, titulo: Revisão, tipo: quiz, minutos: 5}
+modulos:
+  - slug: base
+    titulo: Base
+    aulas:
+      - {slug: como-o-git-pensa, titulo: Como o Git pensa, tipo: leitura}
+      - {slug: primeiro-repositorio, titulo: "Lab: primeiro repositório", tipo: lab}
+      - {slug: resolva-o-conflito, titulo: "Lab: resolva o conflito", tipo: lab}
+      - {slug: revisao, titulo: Revisão, tipo: quiz}

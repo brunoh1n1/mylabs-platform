@@ -1,0 +1,22 @@
+cenas:
+  - titulo: Rede e acesso remoto
+    fala: O site não abre. É o servidor, a rede ou o nome? Neste módulo, você aprende a responder em poucos comandos e a acessar máquinas com segurança.
+  - titulo: O caminho de uma página
+    fala: Antes de a página aparecer, três coisas precisam dar certo. O nome vira um endereço IP. A conexão chega até uma porta. E o programa atrás dela responde.
+    fluxo: ["Nome vira IP", "Porta aceita conexão", "Programa responde"]
+  - titulo: Teste uma camada por vez
+    fala: Faça as perguntas nessa mesma ordem. O nome resolve? A porta aceita? A resposta está certa? A primeira que falhar mostra onde procurar.
+    terminal: |-
+      $ getent hosts loja.exemplo.com
+      203.0.113.10    loja.exemplo.com
+      $ curl -sI https://loja.exemplo.com | head -1
+      HTTP/2 502
+  - titulo: Recusou ou sumiu?
+    fala: A mensagem de erro já é um diagnóstico. Conexão recusada quer dizer que a máquina respondeu, mas não há programa naquela porta. Tempo esgotado sugere um firewall ou uma rota com problema.
+    tabela: [["Mensagem", "Olhe primeiro"], ["Connection refused", "o serviço está no ar?"], ["Connection timed out", "firewall ou rota"], ["Could not resolve host", "DNS"]]
+  - titulo: Entrar com chave
+    fala: Para acessar servidores, troque a senha por um par de chaves. A pública vai para o servidor. A privada nunca sai do seu computador. Mesmo que alguém invada o servidor, não descobre a sua chave.
+    fluxo: ["Chave privada com você", "SSH", "Chave pública no servidor"]
+  - titulo: Agora é com você
+    fala: No laboratório, você vai diagnosticar serviços locais, criar a sua chave e deixar os acessos organizados.
+    pontos: ["Descubra qual serviço responde", "Crie uma chave forte", "Escreva o arquivo de configuração"]

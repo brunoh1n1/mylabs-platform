@@ -1,0 +1,43 @@
+texto: |
+  A pasta `~/clinica` guarda agendas e um banco SQLite. Não existe backup. Você vai criar um, provar que ele funciona e publicar uma versão nova sem susto.
+preparar: |
+  mkdir -p clinica/agendas backup site/versoes/{1.0,1.1} && cd clinica
+  for m in 01 02 03; do for d in 05 12 19; do echo "2026-$m-$d;consulta;sala $((RANDOM % 4 + 1))" > agendas/2026-$m-$d.txt; done; done
+  chmod 640 agendas/*.txt
+  python3 - <<'PY'
+  import sqlite3
+  c = sqlite3.connect("clinica.db")
+  c.execute("CREATE TABLE pacientes (id INTEGER PRIMARY KEY, nome TEXT)")
+  c.executemany("INSERT INTO pacientes (nome) VALUES (?)", [(f"Paciente {i:03d}",) for i in range(1, 151)])
+  c.commit()
+  PY
+  echo "versão 1.0" > ../site/versoes/1.0/index.html; echo "versão 1.1" > ../site/versoes/1.1/index.html
+  ln -s versoes/1.0 ../site/atual
+  mkdir -p /opt/lab && tar -cf /opt/lab/original.tar -C /home/aluno clinica && chmod 700 /opt/lab
+  chown -R aluno:aluno /home/aluno/{clinica,backup,site}; chown -h aluno:aluno /home/aluno/site/atual
+tarefas:
+  - titulo: Copie o banco com segurança
+    enunciado: Gere `~/backup/clinica.db` com o comando de backup do próprio SQLite, não com `cp`.
+    dica: "`sqlite3 origem.db \".backup destino.db\"`"
+    solucao: sqlite3 ~/clinica/clinica.db ".backup $HOME/backup/clinica.db"
+    verificar: '[ -s $CASA/backup/clinica.db ] && [ "$(sqlite3 $CASA/backup/clinica.db "SELECT COUNT(*) FROM pacientes")" = 150 ]'
+  - titulo: Compacte as agendas
+    enunciado: Crie `~/backup/agendas.tar.gz` com a pasta `agendas`. Ao listar, os caminhos devem começar em `agendas/`, e não em `home/`.
+    dica: Use `-C ~/clinica` antes do nome da pasta.
+    solucao: tar -czf ~/backup/agendas.tar.gz -C ~/clinica agendas
+    verificar: '[ "$(tar -tzf $CASA/backup/agendas.tar.gz | grep -c "^agendas/2026-.*txt$")" = 9 ]'
+  - titulo: Registre a integridade
+    enunciado: Dentro de `~/backup`, gere `SOMAS` com o SHA-256 dos dois arquivos. `sha256sum -c SOMAS` deve passar a partir daquela pasta.
+    dica: Entre na pasta antes de gerar, para que os nomes fiquem relativos.
+    solucao: cd ~/backup && sha256sum clinica.db agendas.tar.gz > SOMAS
+    verificar: 'cd $CASA/backup && [ "$(grep -c . SOMAS)" = 2 ] && sha256sum -c SOMAS'
+  - titulo: Ensaie a restauração
+    enunciado: Restaure as agendas em `~/ensaio`, sem mexer no original. No fim, `diff -r ~/clinica/agendas ~/ensaio/agendas` não deve mostrar nada.
+    dica: Crie a pasta e extraia nela com `-C`.
+    solucao: mkdir -p ~/ensaio && tar -xzf ~/backup/agendas.tar.gz -C ~/ensaio
+    verificar: 'diff -r $CASA/clinica/agendas $CASA/ensaio/agendas && [ "$(ls $CASA/ensaio/agendas | wc -l)" = 9 ]'
+  - titulo: Publique a versão nova
+    enunciado: Em `~/site`, faça o link simbólico `atual` apontar para `versoes/1.1`. Nada deve ser copiado nem criado dentro de `versoes`.
+    dica: Repare no `-n` de `ln -sfn`. Sem ele, o link vai parar dentro da pasta antiga.
+    solucao: cd ~/site && ln -sfn versoes/1.1 atual
+    verificar: '[ "$(readlink $CASA/site/atual)" = versoes/1.1 ] && [ -z "$(find $CASA/site/versoes -type l)" ]'

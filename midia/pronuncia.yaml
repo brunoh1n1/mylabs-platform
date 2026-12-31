@@ -1,0 +1,82 @@
+# Como a voz deve ler cada termo. A legenda continua com a grafia correta.
+SRE: esse erre é
+SLO: esse ele ó
+SLOs: esse ele ós
+SLI: esse ele i
+SLA: esse ele á
+SSH: esse esse agá
+HTTP: agá tê tê pê
+HTTPS: agá tê tê pê esse
+DNS: dê ene esse
+TLS: tê ele esse
+TCP: tê cê pê
+UDP: u dê pê
+IP: i pê
+IPs: i pês
+API: á pê i
+APIs: á pê is
+CPU: cê pê u
+IAM: ái-ém
+AWS: á dáblio esse
+ARN: á erre ene
+MFA: eme efe á
+CI: cê i
+CD: cê dê
+PID: pê i dê
+UID: u i dê
+SUID: esse u i dê
+JSON: djêisson
+YAML: iâmel
+CSV: cê esse vê
+MTTR: eme tê tê erre
+RAG: rég
+LLM: ele ele eme
+AIOps: ei-ai-óps
+DevOps: dévóps
+MyLabs: mai lébs
+Git: guít
+GitHub: guít rãb
+Linux: línucs
+Docker: dóquer
+Dockerfile: dóquer fáil
+Kubernetes: cubernétis
+Bash: béch
+bash: béch
+shell: chél
+script: iscrípti
+scripts: iscríptis
+root: rút
+log: lógui
+logs: lóguis
+commit: comít
+commits: comíts
+branch: brântch
+branches: brântches
+merge: mârdj
+rebase: ribêis
+pull request: pul ricuést
+pipeline: páip láin
+deploy: diplói
+rollback: rôu béc
+backup: bécap
+cache: quéche
+firewall: fáier uól
+chmod: tchê mód
+chown: tchê ôun
+grep: grép
+awk: ók
+sed: séd
+sudo: su dú
+systemd: sístem dí
+cron: cróun
+hash: réch
+token: tôuquen
+tokens: tôuquens
+online: onláin
+prompt: prômpt
+runbook: rân buk
+postmortem: pôust mórtem
+bucket: bâquet
+policy: pólici
+role: rôul
+roles: rôuls

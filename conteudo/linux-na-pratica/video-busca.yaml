@@ -1,0 +1,30 @@
+cenas:
+  - titulo: Achar e transformar
+    fala: Neste módulo, você vai encontrar qualquer arquivo no sistema e alterar centenas deles de uma vez, sem abrir um por um.
+  - titulo: O `find` faz perguntas
+    fala: O find percorre uma pasta inteira e testa cada arquivo. Você combina condições. Tipo, nome, tamanho, idade, dono, permissão. Só passa quem atende a todas.
+    tabela: [["Condição", "Encontra"], ["`-name '*.log'`", "pelo nome"], ["`-size +100M`", "maiores que 100 MB"], ["`-mtime +30`", "alterados há mais de 30 dias"], ["`-perm 777`", "abertos para todos"]]
+  - titulo: Primeiro mostre, depois aja
+    fala: Siga sempre esta ordem. Rode a busca sozinha e confira a lista. Só então acrescente a ação. Com delete no final, não existe volta.
+    terminal: |-
+      $ find logs -name '*.log' -mtime +30
+      logs/web-antigo.log
+      logs/api-antigo.log
+      $ find logs -name '*.log' -mtime +30 -delete
+      $ ls logs
+      web.log
+  - titulo: O `sed` troca texto
+    fala: O sed lê o arquivo linha por linha e aplica uma troca. Sem a opção i, ele só mostra o resultado na tela, e isso é ótimo para conferir. Com a opção i, ele grava no próprio arquivo.
+    terminal: |-
+      $ sed 's/porta=80$/porta=8080/' app.conf
+      nome=loja
+      porta=8080
+      $ sed -i.bak 's/porta=80$/porta=8080/' app.conf
+  - titulo: O `awk` entende colunas
+    fala: O awk divide cada linha em colunas e permite fazer contas. Aqui, ele soma a terceira coluna do arquivo e mostra o total no final. É uma planilha dentro do terminal.
+    terminal: |-
+      $ awk -F, '{ total += $3 } END { print total }' vendas.csv
+      18420
+  - titulo: Agora é com você
+    fala: No laboratório, você vai limpar arquivos antigos, corrigir uma configuração repetida em vários lugares e tirar um relatório de um arquivo de vendas.
+    pontos: ["Procure antes de apagar", "Teste a troca sem gravar", "Confira o total"]

@@ -1,0 +1,21 @@
+perguntas:
+  - pergunta: "O que há de errado em `find logs -delete -name '*.tmp'`?"
+    opcoes: ["Falta `-type f`", "Apaga tudo, porque a ação vem antes da condição", "O `find` não apaga arquivos", "Nada"]
+    certa: 1
+    explicacao: O `find` avalia da esquerda para a direita. A ação deve ficar no fim.
+  - pergunta: "Por que usar aspas em `-name '*.log'`?"
+    opcoes: ["Para o shell não trocar o curinga antes de chamar o `find`", "Para aceitar maiúsculas", "Porque o ponto é especial", "Só por estilo"]
+    certa: 0
+    explicacao: Sem aspas, o shell expande o curinga com os nomes da pasta atual, e a busca muda.
+  - pergunta: "Um arquivo tem `tempo=180` e `porta=80`. O que faz `sed 's/80/8080/'`?"
+    opcoes: ["Altera só a porta", "Altera as duas linhas", "Não altera nada", "Dá erro"]
+    certa: 1
+    explicacao: O padrão aparece nas duas linhas. Use `s/^porta=80$/porta=8080/`.
+  - pergunta: No `awk`, quando roda o bloco `END`?
+    opcoes: ["Antes da primeira linha", "A cada linha", "Depois da última linha", "Só se houver erro"]
+    certa: 2
+    explicacao: Por isso ele é o lugar certo para imprimir totais.
+  - pergunta: Algo quebrou há 20 minutos. Que comando ajuda a achar a configuração alterada?
+    opcoes: ["`find /etc -type f -mmin -60`", "`find /etc -size +60`", "`locate etc`", "`which etc`"]
+    certa: 0
+    explicacao: O `-mmin -60` lista o que foi alterado na última hora.

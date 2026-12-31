@@ -1,0 +1,49 @@
+texto: |
+  Você assumiu a pasta `~/loja`, com arquivos esquecidos, uma configuração desatualizada em vários lugares e um CSV de vendas que ninguém somou.
+
+  Comece com `find ~/loja -type f | head -20`
+preparar: |
+  mkdir -p loja/{logs,conf/filiais,cache/imagens} && cd loja
+  for i in $(seq 1 8); do echo "log $i" > logs/atual-$i.log; echo "log $i" > logs/velho-$i.log; touch -d "$((30 + i * 5)) days ago" logs/velho-$i.log; done
+  echo "não apagar" > logs/LEIA.txt; touch -d "90 days ago" logs/LEIA.txt
+  for c in centro norte sul leste; do printf '[banco]\nservidor=10.0.0.5\nporta=5432\n[cache]\nservidor=10.0.0.50\nporta=6379\n' > conf/filiais/$c.ini; done
+  head -c 3000000 /dev/zero > "cache/imagens/capa antiga.bin"; head -c 200000 /dev/zero > cache/imagens/logo.bin
+  python3 - > vendas.csv <<'PY'
+  import random
+  r = random.Random(21)
+  print("data,loja,valor")
+  for d in range(1, 29):
+      for l in ("centro", "norte", "sul", "leste"):
+          print(f"2026-02-{d:02d},{l},{r.randint(80, 900)}")
+  PY
+  chown -R aluno:aluno /home/aluno/loja
+tarefas:
+  - titulo: Remova os logs antigos
+    enunciado: Apague de `~/loja/logs` os arquivos `.log` alterados há **mais de 30 dias**. O `LEIA.txt` e os logs atuais devem ficar.
+    dica: Combine `-name '*.log'` com `-mtime +30`. Rode sem `-delete` primeiro.
+    solucao: find ~/loja/logs -name '*.log' -mtime +30 -delete
+    verificar: '[ "$(ls $CASA/loja/logs/atual-*.log | wc -l)" = 8 ] && [ -f $CASA/loja/logs/LEIA.txt ] && ! ls $CASA/loja/logs/velho-* 2>/dev/null'
+  - titulo: Ache o arquivo pesado
+    enunciado: Grave em `~/pesado.txt` o caminho completo do único arquivo de `~/loja` com mais de 1 MB.
+    dica: "`find ~/loja -type f -size +1M`"
+    solucao: find ~/loja -type f -size +1M > ~/pesado.txt
+    verificar: '[ "$(cat $CASA/pesado.txt)" = "$CASA/loja/cache/imagens/capa antiga.bin" ]'
+  - titulo: Atualize o banco em todas as filiais
+    enunciado: O banco mudou para `10.0.0.9`. Troque `10.0.0.5` em todos os `.ini` de `~/loja/conf/filiais`, **sem alterar** o servidor de cache `10.0.0.50`.
+    dica: O `$` no fim do padrão exige que a linha termine ali. E o ponto precisa de barra invertida.
+    solucao: sed -i 's/^servidor=10\.0\.0\.5$/servidor=10.0.0.9/' ~/loja/conf/filiais/*.ini
+    verificar: |
+      cd $CASA/loja/conf/filiais
+      [ "$(grep -lx 'servidor=10.0.0.9' *.ini | wc -l)" = 4 ] && [ "$(grep -lx 'servidor=10.0.0.50' *.ini | wc -l)" = 4 ] && ! grep -qx 'servidor=10.0.0.5' *.ini
+  - titulo: Mude só a porta do banco
+    enunciado: Nos mesmos arquivos, a porta do `[banco]` passa a ser `5433`. A do `[cache]` continua `6379`.
+    dica: Aqui basta casar o valor atual inteiro, `porta=5432`. Se as portas fossem iguais, você limitaria a troca à seção.
+    solucao: sed -i 's/^porta=5432$/porta=5433/' ~/loja/conf/filiais/*.ini
+    verificar: |
+      cd $CASA/loja/conf/filiais
+      for f in centro norte sul leste; do [ "$(grep -A2 banco $f.ini | tail -1)" = porta=5433 ] && [ "$(grep -A2 cache $f.ini | tail -1)" = porta=6379 ] || exit 1; done
+  - titulo: Some as vendas por loja
+    enunciado: "Gere `~/totais.txt` com uma linha por loja, no formato `loja total`, da que mais vendeu para a que menos vendeu."
+    dica: "Acumule com `soma[$2] += $3`, imprima no `END` e ordene com `sort -k2 -rn`."
+    solucao: awk -F, 'NR > 1 { soma[$2] += $3 } END { for (l in soma) print l, soma[l] }' ~/loja/vendas.csv | sort -k2 -rn > ~/totais.txt
+    verificar: diff -q <(awk -F, 'NR > 1 { s[$2] += $3 } END { for (l in s) print l, s[l] }' $CASA/loja/vendas.csv | sort -k2 -rn) $CASA/totais.txt

@@ -3,8 +3,11 @@ resumo: Reduza a superfície de ataque, encontre segredos expostos e reconstrua 
 area: Cibersegurança
 nivel: intermediário
 ordem: 5
-aulas:
-  - {slug: superficie-de-ataque, titulo: Superfície de ataque, tipo: leitura, minutos: 8}
-  - {slug: segredos-expostos, titulo: "Lab: segredos expostos", tipo: lab, minutos: 25}
-  - {slug: investigue-o-acesso, titulo: "Lab: investigue o acesso", tipo: lab, minutos: 30}
-  - {slug: revisao, titulo: Revisão, tipo: quiz, minutos: 5}
+modulos:
+  - slug: base
+    titulo: Base
+    aulas:
+      - {slug: superficie-de-ataque, titulo: Superfície de ataque, tipo: leitura}
+      - {slug: segredos-expostos, titulo: "Lab: segredos expostos", tipo: lab}
+      - {slug: investigue-o-acesso, titulo: "Lab: investigue o acesso", tipo: lab}
+      - {slug: revisao, titulo: Revisão, tipo: quiz}

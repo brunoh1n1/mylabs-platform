@@ -1,0 +1,92 @@
+{
+ "linux-na-pratica/video-busca": {
+  "arquivos": {
+   "jpg": "422f22284b6d883f222ff3b0a720c22a4c01ddc14434a785ba809f98e6f2e582",
+   "mp4": "67abfcec34163a2a5da0f362bf731c816741575a59229536427ebd9524c81f5f",
+   "vtt": "c206c58542f32d6a679b8740a294970f6df30cf7b7d56afccdc84a12f9f7b4e0"
+  },
+  "assinatura": "34ba27242ef75ac0",
+  "segundos": 59
+ },
+ "linux-na-pratica/video-discos": {
+  "arquivos": {
+   "jpg": "f6e6d38929c4e48a992d59b3c4122bd6c4193e191b69ea8e9f3a1322c8d1c648",
+   "mp4": "8e6ab1a73d529d231a0b6d6f79415670edc401ef6ba58fd78dd54a5b5e0287b7",
+   "vtt": "bb96a6041e0b4539c08bbabac8713b157671ec1dff7964d819a16b7bfed15827"
+  },
+  "assinatura": "7460ec4b18d2049d",
+  "segundos": 62
+ },
+ "linux-na-pratica/video-manutencao": {
+  "arquivos": {
+   "jpg": "5af734f649e16afb1fd14b2322ff7508dd07a8e434b4cf3d92cc5f8d49f7d24f",
+   "mp4": "b215434ff28b6ac2aa621b67aa0d00807f2f74defb26ad1c9c30315cb3a94fd7",
+   "vtt": "d3f7c68307e6ecad7cf343d6f5420a51c23b30776acdd8c053d0c52a705f43b3"
+  },
+  "assinatura": "585feef78d9be487",
+  "segundos": 64
+ },
+ "linux-na-pratica/video-permissoes": {
+  "arquivos": {
+   "jpg": "c706f434f1919d6d78a5a458abb610526b9dfb33e8e8fc5abc11f0dee6c92cc6",
+   "mp4": "6b608ad8383f0200e9326ed2858ad4dff9d93c55422dc83f1923c927273caa17",
+   "vtt": "3b9f121cbf764e6d4dfde096adb7743ba182dae8b83061eff49f6d5f921143be"
+  },
+  "assinatura": "ac1a5b5e035157a6",
+  "segundos": 48
+ },
+ "linux-na-pratica/video-processos": {
+  "arquivos": {
+   "jpg": "05c7770aecc814ea6a9a6fce3bb13cb6714f87a51c7d8dc939dd4cf0089747b7",
+   "mp4": "7a57810304b24be8e018b285c091dcf13cde6360495d3de301d29c4fa952e17d",
+   "vtt": "3cea6f6d037362b8e58f42673adc0587e5a250f9376646aafb2432ef23790354"
+  },
+  "assinatura": "43a9b62ce156234b",
+  "segundos": 62
+ },
+ "linux-na-pratica/video-projeto": {
+  "arquivos": {
+   "jpg": "7e279a556d44b5f1f9487b09559b6432971ddb7ac784e155e17042b0d51c8c85",
+   "mp4": "5a6c41fcb5cebbe465f60274002e240ab7419645a775877a2adadc6c627786be",
+   "vtt": "7e332907b2d8b88b525ff291c90422bb164b9876a336ed7f18476fb4f15321c5"
+  },
+  "assinatura": "f42477eb35ea1db9",
+  "segundos": 61
+ },
+ "linux-na-pratica/video-rede": {
+  "arquivos": {
+   "jpg": "32a0523d1eb3b13b39561a2e31f0afa15ee6b5b7dc4335a6f66ec0072beab36c",
+   "mp4": "9e1308fba5423e5c058a521d2cc7d1e35d12b25625ba2b8407cd7be6e507c660",
+   "vtt": "7bc7a4bd9dfe498e5688bc47d8f9ae543f63158f1566b284a0be89caadfded70"
+  },
+  "assinatura": "8251ab5550d6e27d",
+  "segundos": 61
+ },
+ "linux-na-pratica/video-scripts": {
+  "arquivos": {
+   "jpg": "0a86bf04b7a8c8f1a02be3f376a8727bb418e70df77a33b5f6eaf582cab57714",
+   "mp4": "25cb56951a2d759247dd0821cf624e922a535ef86d358e4590c77b1fead356db",
+   "vtt": "ebb74e4764f5626b07382998ff08b8d2a7e6660b93543c4aa864b857dd51df75"
+  },
+  "assinatura": "9dd5a2a6b0896e73",
+  "segundos": 60
+ },
+ "linux-na-pratica/video-terminal": {
+  "arquivos": {
+   "jpg": "1048901e6770ad308c3d557d14009f64bba221d58f32bd9ee4270876ad1561a8",
+   "mp4": "26be6a0f8f68e88ccc0d5fba18f64c46e6983911159d9cec7c94c71627739311",
+   "vtt": "29e4e50063d9b2960435ba7d126fcebf97aa23cc4f83210f2821038f6b6c98d5"
+  },
+  "assinatura": "08db2b101f8423da",
+  "segundos": 76
+ },
+ "linux-na-pratica/video-texto": {
+  "arquivos": {
+   "jpg": "2529b6acd410615d9497b1145e606d2a04f2dccda359d3e3b198cb0757cc1ea9",
+   "mp4": "e17e5ceed6ad1f39a39999231056b9afc8ab4751eff990bc6ba66539017459a2",
+   "vtt": "2774c41802d43d8dfafae6d7c72877c49ad39deafe1d52cd30582acc1f29c800"
+  },
+  "assinatura": "48544e701801eaf4",
+  "segundos": 63
+ }
+}

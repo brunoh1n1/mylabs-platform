@@ -21,3 +21,8 @@ def test_resposta_certa_nao_fica_sempre_no_mesmo_lugar():
         for a in c.aulas.values():
             if a.tipo == "quiz":
                 assert len({p["certa"] for p in a.perguntas}) > 1, f"{c.slug}/{a.slug}"
+
+
+def test_carga_horaria_sai_do_conteudo():
+    texto = "palavra " * 1400 + "\n```bash\nls\n```\n" * 3
+    assert conteudo.minutos_de_leitura(texto) == 13

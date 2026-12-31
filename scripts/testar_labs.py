@@ -21,7 +21,7 @@ from executor import Executor  # noqa: E402
 
 COMO_ALUNO = (
     "export S; exec setpriv --reuid=1000 --regid=1000 --clear-groups"
-    ' env HOME=/home/aluno USER=aluno bash -c "$S"'
+    " env HOME=/home/aluno USER=aluno bash -c 'eval \"$S\"'"
 )
 
 

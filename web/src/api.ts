@@ -1,21 +1,35 @@
-export type Tipo = 'leitura' | 'quiz' | 'lab';
-export interface ResumoAula { slug: string; titulo: string; tipo: Tipo; minutos: number }
+export type Tipo = 'video' | 'leitura' | 'quiz' | 'lab';
+export interface ResumoAula { slug: string; titulo: string; tipo: Tipo; minutos: number; modulo: string; pontos: number }
 export interface Curso {
   slug: string; titulo: string; resumo: string; area: string; nivel: string;
-  minutos: number; labs: number; aulas: ResumoAula[];
+  minutos: number; labs: number; pontos: number;
+  modulos: { slug: string; titulo: string; resumo: string }[]; aulas: ResumoAula[];
 }
-export interface Tarefa { titulo: string; enunciado: string; dica: string; solucao: string }
+export interface Trilha { slug: string; titulo: string; resumo: string; objetivo: string; cursos: string[] }
+export interface Tarefa { titulo: string; enunciado: string; dica: string }
 export interface Aula extends ResumoAula {
   texto: string;
   perguntas: { pergunta: string; opcoes: string[] }[];
   tarefas: Tarefa[];
+  transcricao: string[];
 }
+export interface Medalha { chave: string; nome: string; descricao: string; quando: string | null }
+export interface Jogo {
+  pontos: number; sequencia: number; medalhas: Medalha[];
+  nivel: { numero: number; nome: string; base: number; proximo: number | null };
+}
+export interface Ganho { pontos: number; medalhas: { chave: string; nome: string }[]; nivel: string | null }
 export interface Eu {
   nome: string; admin: boolean; feitas: string[]; certificados: Record<string, string>;
+  visivel: boolean; tem_senha: boolean; redes: string[]; jogo: Jogo;
 }
+export interface Membro extends Jogo {
+  nome: string; desde: string; cursos: string[]; atividade: Record<string, number>;
+}
+export interface Config { cadastro: string; redes: { chave: string; nome: string }[] }
 export interface Lab { curso: string; aula: string; restam: number; pode_renovar: boolean }
 export interface Correcao {
-  acertos: number; total: number; aprovado: boolean;
+  acertos: number; total: number; aprovado: boolean; ganho: Ganho | null;
   correcao: { acertou: boolean; explicacao: string | null }[];
 }
 export interface Certificado {

@@ -1,0 +1,21 @@
+perguntas:
+  - pergunta: O navegador mostra "Connection refused". O que você verifica primeiro?
+    opcoes: ["O DNS", "Se o serviço está no ar e escutando naquela porta", "O certificado", "A velocidade da internet"]
+    certa: 1
+    explicacao: A máquina respondeu e recusou. Falta um programa escutando ali.
+  - pergunta: O `ss -tlnp` mostra a aplicação em `127.0.0.1:8080`. Por que ninguém acessa de fora?
+    opcoes: ["Ela só atende a própria máquina", "A porta 8080 é proibida", "Falta certificado", "O processo está parado"]
+    certa: 0
+    explicacao: É preciso escutar em um endereço externo ou colocar um proxy na frente.
+  - pergunta: Por que usar `curl -f` em um script de verificação?
+    opcoes: ["Para seguir redirecionamentos", "Para ser mais rápido", "Para que respostas 4xx e 5xx contem como falha", "Para usar HTTPS"]
+    certa: 2
+    explicacao: Sem o `-f`, o `curl` termina com sucesso até em um erro 500.
+  - pergunta: Qual arquivo você entrega para alguém liberar o seu acesso SSH?
+    opcoes: ["`id_ed25519`", "`known_hosts`", "`config`", "`id_ed25519.pub`"]
+    certa: 3
+    explicacao: Só a chave pública sai da sua máquina.
+  - pergunta: Você vai desligar o acesso por senha no servidor. Que cuidado evita ficar trancado para fora?
+    opcoes: ["Reiniciar a máquina logo em seguida", "Manter a sessão aberta e testar a chave em outra janela", "Apagar o `known_hosts`", "Trocar a porta do SSH"]
+    certa: 1
+    explicacao: Se algo der errado, a sessão que continua aberta permite desfazer.

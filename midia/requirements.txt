@@ -1,0 +1,3 @@
+piper-tts==1.9.3
+playwright
+pyyaml==6.0.5

@@ -3,7 +3,7 @@ import { Terminal as XTerm } from '@xterm/xterm';
 import '@xterm/xterm/css/xterm.css';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
-import { api, Falha, type Lab, mensagem } from '../api';
+import { api, Falha, type Ganho, type Lab, mensagem } from '../api';
 import { Aviso, Icone, Texto, useSessao } from '../comum';
 import { type Partes, PedirConta } from './Aula';
 
@@ -44,7 +44,8 @@ function Terminal({ aoCair }: { aoCair: () => void }) {
 const relogio = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
 export function Laboratorio({ curso, aula, destino, ultima, migalha }: Partes & { migalha: ReactNode }) {
-  const { eu, atualizar } = useSessao();
+  const { eu, atualizar, festejar } = useSessao();
+  const [solucoes, setSolucoes] = useState<Record<number, string>>({});
   const [lab, setLab] = useState<Lab | null>();
   const [fim, setFim] = useState(0);
   const [agora, setAgora] = useState(Date.now());
@@ -88,9 +89,14 @@ export function Laboratorio({ curso, aula, destino, ultima, migalha }: Partes & 
     });
   };
   const verificar = () => fazer('verificar', async () => {
-    const r = await api<{ tarefas: boolean[]; concluido: boolean }>('/lab/verificar', 'POST');
+    const r = await api<{ tarefas: boolean[]; concluido: boolean; ganho: Ganho }>('/lab/verificar', 'POST');
     setCertas(r.tarefas);
-    if (r.concluido) await atualizar();
+    festejar(r.ganho);
+    if (r.ganho.pontos) await atualizar();
+  });
+  const mostrar = (i: number) => fazer('solucao', async () => {
+    const { solucao } = await api<{ solucao: string }>(`/cursos/${curso}/aulas/${aula.slug}/solucao/${i}`, 'POST');
+    setSolucoes((s) => ({ ...s, [i]: solucao }));
   });
   const renovar = () => fazer('renovar', async () => receber(await api<Lab>('/lab/renovar', 'POST')));
   const encerrar = () => fazer('encerrar', async () => { await api('/lab', 'DELETE'); setLab(null); });
@@ -108,7 +114,9 @@ export function Laboratorio({ curso, aula, destino, ultima, migalha }: Partes & 
               <Texto md={t.enunciado} />
               {certas.length > 0 && !certas[i] && <p className="errado">Ainda não está como pedido.</p>}
               <details><summary>Dica</summary><Texto md={t.dica} /></details>
-              <details><summary>Solução</summary><pre><code>{t.solucao.trim()}</code></pre></details>
+              {solucoes[i]
+                ? <pre className="solucao"><code>{solucoes[i]}</code></pre>
+                : eu && <button className="link solucao" onClick={() => mostrar(i)}>{certas[i] ? 'Comparar com a solução' : 'Ver a solução (a tarefa passa a valer 5 pontos)'}</button>}
             </li>
           ))}
         </ol>

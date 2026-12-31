@@ -1,0 +1,21 @@
+perguntas:
+  - pergunta: "`arquivo=\"meu texto.txt\"; rm $arquivo` faz o quê?"
+    opcoes: ["Apaga `meu texto.txt`", "Tenta apagar `meu` e `texto.txt`", "Apaga tudo", "Pede confirmação"]
+    certa: 1
+    explicacao: Sem aspas, o shell divide o valor nos espaços. Use `rm "$arquivo"`.
+  - pergunta: O que o `set -u` evita em `rm -rf "$PASTA/dados"`?
+    opcoes: ["Apagar links", "Rodar sem permissão", "Rodar com `PASTA` não definida, o que viraria `/dados`", "Nomes com espaço"]
+    certa: 2
+    explicacao: Com `-u`, usar uma variável não definida é erro, e o script para antes do `rm`.
+  - pergunta: Por que `sort lista.txt > lista.txt` deixa o arquivo vazio?
+    opcoes: ["O shell zera o arquivo antes de o `sort` ler", "O `sort` não aceita arquivos", "Falta permissão", "O arquivo já estava ordenado"]
+    certa: 0
+    explicacao: O redirecionamento é preparado antes de o comando rodar.
+  - pergunta: Que código de saída um script deve devolver quando dá certo?
+    opcoes: ["1", "0", "200", "Qualquer um"]
+    certa: 1
+    explicacao: Zero é sucesso. Qualquer outro valor indica falha para quem chamou.
+  - pergunta: "Um contador alterado dentro de `cat f | while read x` volta a zero depois do laço. Por quê?"
+    opcoes: ["O `read` apaga variáveis", "O laço roda em outro processo, por causa do pipe", "Falta `export`", "É um defeito do bash"]
+    certa: 1
+    explicacao: Redirecione o arquivo com `done < f`, e o laço roda no mesmo shell.

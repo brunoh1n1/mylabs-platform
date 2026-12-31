@@ -1,0 +1,55 @@
+texto: |
+  Dois serviços deveriam estar no ar nesta máquina: a **loja** em `http://localhost:8081/saude` e o **estoque** em `http://localhost:8082/saude`. Alguém diz que "um deles caiu".
+
+  Depois do diagnóstico, organize o seu acesso SSH. O laboratório não tem rede externa, então a chave é criada e conferida aqui mesmo.
+preparar: |
+  mkdir -p /opt/lab && cat > /opt/lab/s.py <<'FIM'
+  import sys
+  from http.server import BaseHTTPRequestHandler, HTTPServer
+  porta, codigo = int(sys.argv[1]), int(sys.argv[2])
+  class S(BaseHTTPRequestHandler):
+      def do_GET(self):
+          c = codigo if self.path == "/saude" else 404
+          self.send_response(c); self.end_headers()
+          self.wfile.write(b"ok\n" if c == 200 else b"banco indisponivel\n")
+      def log_message(self, *a): pass
+  HTTPServer(("127.0.0.1", porta), S).serve_forever()
+  FIM
+  chmod 755 /opt/lab
+  for a in "8081 503" "9082 200"; do setpriv --reuid=1000 --regid=1000 --clear-groups nohup python3 /opt/lab/s.py $a >/dev/null 2>&1 & done
+  sleep 1
+tarefas:
+  - titulo: Diagnostique a loja
+    enunciado: Grave em `~/loja.txt` o **código HTTP** que `http://localhost:8081/saude` devolve.
+    dica: "`curl -s -o /dev/null -w '%{http_code}' URL` mostra só o código."
+    solucao: curl -s -o /dev/null -w '%{http_code}\n' http://localhost:8081/saude > ~/loja.txt
+    verificar: '[ "$(tr -d "[:space:]" < $CASA/loja.txt)" = 503 ]'
+  - titulo: Ache o estoque
+    enunciado: O estoque não responde na 8082 porque subiu em outra porta. Descubra em qual, entre 9080 e 9090, e grave o número em `~/estoque.txt`.
+    dica: Um `for porta in $(seq 9080 9090)` com `curl -fsS -m 1` resolve. Também dá para ver a linha de comando com `ps aux`.
+    solucao: for p in $(seq 9080 9090); do curl -fsS -m 1 localhost:$p/saude >/dev/null 2>&1 && echo $p; done > ~/estoque.txt
+    verificar: '[ "$(tr -d "[:space:]" < $CASA/estoque.txt)" = 9082 ]'
+  - titulo: Escreva um verificador
+    enunciado: "Crie `~/no-ar.sh URL`, executável. Ele sai com 0 se a URL responde com sucesso e com outro valor se há erro HTTP ou se ninguém responde. Espere no máximo 3 segundos."
+    dica: O `-f` faz o `curl` falhar em respostas 4xx e 5xx. O `-m 3` limita o tempo.
+    solucao: |
+      printf '#!/bin/bash\ncurl -fsS -m 3 -o /dev/null "$1"\n' > ~/no-ar.sh; chmod +x ~/no-ar.sh
+    verificar: |
+      s=$CASA/no-ar.sh; [ -x $s ] || exit 1
+      como_aluno $s http://localhost:9082/saude && ! como_aluno $s http://localhost:8081/saude && ! como_aluno $s http://localhost:7999/
+  - titulo: Crie a sua chave
+    enunciado: Gere um par de chaves **ed25519** em `~/.ssh/id_ed25519`. Neste exercício, pode deixar a frase de proteção vazia.
+    dica: "`ssh-keygen -t ed25519` e aceite o caminho sugerido."
+    solucao: mkdir -p ~/.ssh && chmod 700 ~/.ssh && ssh-keygen -q -t ed25519 -N '' -f ~/.ssh/id_ed25519
+    verificar: |
+      k=$CASA/.ssh/id_ed25519
+      [ "$(stat -c %a $k)" = 600 ] && ssh-keygen -lf $k.pub | grep -q ED25519 && [ "$(stat -c %a $CASA/.ssh)" = 700 ]
+  - titulo: Organize os acessos
+    enunciado: "Em `~/.ssh/config`, com permissão 600, crie `loja` (`203.0.113.10`, usuário `ana`) e `banco` (`10.0.0.9`, usuário `ana`, passando pela máquina `loja`)."
+    dica: "`ssh -G banco` mostra a configuração final sem conectar. A passagem é o `ProxyJump`."
+    solucao: |
+      printf 'Host loja\n    HostName 203.0.113.10\n    User ana\n\nHost banco\n    HostName 10.0.0.9\n    User ana\n    ProxyJump loja\n' > ~/.ssh/config; chmod 600 ~/.ssh/config
+    verificar: |
+      f=$CASA/.ssh/config; [ "$(stat -c %a $f)" = 600 ] || exit 1
+      l=$(como_aluno ssh -F $f -G loja); b=$(como_aluno ssh -F $f -G banco)
+      grep -qx 'hostname 203.0.113.10' <<<"$l" && grep -qx 'user ana' <<<"$l" && grep -qx 'hostname 10.0.0.9' <<<"$b" && grep -qx 'proxyjump loja' <<<"$b"

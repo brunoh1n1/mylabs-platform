@@ -1,0 +1,21 @@
+perguntas:
+  - pergunta: Por que ordenar antes do `uniq -c`?
+    opcoes: ["Porque o `uniq` só junta linhas iguais que estão vizinhas", "Para o resultado sair em ordem alfabética", "Porque o `uniq` exige números", "Não é necessário"]
+    certa: 0
+    explicacao: Sem ordenar, repetições espalhadas são contadas separadamente, sem nenhum aviso.
+  - pergunta: "O que `grep -F 10.0.0.1` evita?"
+    opcoes: ["Diferença entre maiúsculas e minúsculas", "Que o ponto seja lido como qualquer caractere", "Linhas repetidas", "Arquivos binários"]
+    certa: 1
+    explicacao: O `-F` busca o texto exato. Sem ele, cada ponto aceita qualquer caractere.
+  - pergunta: "Qual padrão mostra um arquivo de configuração sem comentários nem linhas vazias?"
+    opcoes: ["`grep -E '#'`", "`grep -c '^$'`", "`grep -vE '^\\s*(#|$)'`", "`grep -o '[^#]'`"]
+    certa: 2
+    explicacao: O `-v` inverte a busca e descarta linhas que começam com `#` ou que estão vazias.
+  - pergunta: "Na linha `\"GET /a\" 200 \"Mozilla\"`, o que `grep -oE '\".*\"'` devolve?"
+    opcoes: ["`\"GET /a\"`", "`\"GET /a\" 200 \"Mozilla\"`", "`\"Mozilla\"`", "Nada"]
+    certa: 1
+    explicacao: O `*` é guloso e vai até a última aspa da linha.
+  - pergunta: Você precisa ler um campo de um arquivo JSON em um script. Qual a melhor escolha?
+    opcoes: ["`grep` com expressão regular", "`cut` com aspas como separador", "`jq`", "`tr`"]
+    certa: 2
+    explicacao: O JSON pode mudar de formato sem mudar de significado, e só uma ferramenta que entende a estrutura lida bem com isso.

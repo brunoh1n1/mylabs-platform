@@ -4,7 +4,8 @@ FROM debian:trixie-slim
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
       bash bash-completion ca-certificates coreutils curl diffutils file findutils gawk git \
-      grep jq less make man-db nano openssl procps python3 python3-yaml sed tmux tree \
+      grep jq less make man-db nano openssh-client openssl procps python3 python3-yaml rsync sed \
+      shellcheck sqlite3 tmux tree \
       util-linux vim-tiny \
  && rm -rf /var/lib/apt/lists/* \
  && ln -sf /usr/bin/vim.tiny /usr/local/bin/vim \

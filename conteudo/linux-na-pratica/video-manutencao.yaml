@@ -1,0 +1,20 @@
+cenas:
+  - titulo: Um servidor bem cuidado
+    fala: Servidor bom é servidor sem surpresa. Neste módulo, você aprende a instalar e atualizar programas, a agendar tarefas e a impedir que os registros encham o disco.
+  - titulo: Pacotes, não downloads
+    fala: Programas chegam por pacotes, vindos de um repositório confiável e assinado. O gerenciador resolve dependências, confere a origem e sabe remover tudo depois. Evite baixar instaladores avulsos.
+    tabela: [["Tarefa", "Debian e Ubuntu", "Família Red Hat"], ["atualizar a lista", "`apt update`", "automático"], ["instalar", "`apt install`", "`dnf install`"], ["de quem é o arquivo?", "`dpkg -S`", "`rpm -qf`"]]
+  - titulo: Atualizar é segurança
+    fala: A maioria das invasões usa falhas que já tinham correção. Atualize com frequência, primeiro em um ambiente de teste, e saiba quais serviços precisam reiniciar depois.
+    pontos: ["Teste antes de produção", "Atualize pouco e sempre", "Reinicie o que ficou com a versão antiga"]
+  - titulo: Tarefas na hora certa
+    fala: O cron executa comandos em horários marcados. São cinco campos. Minuto, hora, dia do mês, mês e dia da semana. Este exemplo roda às três e meia, todos os dias.
+    codigo: |-
+      # min hora dia mês semana  comando
+      30   3    *   *   *       /opt/backup.sh
+  - titulo: O cron não é o seu terminal
+    fala: O erro clássico é o script que funciona na mão e falha no cron. Lá, o caminho dos programas é mínimo e a pasta é outra. Use caminhos completos e guarde a saída em um arquivo.
+    pontos: ["Caminhos completos", "Saída registrada", "Uma execução por vez, com `flock`"]
+  - titulo: Agora é com você
+    fala: No laboratório, você vai montar o plano de manutenção de um servidor, com agenda, rotação de registros e limpeza.
+    pontos: ["Escreva a agenda", "Configure a rotação", "Impeça execuções duplicadas"]

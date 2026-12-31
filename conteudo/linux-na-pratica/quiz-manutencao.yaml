@@ -1,0 +1,21 @@
+perguntas:
+  - pergunta: O que faz `apt update`?
+    opcoes: ["Instala as versões novas", "Atualiza a lista de pacotes disponíveis", "Atualiza o kernel", "Remove pacotes antigos"]
+    certa: 1
+    explicacao: Quem instala as versões novas é o `apt upgrade`.
+  - pergunta: "Quando roda `0 0 13 * 5`?"
+    opcoes: ["Só na sexta-feira 13", "Todo dia 13 e também toda sexta", "Dia 5 de cada mês", "Nunca"]
+    certa: 1
+    explicacao: Com os dois campos de dia preenchidos, basta um deles bater.
+  - pergunta: Um script funciona no terminal e falha no cron com "command not found". Qual a causa mais comum?
+    opcoes: ["O cron está parado", "O disco está cheio", "O `PATH` do cron é mínimo", "O script não tem extensão"]
+    certa: 2
+    explicacao: Use caminhos completos ou defina o `PATH` na agenda.
+  - pergunta: Você atualizou uma biblioteca com falha grave. O que ainda falta?
+    opcoes: ["Reiniciar os serviços que já estavam com ela na memória", "Nada", "Apagar os logs", "Rodar `apt update` de novo"]
+    certa: 0
+    explicacao: O processo em execução continua usando a versão antiga até reiniciar.
+  - pergunta: Qual é a forma mais confiável de saber que o backup parou de rodar?
+    opcoes: ["Esperar o e-mail de erro", "Conferir uma vez por ano", "Olhar o uso do processador", "Alertar quando o último sucesso ficar velho demais"]
+    certa: 3
+    explicacao: Se a tarefa nem começa, nenhuma mensagem de erro é enviada.

@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
-import { api, type Aula as TAula, type Correcao, mensagem } from '../api';
+import { api, type Aula as TAula, type Correcao, type Ganho, mensagem } from '../api';
 import { Aviso, Icone, Texto, useBusca, useSessao, useTitulo } from '../comum';
 import { Laboratorio } from './Laboratorio';
 import { NaoAchei } from './Outras';
@@ -30,7 +30,7 @@ export default function Aula() {
     <div className="wrap secao estreita">
       {migalha}
       <h1>{dados.titulo}</h1>
-      {dados.tipo === 'leitura' ? <Leitura {...partes} /> : <Quiz key={as} {...partes} />}
+      {dados.tipo === 'quiz' ? <Quiz key={as} {...partes} /> : <Leitura key={as} {...partes} />}
     </div>
   );
 }
@@ -43,13 +43,13 @@ export function PedirConta({ para }: { para: string }) {
 }
 
 function Leitura({ curso, aula, destino, ultima, feita }: Partes) {
-  const { eu, atualizar } = useSessao();
+  const { eu, atualizar, festejar } = useSessao();
   const navegar = useNavigate();
   const [erro, setErro] = useState('');
   async function concluir() {
     try {
       if (eu && !feita) {
-        await api(`/cursos/${curso}/aulas/${aula.slug}/concluir`, 'POST');
+        festejar(await api<Ganho>(`/cursos/${curso}/aulas/${aula.slug}/concluir`, 'POST'));
         await atualizar();
       }
       navegar(destino);
@@ -57,7 +57,7 @@ function Leitura({ curso, aula, destino, ultima, feita }: Partes) {
   }
   return (
     <>
-      <Texto md={aula.texto} />
+      {aula.tipo === 'video' ? <Video curso={curso} aula={aula} /> : <Texto md={aula.texto} />}
       <Aviso>{erro}</Aviso>
       <div className="acoes">
         <button className="btn" onClick={concluir}>{ultima ? 'Concluir' : eu && !feita ? 'Concluir e avançar' : 'Próxima aula'}</button>
@@ -66,8 +66,32 @@ function Leitura({ curso, aula, destino, ultima, feita }: Partes) {
   );
 }
 
+function Video({ curso, aula }: { curso: string; aula: TAula }) {
+  const base = `/videos/${curso}/${aula.slug}`;
+  const video = useRef<HTMLVideoElement>(null);
+  const [falhou, setFalhou] = useState(false);
+  return (
+    <>
+      {falhou ? <p className="aviso">O vídeo não carregou. O texto completo está logo abaixo.</p> : (
+        <video ref={video} controls preload="metadata" playsInline poster={`${base}.jpg`} onError={() => setFalhou(true)} src={`${base}.mp4`}>
+          <track kind="captions" src={`${base}.vtt`} srcLang="pt-BR" label="Português" default />
+        </video>
+      )}
+      {!falhou && (
+        <p className="velocidade">Velocidade: {[1, 1.25, 1.5, 2].map((v) => (
+          <button key={v} className="link" onClick={() => { if (video.current) video.current.playbackRate = v; }}>{v.toLocaleString('pt-BR')}x</button>
+        ))}</p>
+      )}
+      <details className="transcricao" open={falhou}>
+        <summary>Ler a transcrição</summary>
+        {aula.transcricao.map((t) => <p key={t}>{t}</p>)}
+      </details>
+    </>
+  );
+}
+
 function Quiz({ curso, aula, destino, ultima }: Partes) {
-  const { eu, atualizar } = useSessao();
+  const { eu, atualizar, festejar } = useSessao();
   const [respostas, setRespostas] = useState<(number | undefined)[]>(aula.perguntas.map(() => undefined));
   const [nota, setNota] = useState<Correcao>();
   const [erro, setErro] = useState('');
@@ -76,7 +100,7 @@ function Quiz({ curso, aula, destino, ultima }: Partes) {
     try {
       const r = await api<Correcao>(`/cursos/${curso}/aulas/${aula.slug}/quiz`, 'POST', { respostas });
       setNota(r);
-      if (r.aprovado) await atualizar();
+      if (r.aprovado) { festejar(r.ganho); await atualizar(); }
     } catch (e) { setErro(mensagem(e)); }
   }
   return (

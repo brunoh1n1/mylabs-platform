@@ -8,14 +8,15 @@ from typing import Annotated
 
 import websockets
 from fastapi import Depends, FastAPI, HTTPException, Request, Response, WebSocket
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from pydantic import BaseModel, Field
 
-from . import banco, config, conteudo, executor, roteiros, seguranca
+from . import banco, config, conteudo, executor, jogo, roteiros, seguranca, social
 from .banco import gravar, todos, um
 from .seguranca import COOKIE, Limite, usuario_atual
 
 CURSOS = conteudo.carregar(config.CONTEUDO)
+TRILHAS = conteudo.carregar_trilhas(config.CONTEUDO, CURSOS)
 Usuario = Annotated[sqlite3.Row, Depends(usuario_atual)]
 
 limite_ip = Limite(100, 300)
@@ -29,6 +30,7 @@ trava_lab: dict[int, asyncio.Lock] = {}
 @asynccontextmanager
 async def ciclo(_):
     banco.abrir()
+    jogo.recuperar(CURSOS)
     yield
     await executor.cliente.aclose()
     banco.fechar()
@@ -59,7 +61,7 @@ class Cadastro(Entrada):
 
 
 class TrocaSenha(BaseModel):
-    atual: str = Field(max_length=200)
+    atual: str = Field("", max_length=200)
     nova: str = Field(max_length=200)
 
 
@@ -91,7 +93,7 @@ def saude():
 
 @app.get("/api/config")
 def configuracao():
-    return {"cadastro": config.CADASTRO}
+    return {"cadastro": config.CADASTRO, "redes": social.ativos()}
 
 
 @app.post("/api/cadastro", status_code=201)
@@ -103,8 +105,7 @@ def cadastrar(dados: Cadastro, pedido: Request, resposta: Response):
         dados.convite.strip().encode(), config.CODIGO_CONVITE.encode()
     ):
         raise HTTPException(403, "Código de convite inválido.")
-    if not seguranca.NOME.match(dados.nome):
-        raise HTTPException(422, "Use de 3 a 30 letras, números, ponto, hífen ou sublinhado.")
+    nome_bom(dados.nome)
     senha_boa(dados.senha)
     try:
         gravar(
@@ -146,13 +147,40 @@ def eu(u: Usuario):
         "admin": bool(u["admin"]),
         "feitas": [f"{f['curso']}/{f['aula']}" for f in feitas],
         "certificados": {c["curso"]: c["codigo"] for c in certificados},
+        "visivel": bool(u["visivel"]),
+        "tem_senha": bool(u["senha"]),
+        "redes": [
+            r["provedor"]
+            for r in todos("SELECT provedor FROM identidades WHERE usuario = ?", u["id"])
+        ],
+        "jogo": jogo.resumo(u["id"]),
     }
+
+
+class Perfil(BaseModel):
+    nome: str = Field(max_length=30)
+    visivel: bool
+
+
+def nome_bom(nome: str) -> None:
+    if not seguranca.NOME.match(nome):
+        raise HTTPException(422, "Use de 3 a 30 letras, números, ponto, hífen ou sublinhado.")
+
+
+@app.patch("/api/eu", status_code=204)
+def mudar_perfil(dados: Perfil, u: Usuario):
+    nome_bom(dados.nome)
+    sql = "UPDATE usuarios SET nome = ?, visivel = ? WHERE id = ?"
+    try:
+        gravar(sql, dados.nome, dados.visivel, u["id"])
+    except sqlite3.IntegrityError:
+        raise HTTPException(409, "Esse nome de usuário já existe.") from None
 
 
 @app.post("/api/senha", status_code=204)
 def trocar_senha(dados: TrocaSenha, u: Usuario, resposta: Response):
     limite_conta.usar(f"senha|{u['id']}")
-    if not seguranca.confere(dados.atual, u["senha"]):
+    if u["senha"] and not seguranca.confere(dados.atual, u["senha"]):
         raise HTTPException(403, "A senha atual está incorreta.")
     senha_boa(dados.nova)
     nova = seguranca.embaralhar(dados.nova)
@@ -169,7 +197,94 @@ async def apagar_conta(u: Usuario, resposta: Response):
     resposta.delete_cookie(COOKIE)
 
 
-# ---------- cursos
+# ---------- entrar com rede social
+
+COOKIE_ESTADO = "mylabs_estado"
+
+
+def achar_rede(rede: str) -> None:
+    if rede not in {r["chave"] for r in social.ativos()}:
+        raise HTTPException(404, "Essa forma de entrar não está disponível.")
+
+
+def retorno_da(rede: str, pedido: Request) -> str:
+    esquema = "https" if config.COOKIE_SEGURO else "http"
+    return f"{esquema}://{pedido.headers['host']}/api/redes/{rede}/retorno"
+
+
+@app.post("/api/redes/{rede}")
+def comecar_rede(rede: str, pedido: Request, resposta: Response):
+    """POST com origem conferida: outro site não consegue iniciar a ligação por conta da pessoa."""
+    achar_rede(rede)
+    limite_ip.usar(ip(pedido))
+    u = seguranca.usuario_do_token(pedido.cookies.get(COOKIE))
+    try:
+        endereco, estado = social.comecar(rede, retorno_da(rede, pedido), u["id"] if u else None)
+    except social.Recusado as e:
+        raise HTTPException(503, str(e)) from e
+    resposta.set_cookie(
+        COOKIE_ESTADO,
+        estado,
+        max_age=social.VALIDADE,
+        httponly=True,
+        secure=config.COOKIE_SEGURO,
+        samesite="lax",
+        path="/api/redes",
+    )
+    return {"endereco": endereco}
+
+
+@app.get("/api/redes/{rede}/retorno")
+async def voltar_da_rede(rede: str, pedido: Request, code: str = "", state: str = ""):
+    achar_rede(rede)
+
+    def ir(destino: str) -> RedirectResponse:
+        r = RedirectResponse(destino, 303)
+        r.delete_cookie(COOKIE_ESTADO, path="/api/redes")
+        return r
+
+    esperado = pedido.cookies.get(COOKIE_ESTADO, "")
+    if not code or not state or not hmac.compare_digest(state.encode(), esperado.encode()):
+        return ir("/entrar?falha=cancelado")
+    try:
+        conta, dono = await social.concluir(rede, code, state, retorno_da(rede, pedido))
+    except social.Recusado:
+        return ir("/entrar?falha=rede")
+
+    ligada = um("SELECT usuario FROM identidades WHERE provedor = ? AND conta = ?", rede, conta)
+    if dono is not None:
+        if ligada and ligada["usuario"] != dono:
+            return ir("/conta?falha=ocupada")
+        gravar("INSERT OR IGNORE INTO identidades VALUES (?,?,?)", rede, conta, dono)
+        return ir("/conta?ligada=1")
+    destino = "/"
+    if ligada:
+        usuario = ligada["usuario"]
+    else:
+        if config.CADASTRO != "aberto":
+            return ir("/entrar?falha=fechado")
+        with banco.banco() as b:
+            nome = f"membro-{secrets.token_hex(4)}"
+            sql = "INSERT INTO usuarios (nome, senha) VALUES (?, '')"
+            usuario = b.execute(sql, (nome,)).lastrowid
+            b.execute("INSERT INTO identidades VALUES (?,?,?)", (rede, conta, usuario))
+        destino = "/conta?nova=1"
+    r = ir(destino)
+    dar_cookie(r, usuario)
+    return r
+
+
+@app.delete("/api/redes/{rede}", status_code=204)
+def desligar_rede(rede: str, u: Usuario):
+    outras = um(
+        "SELECT COUNT(*) n FROM identidades WHERE usuario = ? AND provedor != ?", u["id"], rede
+    )["n"]
+    if not u["senha"] and not outras:
+        raise HTTPException(409, "Crie uma senha antes, para não perder o acesso à conta.")
+    gravar("DELETE FROM identidades WHERE usuario = ? AND provedor = ?", u["id"], rede)
+
+
+# ---------- cursos e trilhas
 
 
 def achar_curso(curso: str) -> conteudo.Curso:
@@ -185,13 +300,30 @@ def achar_aula(curso: str, aula: str, tipo: str | None = None) -> conteudo.Aula:
     return a
 
 
-def concluir(usuario: int, curso: str, aula: str) -> None:
+def concluir(usuario: int, curso: str, aula: str, antes: int | None = None) -> dict:
+    """Registra a aula e devolve o que a pessoa ganhou com ela."""
+    antes = jogo.total(usuario) if antes is None else antes
     gravar(
         "INSERT OR IGNORE INTO progresso (usuario, curso, aula) VALUES (?,?,?)",
         usuario,
         curso,
         aula,
     )
+    a = CURSOS[curso].aulas[aula]
+    if a.tipo != "lab":  # no lab, os pontos já entraram tarefa por tarefa
+        jogo.creditar(usuario, f"aula:{curso}/{aula}", jogo.VALOR[a.tipo])
+    return ganhos(usuario, antes)
+
+
+def ganhos(usuario: int, antes: int) -> dict:
+    medalhas = jogo.premiar(usuario, CURSOS, TRILHAS)
+    depois = jogo.total(usuario)
+    subiu = jogo.nivel(depois)["numero"] > jogo.nivel(antes)["numero"]
+    return {
+        "pontos": depois - antes,
+        "medalhas": medalhas,
+        "nivel": jogo.nivel(depois)["nome"] if subiu else None,
+    }
 
 
 @app.get("/api/cursos")
@@ -204,10 +336,16 @@ def ver_aula(curso: str, aula: str):
     return achar_aula(curso, aula).publica()
 
 
-@app.post("/api/cursos/{curso}/aulas/{aula}/concluir", status_code=204)
+@app.get("/api/trilhas")
+def listar_trilhas():
+    return [vars(t) for t in TRILHAS.values()]
+
+
+@app.post("/api/cursos/{curso}/aulas/{aula}/concluir")
 def concluir_leitura(curso: str, aula: str, u: Usuario):
-    achar_aula(curso, aula, "leitura")
-    concluir(u["id"], curso, aula)
+    if achar_aula(curso, aula).tipo not in ("leitura", "video"):
+        raise HTTPException(404, "Aula não encontrada.")
+    return concluir(u["id"], curso, aula)
 
 
 class Respostas(BaseModel):
@@ -222,9 +360,9 @@ def corrigir(curso: str, aula: str, dados: Respostas, u: Usuario):
     pares = list(zip(perguntas, dados.respostas, strict=True))
     acertos = sum(p["certa"] == r for p, r in pares)
     aprovado = acertos / len(perguntas) >= 0.7
-    if aprovado:
-        concluir(u["id"], curso, aula)
+    ganho = concluir(u["id"], curso, aula) if aprovado else None
     return {
+        "ganho": ganho,
         "acertos": acertos,
         "total": len(perguntas),
         "aprovado": aprovado,
@@ -330,9 +468,57 @@ async def verificar(u: Usuario):
     tarefas = achar_aula(lab["curso"], lab["aula"], "lab").tarefas
     codigos = [await executor.executar(lab["sessao"], roteiros.verificacao(t)) for t in tarefas]
     certas = [c == 0 for c in codigos]
+    antes, chave = jogo.total(u["id"]), f"{lab['curso']}/{lab['aula']}"
+    vistas = solucoes_vistas(u["id"], lab["curso"], lab["aula"])
+    for i, certa in enumerate(certas):
+        if certa:
+            valor = jogo.POR_TAREFA_COM_SOLUCAO if i in vistas else jogo.POR_TAREFA
+            jogo.creditar(u["id"], f"tarefa:{chave}/{i}", valor)
     if all(certas):
-        concluir(u["id"], lab["curso"], lab["aula"])
-    return {"tarefas": certas, "concluido": all(certas)}
+        ganho = concluir(u["id"], lab["curso"], lab["aula"], antes)
+    else:
+        ganho = ganhos(u["id"], antes)
+    return {"tarefas": certas, "concluido": all(certas), "ganho": ganho}
+
+
+def solucoes_vistas(usuario: int, curso: str, aula: str) -> set[int]:
+    sql = "SELECT tarefa FROM solucoes WHERE usuario = ? AND curso = ? AND aula = ?"
+    return {s["tarefa"] for s in todos(sql, usuario, curso, aula)}
+
+
+@app.post("/api/cursos/{curso}/aulas/{aula}/solucao/{tarefa}")
+def ver_solucao(curso: str, aula: str, tarefa: int, u: Usuario):
+    tarefas = achar_aula(curso, aula, "lab").tarefas
+    if not 0 <= tarefa < len(tarefas):
+        raise HTTPException(404, "Tarefa não encontrada.")
+    gravar("INSERT OR IGNORE INTO solucoes VALUES (?,?,?,?)", u["id"], curso, aula, tarefa)
+    return {"solucao": tarefas[tarefa]["solucao"].strip()}
+
+
+# ---------- comunidade
+
+
+@app.get("/api/ranking/{periodo}")
+def ver_ranking(periodo: str):
+    if periodo not in ("semana", "mes", "geral"):
+        raise HTTPException(404, "Período não encontrado.")
+    return jogo.ranking(periodo)
+
+
+@app.get("/api/membros/{nome}")
+def ver_membro(nome: str, pedido: Request):
+    m = um("SELECT * FROM usuarios WHERE nome = ?", nome)
+    eu_mesmo = seguranca.usuario_do_token(pedido.cookies.get(COOKIE))
+    if not m or not (m["visivel"] or (eu_mesmo and eu_mesmo["id"] == m["id"])):
+        raise HTTPException(404, "Perfil não encontrado.")
+    prontos = jogo.concluidos(m["id"], CURSOS)
+    return {
+        "nome": m["nome"],
+        "desde": m["criado"][:10],
+        "cursos": [c.titulo for c in CURSOS.values() if c.slug in prontos],
+        "atividade": jogo.atividade(m["id"]),
+        **jogo.resumo(m["id"]),
+    }
 
 
 @app.post("/api/lab/renovar")

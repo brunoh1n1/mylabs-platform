@@ -56,6 +56,7 @@ jobs:
         working-directory: e2e
       - run: npm test
         working-directory: e2e
+        env: {SEM_VIDEOS: "1"}
       - if: failure()
         run: docker compose logs --tail 100
 

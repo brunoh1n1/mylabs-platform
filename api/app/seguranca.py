@@ -27,6 +27,8 @@ def embaralhar(senha: str) -> str:
 
 
 def confere(senha: str, guardada: str) -> bool:
+    if "$" not in guardada:  # conta criada por rede social, ainda sem senha
+        return False
     sal, esperado = (base64.b64decode(p) for p in guardada.split("$"))
     return hmac.compare_digest(_scrypt(senha, sal), esperado)
 

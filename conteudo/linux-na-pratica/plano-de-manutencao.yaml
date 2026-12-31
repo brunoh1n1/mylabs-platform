@@ -1,0 +1,95 @@
+texto: |
+  O servidor da loja nunca teve manutenção. Monte o plano na pasta `~/manutencao`: agenda, rotação e um script de limpeza que não se atropela.
+preparar: |
+  mkdir -p manutencao loja/tmp loja/logs
+  for i in $(seq 1 6); do echo x > loja/tmp/velho$i.tmp; touch -d "10 days ago" loja/tmp/velho$i.tmp; done
+  for i in $(seq 1 3); do echo x > loja/tmp/novo$i.tmp; done; echo manter > loja/tmp/config.ini; touch -d "60 days ago" loja/tmp/config.ini
+  mkdir -p /opt/lab && cat > /opt/lab/cron.py <<'FIM'
+  """uso: cron.py ARQUIVO TRECHO -> imprime os momentos (min hora dia mês semana) normalizados"""
+  import re, sys
+  F = [(0, 59), (0, 23), (1, 31), (1, 12), (0, 7)]
+  N = {n: str(i) for i, n in enumerate("sun mon tue wed thu fri sat".split())}
+  def abre(c, a, b):
+      s = set()
+      for p in c.split(","):
+          m, _, passo = p.partition("/")
+          x, y = (a, b) if m == "*" else (map(int, m.split("-")) if "-" in m else (int(m), b if passo else int(m)))
+          s |= set(range(x, y + 1, int(passo or 1)))
+      return sorted({v % 7 for v in s}) if b == 7 else sorted(s)
+  for l in open(sys.argv[1]):
+      if sys.argv[2] in l and not l.lstrip().startswith("#"):
+          c = l.split(None, 5)
+          c[4] = re.sub("[a-z]+", lambda m: N[m[0]], c[4].lower())
+          print([abre(x, *f) for x, f in zip(c, F)] , "|", c[5].strip())
+  FIM
+  chmod 700 /opt/lab; chown -R aluno:aluno /home/aluno/{manutencao,loja}
+tarefas:
+  - titulo: Escreva o script de limpeza
+    enunciado: "`~/manutencao/limpar.sh PASTA` apaga os `.tmp` com **mais de 7 dias** e imprime `removidos: N`. Outros arquivos ficam. Teste em `~/loja/tmp`."
+    dica: "`find \"$1\" -name '*.tmp' -mtime +7 -print -delete | wc -l` apaga e conta de uma vez."
+    solucao: |
+      cat > ~/manutencao/limpar.sh <<'FIM'
+      #!/usr/bin/env bash
+      set -euo pipefail
+      n=$(find "$1" -type f -name '*.tmp' -mtime +7 -print -delete | wc -l)
+      echo "removidos: $n"
+      FIM
+      chmod +x ~/manutencao/limpar.sh; ~/manutencao/limpar.sh ~/loja/tmp
+    verificar: |
+      t=$(mktemp -d); touch $t/a.tmp $t/c.ini; touch -d '9 days ago' $t/b.tmp $t/d.tmp $t/c.ini; chown -R aluno:aluno $t
+      r=$(como_aluno $CASA/manutencao/limpar.sh $t); l=$(ls $t | xargs); rm -r $t
+      [ "$r" = "removidos: 2" ] && [ "$l" = "a.tmp c.ini" ]
+  - titulo: Uma execução por vez
+    enunciado: "Crie `~/manutencao/unico.sh`, que roda `limpar.sh` em `~/loja/tmp` com `flock`, usando a trava `/tmp/limpar.lock`. Se a trava estiver ocupada, deve **desistir na hora**, com código diferente de 0."
+    dica: "`flock -n /tmp/limpar.lock comando`"
+    solucao: |
+      printf '#!/bin/bash\nexec flock -n /tmp/limpar.lock "$HOME/manutencao/limpar.sh" "$HOME/loja/tmp"\n' > ~/manutencao/unico.sh; chmod +x ~/manutencao/unico.sh
+    verificar: |
+      s=$CASA/manutencao/unico.sh; [ -x $s ] || exit 1
+      como_aluno $s || exit 1
+      como_aluno flock -o /tmp/limpar.lock sleep 4 & p=$!; sleep 0.7
+      i=$(date +%s%N); como_aluno timeout 3 $s; c=$?; f=$(date +%s%N); kill $p
+      [ $c != 0 ] && [ $c != 124 ] && [ $(( (f - i) / 1000000 )) -lt 2500 ]
+  - titulo: Monte a agenda
+    enunciado: "Em `~/manutencao/agenda.cron`, escreva três linhas: `/opt/backup.sh` todo dia às 3h30, `/opt/limpar.sh` a cada 15 minutos e `/opt/relatorio.sh` às 8h de segunda a sexta. O backup deve registrar a saída **e os erros** em `/var/log/backup.log`, sem apagar o que já existe."
+    dica: "`*/15` significa a cada 15. `1-5` é de segunda a sexta. Para registrar tudo: `>> arquivo 2>&1`."
+    solucao: |
+      cat > ~/manutencao/agenda.cron <<'FIM'
+      30 3 * * * /opt/backup.sh >> /var/log/backup.log 2>&1
+      */15 * * * * /opt/limpar.sh
+      0 8 * * 1-5 /opt/relatorio.sh
+      FIM
+    verificar: |
+      a=$CASA/manutencao/agenda.cron; c() { python3 /opt/lab/cron.py $a $1; }
+      todos='list(range(24)), list(range(1,32)), list(range(1,13)), list(range(7))'
+      python3 - "$(c backup.sh)" "$(c limpar.sh)" "$(c relatorio.sh)" <<'PY'
+      import ast, sys
+      h, d, m, s = list(range(24)), list(range(1, 32)), list(range(1, 13)), list(range(7))
+      q = [x.split(" | ", 1) for x in sys.argv[1:]]
+      e = [ast.literal_eval(x[0]) for x in q]
+      assert e[0] == [[30], [3], d, m, s] and e[1] == [[0, 15, 30, 45], h, d, m, s] and e[2] == [[0], [8], d, m, [1, 2, 3, 4, 5]]
+      cmd = "".join(q[0][1].split())
+      assert cmd in ("/opt/backup.sh>>/var/log/backup.log2>&1", "/opt/backup.sh&>>/var/log/backup.log")
+      PY
+  - titulo: Configure a rotação
+    enunciado: "Em `~/manutencao/loja.logrotate`, configure `/var/log/loja/*.log`: rotação diária, 14 cópias, compactação, sem reclamar se o arquivo não existir e ignorando arquivos vazios."
+    dica: As palavras são `daily`, `rotate`, `compress`, `missingok` e `notifempty`, dentro de chaves.
+    solucao: |
+      printf '/var/log/loja/*.log {\n    daily\n    rotate 14\n    compress\n    missingok\n    notifempty\n}\n' > ~/manutencao/loja.logrotate
+    verificar: |
+      f=$CASA/manutencao/loja.logrotate
+      grep -qE '^/var/log/loja/\*\.log[[:space:]]*\{' $f && grep -qE '^\}' $f || exit 1
+      for p in daily 'rotate 14' compress missingok notifempty; do grep -qE "^[[:space:]]*$p[[:space:]]*$" $f || exit 1; done
+  - titulo: Vigie o silêncio
+    enunciado: "Crie `~/manutencao/vigia.sh ARQUIVO HORAS`: sai com 0 se o arquivo existe e foi alterado há **menos** de HORAS horas. Se está velho ou não existe, sai com 1."
+    dica: "`find ARQUIVO -mmin -$((HORAS * 60))` só imprime o nome se ele é recente. Teste se a saída não está vazia."
+    solucao: |
+      cat > ~/manutencao/vigia.sh <<'FIM'
+      #!/usr/bin/env bash
+      [[ -e $1 && -n $(find "$1" -maxdepth 0 -mmin "-$(($2 * 60))") ]] || exit 1
+      FIM
+      chmod +x ~/manutencao/vigia.sh
+    verificar: |
+      v=$CASA/manutencao/vigia.sh; t=$(mktemp -d); chmod 755 $t; touch $t/novo; touch -d '30 hours ago' $t/velho
+      como_aluno $v $t/novo 24; a=$?; como_aluno $v $t/velho 24; b=$?; como_aluno $v $t/nada 24; c=$?; como_aluno $v $t/velho 48; d=$?; rm -r $t
+      [ "$a$b$c$d" = 0110 ]

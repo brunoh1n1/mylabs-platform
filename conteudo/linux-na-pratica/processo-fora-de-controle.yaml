@@ -1,0 +1,78 @@
+texto: |
+  A máquina está lenta. Há três programas da loja rodando, e um deles entrou em um laço sem fim. Encerrar o errado tira a loja do ar.
+
+  Comece por `ps aux --sort=-%cpu | head`
+preparar: |
+  mkdir -p servicos && cd servicos
+  cat > loja.py <<'FIM'
+  import time
+  while True:
+      time.sleep(1)
+  FIM
+  cat > fila.py <<'FIM'
+  import pathlib, signal, sys, time
+  p = pathlib.Path(__file__).parent
+  def fim(*_):
+      (p / "fila.salva").write_text("42 pedidos salvos\n")
+      sys.exit(0)
+  signal.signal(signal.SIGTERM, fim)
+  while True:
+      time.sleep(0.2)
+  FIM
+  cat > relatorio.py <<'FIM'
+  import signal, time
+  signal.signal(signal.SIGTERM, signal.SIG_IGN)
+  n = 0
+  while True:
+      n += 1
+      if n % 200000 == 0:
+          time.sleep(0.02)
+  FIM
+  chown -R aluno:aluno /home/aluno/servicos
+  for s in loja fila relatorio; do
+    setpriv --reuid=1000 --regid=1000 --clear-groups env HOME=/home/aluno nohup python3 $PWD/$s.py >/dev/null 2>&1 &
+  done
+  sleep 1
+tarefas:
+  - titulo: Identifique o culpado
+    enunciado: Grave em `~/culpado.txt` o **PID** do processo que está consumindo o processador.
+    dica: "`ps aux --sort=-%cpu | head -5` mostra os maiores. O PID é a segunda coluna."
+    solucao: pgrep -f servicos/relatorio.py | head -1 > ~/culpado.txt; ps -o pid=,args= -p $(cat ~/culpado.txt) > ~/anotacao.txt
+    verificar: |
+      p=$(tr -d ' \n' < $CASA/culpado.txt); a=$(pgrep -f servicos/relatorio.py | head -1)
+      [ -n "$p" ] && { [ "$p" = "$a" ] || { [ -z "$a" ] && ! kill -0 "$p" 2>/dev/null && [ "$p" != "$(pgrep -f servicos/loja.py | head -1)" ]; }; }
+  - titulo: Encerre o relatório
+    enunciado: Encerre só o `relatorio.py`. Ele ignora o pedido educado, então confira se saiu mesmo. A loja deve continuar rodando.
+    dica: Envie `kill PID`, espere e confira com `pgrep -af relatorio`. Se resistir, use `kill -9 PID`.
+    solucao: pkill -f servicos/relatorio.py; sleep 1; pkill -9 -f servicos/relatorio.py; sleep 0.3
+    verificar: '! pgrep -f servicos/relatorio.py && pgrep -f servicos/loja.py'
+  - titulo: Encerre a fila sem perder pedidos
+    enunciado: O `fila.py` grava `~/servicos/fila.salva` quando recebe o sinal certo. Encerre-o de modo que o arquivo seja criado.
+    dica: O sinal padrão do `kill` dá ao programa a chance de salvar. O `-9` não dá.
+    solucao: pkill -f servicos/fila.py; sleep 1
+    verificar: '! pgrep -f servicos/fila.py && grep -q "42 pedidos" $CASA/servicos/fila.salva'
+  - titulo: Escreva a unidade da loja
+    enunciado: "Crie `~/servicos/loja.service` para o systemd: usuário `loja`, comando `/usr/bin/python3 /srv/loja/loja.py`, reinício em caso de falha e início junto com a máquina, em `multi-user.target`."
+    dica: "São três seções: `[Unit]`, `[Service]` e `[Install]`. Use `User=`, `ExecStart=`, `Restart=on-failure` e `WantedBy=`."
+    solucao: |
+      cat > ~/servicos/loja.service <<'FIM'
+      [Unit]
+      Description=Loja
+      After=network-online.target
+      [Service]
+      User=loja
+      ExecStart=/usr/bin/python3 /srv/loja/loja.py
+      Restart=on-failure
+      RestartSec=5
+      [Install]
+      WantedBy=multi-user.target
+      FIM
+    verificar: |
+      python3 - $CASA/servicos/loja.service <<'PY'
+      import configparser, sys
+      c = configparser.ConfigParser(strict=False, interpolation=None); c.optionxform = str
+      assert c.read(sys.argv[1])
+      s = c["Service"]
+      assert s["User"] == "loja" and s["ExecStart"].split() == ["/usr/bin/python3", "/srv/loja/loja.py"]
+      assert s["Restart"] in ("on-failure", "always") and c["Install"]["WantedBy"] == "multi-user.target"
+      PY

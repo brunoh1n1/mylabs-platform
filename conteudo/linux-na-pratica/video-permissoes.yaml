@@ -1,0 +1,20 @@
+cenas:
+  - titulo: Permissões sem decoreba
+    fala: Neste módulo, você vai entender as permissões do Linux de uma vez, sem decorar tabela nenhuma.
+  - titulo: Três blocos, três perguntas
+    fala: Todo arquivo tem um dono, um grupo e o resto do mundo. Para cada um deles, o sistema faz três perguntas. Pode ler? Pode escrever? Pode executar?
+    pontos: ["Dono: quem criou o arquivo", "Grupo: a equipe que compartilha", "Outros: todo o resto"]
+  - titulo: Lendo o `ls -l`
+    fala: Veja na prática. O primeiro caractere mostra o tipo. Depois vêm os três blocos. Aqui, o dono lê e escreve, o grupo só lê, e os outros não têm acesso.
+    terminal: |-
+      $ ls -l folha.csv
+      -rw-r----- 1 ana financeiro 812 folha.csv
+      $ chmod 600 folha.csv
+      $ ls -l folha.csv
+      -rw------- 1 ana financeiro 812 folha.csv
+  - titulo: Os números são uma soma
+    fala: Ler vale quatro, escrever vale dois e executar vale um. Some os valores de cada bloco. Quatro mais dois dá seis, então seis significa ler e escrever.
+    tabela: [["Permissão", "Valor"], ["ler", "4"], ["escrever", "2"], ["executar", "1"]]
+  - titulo: Agora é com você
+    fala: Antes de usar o 777, pergunte quem precisa de acesso e para quê. No laboratório, você vai corrigir uma aplicação em que alguém abriu tudo.
+    pontos: ["Quem precisa?", "Para fazer o quê?", "Dê só isso"]

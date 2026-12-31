@@ -3,8 +3,11 @@ resumo: Escreva scripts que falham do jeito certo, publique com volta rápida e 
 area: DevOps
 nivel: intermediário
 ordem: 3
-aulas:
-  - {slug: scripts-confiaveis, titulo: Scripts confiáveis, tipo: leitura, minutos: 9}
-  - {slug: publique-e-volte, titulo: "Lab: publique e volte atrás", tipo: lab, minutos: 30}
-  - {slug: dockerfile-enxuto, titulo: "Lab: Dockerfile enxuto", tipo: lab, minutos: 25}
-  - {slug: revisao, titulo: Revisão, tipo: quiz, minutos: 5}
+modulos:
+  - slug: base
+    titulo: Base
+    aulas:
+      - {slug: scripts-confiaveis, titulo: Scripts confiáveis, tipo: leitura}
+      - {slug: publique-e-volte, titulo: "Lab: publique e volte atrás", tipo: lab}
+      - {slug: dockerfile-enxuto, titulo: "Lab: Dockerfile enxuto", tipo: lab}
+      - {slug: revisao, titulo: Revisão, tipo: quiz}

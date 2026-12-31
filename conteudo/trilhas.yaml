@@ -1,0 +1,15 @@
+- slug: operacao-linux-e-sre
+  titulo: De Linux a SRE
+  resumo: Para quem quer manter sistemas no ar, do primeiro comando ao plantão bem conduzido.
+  objetivo: Operar servidores com segurança, automatizar tarefas e responder a incidentes com método.
+  cursos: [linux-na-pratica, git-na-pratica, automacao-devops, sre-fundamentos, aiops-na-pratica]
+- slug: devops-do-zero
+  titulo: DevOps do zero
+  resumo: Para quem desenvolve ou administra sistemas e quer entregar mudanças com frequência e sem susto.
+  objetivo: Versionar, automatizar e publicar software com volta rápida quando algo dá errado.
+  cursos: [linux-na-pratica, git-na-pratica, automacao-devops, iam-menor-privilegio]
+- slug: ciberseguranca-e-cloud
+  titulo: Cibersegurança e cloud
+  resumo: Para quem quer proteger servidores e contas na nuvem e saber investigar quando algo acontece.
+  objetivo: Reduzir a superfície de ataque, controlar acessos e reconstruir um incidente pelos registros.
+  cursos: [linux-na-pratica, ciberseguranca-linux, iam-menor-privilegio]

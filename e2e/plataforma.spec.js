@@ -36,27 +36,31 @@ async function abrirLab(page, caminho) {
   await expect(tela(page)).toContainText('aluno@lab', { timeout: 30_000 });
 }
 
-test('conclui um curso inteiro e recebe o certificado', async ({ page }) => {
+test('estuda, resolve um lab, passa no quiz e vê os pontos no perfil', async ({ page }) => {
   const nome = await criarConta(page);
   const curso = '/cursos/iam-menor-privilegio';
 
   await page.goto(`${curso}/como-ler-uma-politica`);
   await page.getByRole('button', { name: 'Concluir e avançar' }).click();
-  await expect(page.getByRole('heading', { name: 'Lab: reduza a política' })).toBeVisible();
+  await expect(page.locator('.ganho')).toContainText('+10 pontos');
 
   await abrirLab(page, `${curso}/reduza-a-politica`);
   await page.getByRole('button', { name: 'Verificar tarefas' }).click();
   await expect(page.getByText('Ainda não está como pedido.')).toHaveCount(4);
 
   // Digita as soluções no terminal, como um aluno faria.
-  await page.locator('details').evaluateAll((ds) => ds.forEach((d) => { d.open = true; }));
-  const solucoes = await page.locator('.tarefas details pre code').allTextContents();
+  for (let i = 0; i < 4; i += 1) {
+    await page.getByRole('button', { name: /^Ver a solução/ }).first().click();
+    await expect(page.locator('pre.solucao')).toHaveCount(i + 1);
+  }
+  const solucoes = await page.locator('pre.solucao').allTextContents();
   await digitar(page, solucoes[0]);
   await digitar(page, solucoes[3]);
   await digitar(page, 'jq ".Statement | length" ~/politica.json; echo PRONTO-$((40+2))');
   await expect(tela(page)).toContainText('PRONTO-42');
   await page.getByRole('button', { name: 'Verificar tarefas' }).click();
   await expect(page.getByText('Laboratório concluído.')).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('.ganho')).toContainText('Mão na massa');
 
   // O trabalho sobrevive a recarregar a página.
   await page.reload();
@@ -74,10 +78,25 @@ test('conclui um curso inteiro e recebe o certificado', async ({ page }) => {
   await page.getByRole('button', { name: 'Corrigir' }).click();
   await expect(page.getByText('Quiz concluído.')).toBeVisible();
 
-  await page.goto(curso);
-  await page.getByRole('button', { name: 'Emitir certificado' }).click();
-  await expect(page.locator('.certificado')).toContainText(nome);
+  // 10 da leitura, 4 tarefas a 5 pontos porque a solução foi aberta, 30 do quiz.
+  await page.goto(`/membros/${nome}`);
+  await expect(page.locator('.nivel')).toContainText('60 pontos');
+  await expect(page.locator('.medalhas .ganha').filter({ hasText: 'Mão na massa' })).toBeVisible();
+  await page.goto('/ranking');
+  await expect(page.getByRole('row', { name: new RegExp(nome) })).toBeVisible();
   await apagarConta(page);
+});
+
+test('trilha leva ao curso, e o vídeo do módulo carrega com legenda', async ({ page }) => {
+  await page.goto('/trilhas');
+  await page.getByRole('link', { name: 'DevOps do zero' }).click();
+  await page.getByRole('link', { name: 'Linux na prática', exact: true }).click();
+  await expect(page.locator('.modulo')).toHaveCount(10);
+  await page.getByRole('link', { name: /O terminal sem medo/ }).click();
+  await expect(page.getByText('Ler a transcrição')).toBeVisible();
+  if (process.env.SEM_VIDEOS) return;
+  await page.waitForFunction(() => document.querySelector('video')?.duration > 30);
+  expect(await page.evaluate(() => document.querySelector('video').textTracks.length)).toBe(1);
 });
 
 test('o ambiente do aluno não alcança a rede nem vira root', async ({ page }) => {
@@ -99,10 +118,10 @@ for (const largura of [375, 768, 1366]) {
     page.on('pageerror', (e) => erros.push(e.message));
     page.on('console', (m) => {
       // 401 em /api/eu é o esperado para quem não entrou.
-      if (m.type() === 'error' && !/401/.test(m.text())) erros.push(m.text());
+      if (m.type() === 'error' && !/401/.test(m.text()) && !/\/videos\//.test(m.location().url)) erros.push(m.text());
     });
     await page.setViewportSize({ width: largura, height: 800 });
-    for (const url of ['/', '/entrar', '/cursos/sre-fundamentos', '/cursos/sre-fundamentos/slo-e-orcamento',
+    for (const url of ['/', '/entrar', '/trilhas', '/trilhas/devops-do-zero', '/ranking', '/cursos/linux-na-pratica/video-terminal', '/cursos/sre-fundamentos', '/cursos/sre-fundamentos/slo-e-orcamento',
       '/cursos/sre-fundamentos/servico-fora-do-ar', '/cursos/sre-fundamentos/revisao', '/nao-existe']) {
       await page.goto(url, { waitUntil: 'networkidle' });
       await expect(page.locator('h1')).toBeVisible();

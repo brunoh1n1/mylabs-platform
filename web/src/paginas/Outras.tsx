@@ -1,7 +1,6 @@
-import { type FormEvent, useState } from 'react';
-import { Link, Navigate, useNavigate, useParams } from 'react-router';
-import { api, type Certificado as Cert, mensagem, type Painel } from '../api';
-import { Aviso, Barra, contar, duracao, useBusca, useSessao, useTitulo } from '../comum';
+import { Link, useParams } from 'react-router';
+import type { Certificado as Cert, Painel } from '../api';
+import { duracao, useBusca, useSessao, useTitulo } from '../comum';
 
 export function NaoAchei() {
   useTitulo('Página não encontrada');
@@ -10,60 +9,6 @@ export function NaoAchei() {
       <h1>Página não encontrada</h1>
       <p>O endereço pode ter mudado.</p>
       <Link className="btn" to="/">Ver os cursos</Link>
-    </div>
-  );
-}
-
-export function Conta() {
-  const { eu, cursos, carregando, atualizar } = useSessao();
-  const navegar = useNavigate();
-  const [aviso, setAviso] = useState('');
-  useTitulo('Sua conta');
-  if (carregando) return <p className="wrap espera">Carregando…</p>;
-  if (!eu) return <Navigate to="/entrar" state={{ volta: '/conta' }} replace />;
-  const meus = cursos.filter((c) => contar(eu, c) > 0);
-
-  async function trocar(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const f = e.currentTarget;
-    try {
-      await api('/senha', 'POST', Object.fromEntries(new FormData(f)));
-      f.reset();
-      setAviso('Senha alterada. Os outros aparelhos foram desconectados.');
-    } catch (x) { setAviso(mensagem(x)); }
-  }
-  async function apagar() {
-    if (!confirm('Apagar a conta, o progresso e os certificados? Não dá para desfazer.')) return;
-    try {
-      await api('/eu', 'DELETE');
-      await atualizar();
-      navegar('/');
-    } catch (x) { setAviso(mensagem(x)); }
-  }
-  return (
-    <div className="wrap secao estreita">
-      <h1>{eu.nome}</h1>
-      <h2>Seu progresso</h2>
-      {!meus.length && <p>Você ainda não concluiu nenhuma aula. <Link to="/">Escolha um curso</Link>.</p>}
-      <ul className="lista">
-        {meus.map((c) => (
-          <li key={c.slug}>
-            <Link to={`/cursos/${c.slug}`}>{c.titulo}</Link>
-            <Barra feitas={contar(eu, c)} total={c.aulas.length} />
-            {eu.certificados[c.slug] && <Link to={`/certificado/${eu.certificados[c.slug]}`}>Certificado</Link>}
-          </li>
-        ))}
-      </ul>
-      <h2>Trocar a senha</h2>
-      <form className="formulario" onSubmit={trocar}>
-        <label>Senha atual<input name="atual" type="password" required autoComplete="current-password" /></label>
-        <label>Nova senha<input name="nova" type="password" required minLength={10} autoComplete="new-password" /></label>
-        <Aviso>{aviso}</Aviso>
-        <button className="btn">Trocar a senha</button>
-      </form>
-      <h2>Apagar a conta</h2>
-      <p>Guardamos só o seu nome de usuário, a senha embaralhada e o progresso. Tudo é apagado na hora.</p>
-      <button className="btn perigo" onClick={apagar}>Apagar minha conta</button>
     </div>
   );
 }

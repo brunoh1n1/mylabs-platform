@@ -1,0 +1,21 @@
+perguntas:
+  - pergunta: O `df` mostra 100%, mas o `du` não encontra nada grande. Qual a causa provável?
+    opcoes: ["O disco está com defeito", "Um arquivo apagado continua aberto por um programa", "O `du` está desatualizado", "Falta memória"]
+    certa: 1
+    explicacao: O espaço só é liberado quando o programa fecha o arquivo. O `lsof +L1` mostra quem é.
+  - pergunta: O erro é "No space left on device", mas há 60% de espaço livre. O que você confere?
+    opcoes: ["`df -i`", "`free -h`", "`uptime`", "`lsblk`"]
+    certa: 0
+    explicacao: Os inodes podem ter acabado, em geral por excesso de arquivos minúsculos.
+  - pergunta: Por que um espelho com `rsync --delete` não substitui o backup?
+    opcoes: ["Porque é lento", "Porque não preserva permissões", "Porque replica também a exclusão feita por engano", "Porque não funciona em rede"]
+    certa: 2
+    explicacao: Sem versões anteriores, o erro chega à cópia na próxima execução.
+  - pergunta: A empresa aceita perder no máximo uma hora de dados. Esse número é o quê?
+    opcoes: ["RTO", "SLA", "MTTR", "RPO"]
+    certa: 3
+    explicacao: O RPO é a perda de dados aceitável. O RTO é o tempo aceitável para voltar.
+  - pergunta: Como copiar um banco SQLite em uso?
+    opcoes: ["`cp banco.db copia.db`", "`sqlite3 banco.db \".backup copia.db\"`", "`tar -czf`", "`mv banco.db copia.db`"]
+    certa: 1
+    explicacao: O comando do próprio banco garante uma cópia consistente de um único instante.

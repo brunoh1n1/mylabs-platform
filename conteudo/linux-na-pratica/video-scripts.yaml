@@ -1,0 +1,32 @@
+cenas:
+  - titulo: Seu primeiro script
+    fala: Se você digitou os mesmos comandos três vezes, está na hora de escrever um script. Neste módulo, você automatiza a sua primeira rotina.
+  - titulo: Comandos em um arquivo
+    fala: Um script é um arquivo de texto com comandos, um embaixo do outro. A primeira linha diz qual programa vai interpretar. Depois, é só dar permissão de execução e rodar.
+    terminal: |-
+      $ cat ola.sh
+      #!/bin/bash
+      echo "Hoje é $(date +%d/%m)"
+      $ chmod +x ola.sh
+      $ ./ola.sh
+      Hoje é 10/02
+  - titulo: Variáveis e aspas
+    fala: Uma variável guarda um valor. Não coloque espaço em volta do sinal de igual. E use sempre aspas duplas ao ler a variável, porque um nome de arquivo com espaço quebra tudo sem elas.
+    codigo: |-
+      pasta="/srv/meus dados"
+      ls "$pasta"     # certo
+      ls $pasta       # procura duas pastas
+  - titulo: Decidir e repetir
+    fala: O if toma decisões olhando se um comando deu certo. O for repete uma ação para cada item de uma lista. Com essas duas peças, você já resolve a maioria das rotinas.
+    codigo: |-
+      for f in logs/*.log; do
+        if grep -q ERRO "$f"; then
+          echo "$f tem erros"
+        fi
+      done
+  - titulo: Todo comando responde
+    fala: Ao terminar, cada comando devolve um número. Zero quer dizer sucesso. Qualquer outro valor quer dizer falha. Seu script também deve responder, porque outros programas vão confiar nessa resposta.
+    pontos: ["`0` é sucesso", "Diferente de `0` é falha", "`$?` mostra o último resultado", "`exit 1` avisa que algo deu errado"]
+  - titulo: Agora é com você
+    fala: No laboratório, você vai escrever quatro scripts pequenos, daqueles que se usam toda semana.
+    pontos: ["Receba argumentos", "Valide antes de agir", "Responda com o código certo"]

@@ -1,0 +1,22 @@
+cenas:
+  - titulo: Respostas nos logs
+    fala: Um arquivo com um milhão de linhas parece impossível de ler. Neste módulo, você aprende a fazer perguntas a ele e a receber a resposta em segundos.
+  - titulo: Programas pequenos, ligados
+    fala: O segredo do terminal é o cano, a barra vertical. Ele liga a saída de um programa na entrada do próximo. Cada um faz uma coisa simples, e a combinação resolve problemas grandes.
+    fluxo: ["`grep` filtra", "`cut` recorta", "`sort` ordena", "`uniq -c` conta"]
+  - titulo: Uma pergunta real
+    fala: Quem mais acessou o site? Primeiro recorto a coluna do endereço. Depois ordeno, conto as repetições e ordeno de novo, do maior para o menor. Quatro programas, uma resposta.
+    terminal: |-
+      $ awk '{print $1}' acesso.log | sort | uniq -c | sort -rn | head -3
+          412 203.0.113.77
+           68 198.51.100.23
+           61 198.51.100.14
+  - titulo: Monte aos poucos
+    fala: Ninguém escreve essa linha de uma vez. Rode o primeiro programa e olhe o resultado. Acrescente o segundo e olhe de novo. Se algo sair estranho, você sabe exatamente em qual etapa foi.
+    pontos: ["Comece com `head` para ver o formato", "Acrescente uma etapa por vez", "Olhe o resultado antes da próxima"]
+  - titulo: Expressões regulares
+    fala: Quando a palavra exata não basta, use um padrão. O circunflexo marca o começo da linha. O cifrão marca o fim. E os colchetes aceitam qualquer caractere de um conjunto.
+    tabela: [["Padrão", "Encontra"], ["`^ERRO`", "linhas que começam com ERRO"], ["`500$`", "linhas que terminam com 500"], ["`[0-9]+`", "um ou mais algarismos"]]
+  - titulo: Agora é com você
+    fala: No laboratório, um site ficou lento de madrugada e só restou o registro de acesso. Descubra o que falhou, onde e quem estava acessando.
+    pontos: ["Conte os erros", "Ache a página com defeito", "Descubra quem mais acessou"]

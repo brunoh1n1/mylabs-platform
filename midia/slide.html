@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><meta charset="utf-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1280px;height:720px;overflow:hidden;font:30px/1.45 system-ui,"Noto Sans",sans-serif;color:#17323D;background:#fff;display:grid;grid-template-rows:auto 1fr auto}
+header{padding:52px 72px 0}h1{font-size:48px;line-height:1.15;letter-spacing:-.02em;color:#083B4D}
+main{padding:34px 72px 0;min-height:0}
+footer{display:flex;align-items:center;justify-content:space-between;padding:0 72px 30px;font-size:20px;color:#48626D}footer img{height:58px}
+.capa{background:#083B4D;color:#DDF1F8}.capa header{padding-top:215px}.capa h1{font-size:68px;color:#fff;max-width:1050px}.capa footer{color:#BFE6F3}.capa footer img{visibility:hidden}
+.capa main{font-size:32px}
+ul{list-style:none;display:grid;gap:22px}li{padding-left:44px;position:relative}li::before{content:"";position:absolute;left:0;top:13px;width:18px;height:18px;border-radius:5px;background:#1DB9E8}
+.off{visibility:hidden}
+pre{font:25px/1.55 "JetBrains Mono","Noto Sans Mono",monospace;background:#06232E;color:#E3F3F9;border-radius:16px;padding:28px 34px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:470px;overflow:hidden}
+pre .p{color:#3CC7EE}pre .c{background:#E3F3F9;color:#06232E}pre .m{color:#7FA6B5}
+table{border-collapse:collapse;width:100%;font-size:28px}td,th{text-align:left;padding:13px 20px 13px 0;border-bottom:2px solid #CFE4EC}th{color:#0B4F66}
+.fluxo{display:flex;align-items:center;gap:0;flex-wrap:wrap;row-gap:26px;padding-top:50px}.fluxo b{border:3px solid #0B4F66;border-radius:14px;padding:18px 24px;background:#F1F9FC;font-weight:600;font-size:27px}
+.fluxo i{width:46px;height:3px;background:#1DB9E8;position:relative;margin:0 8px}.fluxo i::after{content:"";position:absolute;right:0;top:-7px;border:8px solid transparent;border-left-color:#1DB9E8}
+code{font:.9em "JetBrains Mono","Noto Sans Mono",monospace;background:#F1F9FC;padding:.1em .3em;border-radius:6px}
+</style>
+<body><header><h1 id="t"></h1></header><main id="m"></main><footer><span id="r"></span><img src="logo.png" alt=""></footer>
+<script>
+const $=(i)=>document.getElementById(i);
+const esc=(s)=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const cod=(s)=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');
+function terminal(texto,fim){
+  const t=texto.slice(0,fim);
+  return '<pre>'+t.split('\n').map((l)=>l.startsWith('$ ')||l==='$'?'<span class="p">$</span>'+esc(l.slice(1)):l.startsWith('# ')?'<span class="m">'+esc(l)+'</span>':esc(l)).join('\n')+(fim<texto.length?'<span class="c"> </span>':'')+'</pre>';
+}
+window.mostrar=(c,passo,rodape)=>{
+  document.body.className=c.capa?'capa':'';$('t').innerHTML=cod(c.titulo);$('r').textContent=rodape;
+  const off=(i)=>i>=passo?' class="off"':'';let h='';
+  if(c.capa)h=cod(c.capa===true?'':c.capa);
+  else if(c.pontos)h='<ul>'+c.pontos.map((p,i)=>`<li${off(i)}>${cod(p)}</li>`).join('')+'</ul>';
+  else if(c.terminal)h=terminal(c.terminal,passo);
+  else if(c.codigo)h='<pre>'+esc(c.codigo)+'</pre>';
+  else if(c.tabela)h='<table>'+c.tabela.map((l,i)=>`<tr${off(i)}>`+l.map((x)=>i?`<td>${cod(x)}</td>`:`<th>${cod(x)}</th>`).join('')+'</tr>').join('')+'</table>';
+  else if(c.fluxo)h='<div class="fluxo">'+c.fluxo.map((p,i)=>`${i?`<i${off(i)}></i>`:''}<b${off(i)}>${cod(p)}</b>`).join('')+'</div>';
+  $('m').innerHTML=h;
+  const m=$('m');return m.scrollHeight<=m.clientHeight+1&&m.scrollWidth<=m.clientWidth+1&&![...document.querySelectorAll('pre')].some((p)=>p.scrollHeight>p.clientHeight+1);
+};
+</script></body></html>

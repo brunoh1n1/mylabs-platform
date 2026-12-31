@@ -1,0 +1,125 @@
+minutos: 50
+texto: |
+  Você assumiu o servidor da **Livraria Aurora** (empresa fictícia). A última pessoa saiu sem deixar notas. O que se sabe:
+
+  - A API deveria responder em `http://localhost:8090/livros`.
+  - Tudo fica em `~/aurora`. O script `~/aurora/iniciar.sh` sobe a API.
+  - O auditor pediu que os dados de clientes fiquem protegidos.
+
+  Não há roteiro. Observe, levante hipóteses e resolva.
+preparar: |
+  mkdir -p aurora/{dados,logs,conf,clientes} && cd aurora
+  cat > api.py <<'FIM'
+  import json, pathlib, sqlite3, sys
+  from http.server import BaseHTTPRequestHandler, HTTPServer
+  base = pathlib.Path(__file__).parent
+  conf = dict(l.strip().split("=", 1) for l in open(base / "conf/api.conf") if "=" in l and not l.startswith("#"))
+  banco = base / conf["banco"]
+  if not banco.exists():
+      sys.exit(f"ERRO banco nao encontrado: {conf['banco']}")
+  class Api(BaseHTTPRequestHandler):
+      def do_GET(self):
+          with sqlite3.connect(banco) as c:
+              livros = [r[0] for r in c.execute("SELECT titulo FROM livros ORDER BY id")]
+          self.send_response(200 if self.path == "/livros" else 404); self.end_headers()
+          if self.path == "/livros": self.wfile.write(json.dumps(livros).encode())
+      def log_message(self, *a): pass
+  HTTPServer(("127.0.0.1", int(conf["porta"])), Api).serve_forever()
+  FIM
+  cat > iniciar.sh <<'FIM'
+  #!/bin/bash
+  cd "$(dirname "$0")" || exit 1
+  pkill -f aurora/api.py; sleep 0.3
+  nohup python3 "$PWD/api.py" >> logs/api.log 2>&1 &
+  sleep 1; tail -n 1 logs/api.log
+  FIM
+  chmod 755 iniciar.sh
+  printf '# ajustado na migração\nporta=8090\nbanco=dados/livraria.db\n' > conf/api.conf
+  python3 - <<'PY'
+  import random, sqlite3
+  c = sqlite3.connect("dados/livraria_v2.db")
+  c.execute("CREATE TABLE livros (id INTEGER PRIMARY KEY, titulo TEXT)")
+  c.executemany("INSERT INTO livros (titulo) VALUES (?)", [(f"Livro {i}",) for i in range(1, 41)])
+  c.commit()
+  r = random.Random(5)
+  with open("logs/vendas.csv", "w") as f:
+      f.write("data,livro,quantidade\n")
+      for _ in range(900):
+          f.write(f"2026-01-{r.randint(1,31):02d},Livro {min(40, int(r.paretovariate(1.1)))},{r.randint(1,4)}\n")
+  PY
+  for i in 1 2 3; do echo "cliente $i;email$i@exemplo.com" > clientes/ficha-$i.csv; done; chmod 777 clientes; chmod 666 clientes/*.csv
+  cat > espiao.sh <<'FIM'
+  #!/bin/bash
+  while true; do echo "$(date +%s) debug debug debug" >> "$(dirname "$0")/logs/debug.log"; sleep 0.2; done
+  FIM
+  chmod 755 espiao.sh; for i in $(seq 1 20000); do echo "debug antigo $i"; done > logs/debug.log
+  chown -R aluno:aluno /home/aluno/aurora
+  setpriv --reuid=1000 --regid=1000 --clear-groups nohup /home/aluno/aurora/espiao.sh >/dev/null 2>&1 &
+  setpriv --reuid=1000 --regid=1000 --clear-groups env HOME=/home/aluno ./iniciar.sh || true
+tarefas:
+  - titulo: Coloque a API no ar
+    enunciado: "`http://localhost:8090/livros` deve devolver os 40 livros."
+    dica: Leia o fim de `~/aurora/logs/api.log`, compare o que a configuração pede com o que existe em `~/aurora/dados`.
+    solucao: sed -i 's#^banco=.*#banco=dados/livraria_v2.db#' ~/aurora/conf/api.conf && ~/aurora/iniciar.sh
+    verificar: curl -fsS -m 3 localhost:8090/livros | jq -e 'length == 40'
+  - titulo: Pare o que enche o disco
+    enunciado: Um arquivo em `~/aurora/logs` não para de crescer. Encerre o processo responsável e deixe o arquivo com menos de 1 KB. A API continua no ar.
+    dica: Observe com `ls -l` duas vezes seguidas. Depois procure o processo com `ps aux`. Encerre antes de esvaziar.
+    solucao: pkill -f aurora/espiao.sh; sleep 0.5; truncate -s 0 ~/aurora/logs/debug.log
+    verificar: '! pgrep -f aurora/espiao.sh && [ "$(stat -c %s $CASA/aurora/logs/debug.log 2>/dev/null || echo 0)" -lt 1024 ] && curl -fsS -m 3 localhost:8090/livros'
+  - titulo: Proteja os dados de clientes
+    enunciado: Em `~/aurora/clientes`, só o dono pode entrar na pasta e ler ou alterar os arquivos. Ninguém mais deve ter qualquer acesso.
+    dica: Pastas precisam do `x` para o dono. Arquivos, não.
+    solucao: chmod 700 ~/aurora/clientes && chmod 600 ~/aurora/clientes/*.csv
+    verificar: '[ "$(stat -c %a $CASA/aurora/clientes)" = 700 ] && [ "$(stat -c %a $CASA/aurora/clientes/*.csv | sort -u)" = 600 ]'
+  - titulo: Entregue o relatório
+    enunciado: "Com `~/aurora/logs/vendas.csv`, gere `~/mais-vendidos.txt` com os **5 livros** que somam mais unidades, do maior para o menor, no formato `quantidade;livro`."
+    dica: O nome do livro tem espaço, então use a vírgula como separador no `awk` e o ponto e vírgula na saída. Some a terceira coluna, não conte linhas.
+    solucao: awk -F, 'NR>1{s[$2]+=$3} END{for(l in s) print s[l] ";" l}' ~/aurora/logs/vendas.csv | sort -t';' -k1,1nr | head -5 > ~/mais-vendidos.txt
+    verificar: |
+      python3 - $CASA/aurora/logs/vendas.csv $CASA/mais-vendidos.txt <<'PY'
+      import collections, csv, sys
+      s = collections.Counter()
+      for l in csv.DictReader(open(sys.argv[1])): s[l["livro"]] += int(l["quantidade"])
+      r = [l.strip().split(";") for l in open(sys.argv[2]) if l.strip()]
+      assert [int(q) for q, _ in r] == sorted(s.values(), reverse=True)[:5] and all(s[n] == int(q) for q, n in r)
+      assert len({n for _, n in r}) == 5
+      PY
+  - titulo: Crie o backup
+    enunciado: "Escreva `~/aurora/backup.sh DESTINO`, executável. Ele gera em DESTINO um `aurora-AAAA-MM-DD.tar.gz` com as pastas `conf`, `dados` e `clientes`, mais um arquivo `.sha256` de mesmo nome. Se DESTINO não existir, sai com erro sem criar nada."
+    dica: "`date +%F` dá a data. Entre no destino antes de gerar a soma, para o caminho ficar relativo."
+    solucao: |
+      cat > ~/aurora/backup.sh <<'FIM'
+      #!/usr/bin/env bash
+      set -euo pipefail
+      [[ -d ${1:-} ]] || { echo "uso: $0 DESTINO" >&2; exit 2; }
+      nome="aurora-$(date +%F)"
+      base=$(cd "$(dirname "$0")" && pwd)
+      tar -czf "$1/$nome.tar.gz" -C "$base" conf dados clientes
+      cd "$1" && sha256sum "$nome.tar.gz" > "$nome.sha256"
+      FIM
+      chmod +x ~/aurora/backup.sh
+    verificar: |
+      s=$CASA/aurora/backup.sh; [ -x $s ] || exit 1
+      t=$(mktemp -d); chown aluno:aluno $t; n=aurora-$(date +%F)
+      como_aluno $s $t; a=$?; como_aluno $s /nao/existe; b=$?
+      l=$(tar -tzf $t/$n.tar.gz 2>/dev/null); (cd $t && (sha256sum -c $n.sha256 || sha256sum -c $n.tar.gz.sha256)) ; c=$?; rm -r $t
+      [ $a = 0 ] && [ $b != 0 ] && [ $c = 0 ] && [ ! -e /nao ] && grep -q 'clientes/ficha-3.csv' <<<"$l" && grep -q 'dados/livraria_v2.db' <<<"$l" && grep -q 'conf/api.conf' <<<"$l"
+  - titulo: Deixe um vigia
+    enunciado: "Escreva `~/aurora/vigia.sh`, executável. Se a API responde, ele não faz nada e sai com 0. Se não responde, ele a reinicia, confere de novo e sai com 0 só se voltou."
+    dica: Uma função que faz o `curl -fsS -m 3` serve para as duas conferências. O `iniciar.sh` já sabe subir a API.
+    solucao: |
+      cat > ~/aurora/vigia.sh <<'FIM'
+      #!/usr/bin/env bash
+      no_ar() { curl -fsS -m 3 -o /dev/null http://localhost:8090/livros; }
+      no_ar 2>/dev/null && exit 0
+      "$(dirname "$0")/iniciar.sh"
+      no_ar
+      FIM
+      chmod +x ~/aurora/vigia.sh
+    verificar: |
+      v=$CASA/aurora/vigia.sh; [ -x $v ] || exit 1
+      p=$(pgrep -f aurora/api.py | head -1); como_aluno $v || exit 1
+      [ "$p" = "$(pgrep -f aurora/api.py | head -1)" ] || exit 1
+      pkill -f aurora/api.py; sleep 0.5; como_aluno $v >/dev/null 2>&1 < /dev/null; r=$?
+      [ $r = 0 ] && curl -fsS -m 3 localhost:8090/livros >/dev/null

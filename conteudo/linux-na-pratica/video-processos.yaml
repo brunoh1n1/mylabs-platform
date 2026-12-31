@@ -1,0 +1,26 @@
+cenas:
+  - titulo: Processos sob controle
+    fala: O servidor está lento e ninguém sabe por quê. Neste módulo, você aprende a ver o que está rodando, a encerrar do jeito certo e a manter um serviço no ar.
+  - titulo: O que é um processo
+    fala: Um programa é um arquivo parado no disco. Quando ele roda, vira um processo, com um número só dele, um dono e um pai, que é quem o iniciou.
+    fluxo: ["Programa no disco", "Alguém executa", "Processo com PID"]
+  - titulo: Quem está gastando?
+    fala: Comece ordenando os processos pelo uso de processador. O primeiro da lista já aponta o suspeito. Repare no número dele, porque é com esse número que você vai agir.
+    terminal: |-
+      $ ps aux --sort=-%cpu | head -3
+      USER   PID %CPU %MEM COMMAND
+      app   4127 98.7  1.2 python3 relatorio.py
+      app    812  0.4  3.1 python3 loja.py
+  - titulo: Peça antes de forçar
+    fala: O comando kill envia um sinal. O sinal quinze pede para o programa encerrar, e ele pode salvar o que estava fazendo. O sinal nove não pede nada, o sistema corta na hora. Use o nove só quando o quinze não funcionar.
+    tabela: [["Sinal", "O que acontece"], ["15, TERM", "pede para encerrar, dá tempo de salvar"], ["2, INT", "o mesmo que `Ctrl` + `C`"], ["1, HUP", "muitos serviços releem a configuração"], ["9, KILL", "corta na hora, sem salvar nada"]]
+  - titulo: Quem cuida dos serviços
+    fala: Um serviço de verdade não depende de alguém deixar o terminal aberto. O systemd inicia, acompanha, reinicia se cair e guarda os registros. Você só descreve o que quer em um arquivo pequeno.
+    codigo: |-
+      [Service]
+      User=loja
+      ExecStart=/usr/bin/python3 /srv/loja/loja.py
+      Restart=on-failure
+  - titulo: Agora é com você
+    fala: No laboratório, um processo descontrolado está consumindo a máquina. Descubra qual é, encerre com cuidado e prepare o serviço para voltar sozinho.
+    pontos: ["Ache o processo culpado", "Encerre com o sinal certo", "Escreva a unidade do serviço"]

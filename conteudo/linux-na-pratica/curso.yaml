@@ -1,12 +1,95 @@
 titulo: Linux na prática
-resumo: Navegue, organize arquivos, ajuste permissões e encontre respostas nos logs usando só o terminal.
+resumo: Do primeiro comando ao servidor em produção. Arquivos, permissões, logs, processos, discos, scripts, rede e manutenção, sempre com a mão no terminal.
 area: Linux
 nivel: iniciante
 ordem: 1
-aulas:
-  - {slug: arquivos-e-caminhos, titulo: Arquivos e caminhos, tipo: leitura, minutos: 8}
-  - {slug: organize-o-servidor, titulo: "Lab: organize o servidor", tipo: lab, minutos: 20}
-  - {slug: permissoes, titulo: Permissões sem decoreba, tipo: leitura, minutos: 8}
-  - {slug: permissoes-na-medida, titulo: "Lab: permissões na medida", tipo: lab, minutos: 20}
-  - {slug: respostas-nos-logs, titulo: "Lab: respostas nos logs", tipo: lab, minutos: 25}
-  - {slug: revisao, titulo: Revisão, tipo: quiz, minutos: 6}
+modulos:
+  - slug: terminal
+    titulo: O terminal sem medo
+    resumo: Localize-se no sistema, organize arquivos e aprenda a descobrir qualquer comando sozinho.
+    aulas:
+      - {slug: video-terminal, titulo: O terminal sem medo, tipo: video}
+      - {slug: arquivos-e-caminhos, titulo: Arquivos e caminhos, tipo: leitura}
+      - {slug: ajuda-e-produtividade, titulo: Ajuda e produtividade, tipo: leitura}
+      - {slug: organize-o-servidor, titulo: "Lab: organize o servidor", tipo: lab}
+      - {slug: quiz-terminal, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: permissoes
+    titulo: Usuários e permissões
+    resumo: Dê a cada pessoa e a cada programa só o acesso de que precisa.
+    aulas:
+      - {slug: video-permissoes, titulo: Permissões em poucos minutos, tipo: video}
+      - {slug: permissoes, titulo: Permissões sem decoreba, tipo: leitura}
+      - {slug: usuarios-e-grupos, titulo: Usuários e grupos, tipo: leitura}
+      - {slug: permissoes-na-medida, titulo: "Lab: permissões na medida", tipo: lab}
+      - {slug: quiz-permissoes, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: texto
+    titulo: Texto, filtros e logs
+    resumo: Combine programas pequenos para tirar respostas de arquivos enormes.
+    aulas:
+      - {slug: video-texto, titulo: Respostas nos logs, tipo: video}
+      - {slug: filtros-e-pipes, titulo: Filtros e pipes, tipo: leitura}
+      - {slug: expressoes-regulares, titulo: Expressões regulares, tipo: leitura}
+      - {slug: respostas-nos-logs, titulo: "Lab: respostas nos logs", tipo: lab}
+      - {slug: quiz-texto, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: busca
+    titulo: Busca e transformação
+    resumo: Encontre qualquer arquivo e altere centenas deles de uma vez.
+    aulas:
+      - {slug: video-busca, titulo: Achar e transformar, tipo: video}
+      - {slug: encontrar-arquivos, titulo: Encontrar arquivos, tipo: leitura}
+      - {slug: sed-e-awk, titulo: sed e awk no dia a dia, tipo: leitura}
+      - {slug: limpeza-e-relatorio, titulo: "Lab: limpeza e relatório", tipo: lab}
+      - {slug: quiz-busca, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: processos
+    titulo: Processos e serviços
+    resumo: Descubra o que consome a máquina e mantenha programas no ar.
+    aulas:
+      - {slug: video-processos, titulo: Processos sob controle, tipo: video}
+      - {slug: processos-e-sinais, titulo: Processos e sinais, tipo: leitura}
+      - {slug: servicos-com-systemd, titulo: Serviços com systemd, tipo: leitura}
+      - {slug: processo-fora-de-controle, titulo: "Lab: processo fora de controle", tipo: lab}
+      - {slug: quiz-processos, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: discos
+    titulo: Discos e backup
+    resumo: Resolva o disco cheio e faça um backup que volta de verdade.
+    aulas:
+      - {slug: video-discos, titulo: Disco cheio e backup, tipo: video}
+      - {slug: discos-e-espaco, titulo: Discos e espaço, tipo: leitura}
+      - {slug: backup-que-volta, titulo: Backup que volta, tipo: leitura}
+      - {slug: backup-e-restauracao, titulo: "Lab: backup e restauração", tipo: lab}
+      - {slug: quiz-discos, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: scripts
+    titulo: Scripts em Bash
+    resumo: Transforme tarefas repetidas em programas pequenos e confiáveis.
+    aulas:
+      - {slug: video-scripts, titulo: Seu primeiro script, tipo: video}
+      - {slug: primeiro-script, titulo: As peças de um script, tipo: leitura}
+      - {slug: erros-comuns-em-scripts, titulo: Erros comuns em scripts, tipo: leitura}
+      - {slug: automatize-a-rotina, titulo: "Lab: automatize a rotina", tipo: lab}
+      - {slug: quiz-scripts, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: rede
+    titulo: Rede e SSH
+    resumo: Diagnostique conexões camada por camada e acesse servidores com chave.
+    aulas:
+      - {slug: video-rede, titulo: Rede e acesso remoto, tipo: video}
+      - {slug: rede-na-pratica, titulo: Rede na prática, tipo: leitura}
+      - {slug: ssh-com-chaves, titulo: SSH com chaves, tipo: leitura}
+      - {slug: diagnostico-e-acesso, titulo: "Lab: diagnóstico e acesso", tipo: lab}
+      - {slug: quiz-rede, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: manutencao
+    titulo: Manutenção do servidor
+    resumo: Pacotes, agendamento e rotação de logs para um servidor sem surpresas.
+    aulas:
+      - {slug: video-manutencao, titulo: Um servidor bem cuidado, tipo: video}
+      - {slug: pacotes-e-atualizacoes, titulo: Pacotes e atualizações, tipo: leitura}
+      - {slug: agendamento-e-logs, titulo: Agendamento e logs, tipo: leitura}
+      - {slug: plano-de-manutencao, titulo: "Lab: plano de manutenção", tipo: lab}
+      - {slug: quiz-manutencao, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: projeto
+    titulo: Projeto final
+    resumo: Assuma um servidor com vários problemas ao mesmo tempo e deixe tudo em ordem.
+    aulas:
+      - {slug: video-projeto, titulo: Projeto final, tipo: video}
+      - {slug: como-investigar, titulo: Como investigar um problema, tipo: leitura}
+      - {slug: servidor-em-apuros, titulo: "Projeto: servidor em apuros", tipo: lab}
+      - {slug: revisao, titulo: Revisão final, tipo: quiz}

@@ -1,0 +1,21 @@
+perguntas:
+  - pergunta: Você está em `/home/ana/projeto`. Para onde vai `cd ../fotos`?
+    opcoes: ["`/home/ana/projeto/fotos`", "`/fotos`", "`/home/ana/fotos`", "`/home/fotos`"]
+    certa: 2
+    explicacao: O `..` sobe para `/home/ana`, e de lá o caminho entra em `fotos`.
+  - pergunta: Qual é o risco de `cd /dados/antigos ; rm -rf *`?
+    opcoes: ["Nenhum, os comandos são independentes", "Se o `cd` falhar, o `rm` apaga a pasta atual", "O `rm` não aceita curinga", "O `;` impede o `rm` de rodar"]
+    certa: 1
+    explicacao: O `;` ignora o resultado do primeiro comando. Com `&&`, o `rm` só rodaria se o `cd` funcionasse.
+  - pergunta: O arquivo `notas.txt` tem 200 linhas. O que sobra depois de `date > notas.txt`?
+    opcoes: ["200 linhas mais a data", "Só a data", "As 200 linhas", "Um erro"]
+    certa: 1
+    explicacao: O `>` zera o arquivo antes de escrever. Para acrescentar, use `>>`.
+  - pergunta: Como ver só os erros de um comando, jogando fora a saída normal?
+    opcoes: ["`comando > /dev/null`", "`comando 2> /dev/null`", "`comando >> /dev/null 2>&1`", "`comando | /dev/null`"]
+    certa: 0
+    explicacao: O `>` redireciona apenas a saída normal. Os erros continuam aparecendo na tela.
+  - pergunta: Por que o `cd` precisa ser interno ao shell?
+    opcoes: ["Para ser mais rápido", "Porque um programa separado não muda a pasta do shell que o chamou", "Porque ele exige root", "Por tradição"]
+    certa: 1
+    explicacao: Cada programa roda em um processo próprio, com a sua pasta atual. Ao terminar, essa mudança se perde.
