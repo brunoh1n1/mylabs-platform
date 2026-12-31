@@ -1,0 +1,23 @@
+cenas:
+  - titulo: Quem pode fazer o quê
+    fala: Boas-vindas ao curso de IAM e menor privilégio. Você vai aprender a ler, escrever e auditar permissões na nuvem, sem precisar de uma conta e sem gastar nada.
+  - titulo: A nova porta de entrada
+    fala: No centro de dados, a proteção era a parede. Na nuvem, tudo é um pedido pela internet. O que separa uma pessoa dos seus dados é uma decisão de permissão, tomada a cada pedido.
+    fluxo: ["Quem pede", "O que quer fazer", "Em qual recurso", "Permitido ou negado"]
+  - titulo: Usuário, papel e política
+    fala: O usuário é uma identidade fixa, com senha ou chave. O papel é um crachá temporário, que alguém veste por um tempo. A política é o texto que diz o que cada um pode.
+    tabela: [["Peça", "É como"], ["usuário", "um funcionário"], ["papel", "um crachá emprestado"], ["política", "a regra escrita no crachá"]]
+  - titulo: Anatomia de uma regra
+    fala: Toda regra tem um efeito, uma ação e um recurso. Leia como uma frase. Permita ler os objetos do balde de relatórios. Se você não consegue ler em voz alta, está complicada demais.
+    codigo: |-
+      {
+        "Effect": "Allow",
+        "Action": "s3:GetObject",
+        "Resource": "arn:aws:s3:::relatorios/*"
+      }
+  - titulo: Tudo começa negado
+    fala: Sem uma regra que permita, a resposta é não. Uma regra que permite muda para sim. E uma regra que nega vence todas as outras, não importa onde esteja.
+    fluxo: ["Negado por padrão", "Allow libera", "Deny sempre vence"]
+  - titulo: Agora é com você
+    fala: No laboratório, você usa um simulador para testar políticas de verdade, sem tocar na nuvem.
+    pontos: ["Leia a política", "Preveja a resposta", "Confirme no simulador"]

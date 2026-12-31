@@ -1,0 +1,21 @@
+cenas:
+  - titulo: Só o necessário
+    fala: Menor privilégio parece óbvio e quase ninguém pratica. Neste módulo, você descobre por que o acesso cresce sozinho e como cortá-lo sem parar o trabalho.
+  - titulo: Como o excesso nasce
+    fala: É sexta-feira, algo não funciona, e alguém coloca um asterisco para testar. Funcionou. Ninguém volta para arrumar. Dois anos depois, aquela permissão está no centro de um incidente.
+    fluxo: ["Acesso negado", "Asterisco para testar", "Funcionou", "Ficou para sempre"]
+  - titulo: O tamanho do estrago
+    fala: Toda credencial pode vazar. A pergunta é o que acontece depois. Com acesso a um balde, perde-se um balde. Com acesso a tudo, perde-se a empresa.
+    tabela: [["A credencial podia", "O estrago"], ["ler um balde", "um balde lido"], ["gravar em todos", "dados cifrados e resgate"], ["administrar tudo", "a conta inteira"]]
+  - titulo: Leia o erro
+    fala: O acesso negado diz exatamente o que faltou. A ação e o recurso estão na mensagem. Acrescente aquilo, e só aquilo.
+    terminal: |-
+      $ aws s3 cp relatorio.csv s3://relatorios/
+      upload failed: AccessDenied: not authorized to perform:
+      s3:PutObject on resource: arn:aws:s3:::relatorios/relatorio.csv
+  - titulo: Estreite em três direções
+    fala: Menos ações. Menos recursos. Menos situações. Cada uma reduz o risco de um jeito diferente, e as três juntas deixam sobrar muito pouco para quem roubar a credencial.
+    pontos: ["Ações: só as usadas", "Recursos: só os dele", "Condições: só de onde e quando faz sentido"]
+  - titulo: Agora é com você
+    fala: No laboratório, você pega uma política com acesso total e reduz até sobrar só o que o serviço usa.
+    pontos: ["Tire o asterisco", "Separe balde e objeto", "Exija conexão cifrada"]

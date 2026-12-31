@@ -1,0 +1,166 @@
+texto: |
+  Escreva as permissões do namespace `loja` em `~/k8s`. Aqui não há cluster: o corretor lê os arquivos e avalia pedidos, como o `kubectl auth can-i` faria.
+
+  Um arquivo pode ter vários objetos, separados por `---`.
+preparar: |
+  mkdir -p k8s && cat > k8s/3-operador.yaml <<'FIM'
+  apiVersion: rbac.authorization.k8s.io/v1
+  kind: ClusterRole
+  metadata:
+    name: operador
+  rules:
+    - apiGroups: ["*"]
+      resources: ["*"]
+      verbs: ["*"]
+  ---
+  apiVersion: rbac.authorization.k8s.io/v1
+  kind: ClusterRoleBinding
+  metadata:
+    name: operador
+  subjects:
+    - kind: ServiceAccount
+      name: operador
+      namespace: loja
+  roleRef:
+    kind: ClusterRole
+    name: operador
+    apiGroup: rbac.authorization.k8s.io
+  FIM
+  cat > k8s/5-web.yaml <<'FIM'
+  apiVersion: apps/v1
+  kind: Deployment
+  metadata:
+    name: web
+    namespace: loja
+  spec:
+    replicas: 2
+    selector:
+      matchLabels: {app: web}
+    template:
+      metadata:
+        labels: {app: web}
+      spec:
+        containers:
+          - name: web
+            image: nginx:1.29-alpine
+  FIM
+  chown -R aluno:aluno /home/aluno/k8s
+  cat > /opt/lab/k.py <<'FIM'
+  import glob, yaml
+  A = "rbac.authorization.k8s.io"
+  def docs(*n): return [d for x in n for d in yaml.safe_load_all(open(f"/home/aluno/k8s/{x}.yaml")) if d]
+  def sa(n, ns="loja"): return ("ServiceAccount", n, ns)
+  def grupo(n): return ("Group", n, None)
+  def pode(D, quem, verbo, grupo_api, recurso, ns="loja", nome=None):
+      for b in D:
+          if b["kind"] not in ("RoleBinding", "ClusterRoleBinding"): continue
+          assert b["apiVersion"] == A + "/v1" and b["roleRef"]["apiGroup"] == A
+          if b["kind"] == "RoleBinding" and b["metadata"].get("namespace") != ns: continue
+          if not any((s["kind"], s["name"], s.get("namespace") if s["kind"] == "ServiceAccount" else None) == quem for s in b["subjects"]): continue
+          for p in D:
+              if p["kind"] != b["roleRef"]["kind"] or p["metadata"]["name"] != b["roleRef"]["name"] or (p["kind"] == "Role" and p["metadata"].get("namespace") != ns): continue
+              for r in p["rules"]:
+                  ok = lambda l, v: "*" in l or v in l
+                  if ok(r["apiGroups"], grupo_api) and ok(r["resources"], recurso) and ok(r["verbs"], verbo) and (not r.get("resourceNames") or nome in r["resourceNames"]): return True
+      return False
+  FIM
+  chmod 755 /opt/lab
+tarefas:
+  - titulo: Um papel de leitura
+    enunciado: "Em `1-leitor.yaml`, crie o `Role` **leitor**, no namespace `loja`, com `get`, `list` e `watch` em `pods` e em `pods/log`, e mais nada."
+    dica: "O grupo dos pods é o texto vazio: `apiGroups: [\"\"]`."
+    solucao: |
+      cat > ~/k8s/1-leitor.yaml <<'FIM'
+      apiVersion: rbac.authorization.k8s.io/v1
+      kind: Role
+      metadata: {name: leitor, namespace: loja}
+      rules:
+        - apiGroups: [""]
+          resources: [pods, pods/log]
+          verbs: [get, list, watch]
+      FIM
+    verificar: |
+      python3 - <<'FIM'
+      exec(open("/opt/lab/k.py").read()); D = docs("1-leitor"); r = [d for d in D if d["kind"] == "Role"][0]; assert r["metadata"] == {**r["metadata"], "name": "leitor", "namespace": "loja"} and r["apiVersion"] == A + "/v1"
+      D = [r, {"apiVersion": A + "/v1", "kind": "RoleBinding", "metadata": {"namespace": "loja"}, "subjects": [{"kind": "Group", "name": "t"}], "roleRef": {"kind": "Role", "name": "leitor", "apiGroup": A}}]
+      assert all(pode(D, grupo("t"), v, "", x) for v in ("get", "list", "watch") for x in ("pods", "pods/log")) and not any(pode(D, grupo("t"), *x) for x in (("delete", "", "pods"), ("create", "", "pods/exec"), ("get", "", "secrets"), ("get", "apps", "deployments")))
+      FIM
+  - titulo: Entregue ao suporte
+    enunciado: "Em `2-ligacao.yaml`, ligue o papel `leitor` ao **grupo** `suporte` e à **conta de serviço** `painel` (do namespace `loja`), somente no namespace `loja`."
+    dica: "Um `RoleBinding` com dois itens em `subjects`. O grupo leva `apiGroup`, e a conta de serviço leva `namespace`."
+    solucao: |
+      cat > ~/k8s/2-ligacao.yaml <<'FIM'
+      apiVersion: rbac.authorization.k8s.io/v1
+      kind: RoleBinding
+      metadata: {name: leitor-suporte, namespace: loja}
+      subjects:
+        - {kind: Group, name: suporte, apiGroup: rbac.authorization.k8s.io}
+        - {kind: ServiceAccount, name: painel, namespace: loja}
+      roleRef: {kind: Role, name: leitor, apiGroup: rbac.authorization.k8s.io}
+      FIM
+    verificar: |
+      python3 - <<'FIM'
+      exec(open("/opt/lab/k.py").read()); D = docs("1-leitor", "2-ligacao"); assert not any(d["kind"] == "ClusterRoleBinding" for d in D)
+      assert pode(D, grupo("suporte"), "list", "", "pods") and pode(D, sa("painel"), "get", "", "pods/log") and not pode(D, sa("painel", "outro"), "get", "", "pods") and not pode(D, grupo("suporte"), "list", "", "pods", "financeiro") and not pode(D, sa("web"), "get", "", "pods")
+      FIM
+  - titulo: Corte o administrador
+    enunciado: "`3-operador.yaml` dá o cluster inteiro à conta `operador`. Ela só precisa de `get`, `list` e `patch` em `deployments`, do grupo `apps`, no namespace `loja`. Reescreva com `Role` e `RoleBinding`."
+    dica: Troque os dois tipos, acrescente o `namespace` nos dois e ajuste o `roleRef`.
+    solucao: |
+      cat > ~/k8s/3-operador.yaml <<'FIM'
+      apiVersion: rbac.authorization.k8s.io/v1
+      kind: Role
+      metadata: {name: operador, namespace: loja}
+      rules:
+        - apiGroups: [apps]
+          resources: [deployments]
+          verbs: [get, list, patch]
+      ---
+      apiVersion: rbac.authorization.k8s.io/v1
+      kind: RoleBinding
+      metadata: {name: operador, namespace: loja}
+      subjects:
+        - {kind: ServiceAccount, name: operador, namespace: loja}
+      roleRef: {kind: Role, name: operador, apiGroup: rbac.authorization.k8s.io}
+      FIM
+    verificar: |
+      python3 - <<'FIM'
+      exec(open("/opt/lab/k.py").read()); D = docs("3-operador"); q = sa("operador"); assert not any(d["kind"].startswith("Cluster") for d in D)
+      assert all(pode(D, q, v, "apps", "deployments") for v in ("get", "list", "patch")) and not any(pode(D, q, *x) for x in (("delete", "apps", "deployments"), ("get", "", "secrets"), ("create", "", "pods"), ("patch", "apps", "statefulsets"), ("get", "apps", "deployments", "financeiro")))
+      FIM
+  - titulo: Um segredo, e só ele
+    enunciado: "Em `4-segredo.yaml`, crie um `Role` e um `RoleBinding` para que a conta de serviço `api` leia (`get`) **somente** o segredo `banco`, no namespace `loja`."
+    dica: "Use `resourceNames: [banco]`. Não dê `list`: ele mostraria o conteúdo de todos."
+    solucao: |
+      cat > ~/k8s/4-segredo.yaml <<'FIM'
+      apiVersion: rbac.authorization.k8s.io/v1
+      kind: Role
+      metadata: {name: segredo-banco, namespace: loja}
+      rules:
+        - apiGroups: [""]
+          resources: [secrets]
+          resourceNames: [banco]
+          verbs: [get]
+      ---
+      apiVersion: rbac.authorization.k8s.io/v1
+      kind: RoleBinding
+      metadata: {name: api-segredo-banco, namespace: loja}
+      subjects:
+        - {kind: ServiceAccount, name: api, namespace: loja}
+      roleRef: {kind: Role, name: segredo-banco, apiGroup: rbac.authorization.k8s.io}
+      FIM
+    verificar: |
+      python3 - <<'FIM'
+      exec(open("/opt/lab/k.py").read()); D = docs("4-segredo"); g = lambda v, n, r="secrets", ns="loja": pode(D, sa("api"), v, "", r, ns, n)
+      assert g("get", "banco") and not g("get", "pagamento") and not g("list", None) and not g("watch", None) and not g("list", "banco") and not g("update", "banco") and not g("get", "banco", "configmaps") and not g("get", "banco", ns="financeiro")
+      FIM
+  - titulo: Sem token à toa
+    enunciado: "O site em `5-web.yaml` não fala com a API do Kubernetes. Crie uma `ServiceAccount` chamada `web`, no namespace `loja`, no mesmo arquivo. Faça o Deployment usá-la, **sem** montar o token no contêiner."
+    dica: "No `spec` do pod, dentro de `template`: `serviceAccountName` e `automountServiceAccountToken: false`."
+    solucao: |
+      cd ~/k8s && sed -i 's/^    spec:$/&\n      serviceAccountName: web\n      automountServiceAccountToken: false/' 5-web.yaml && printf -- '---\napiVersion: v1\nkind: ServiceAccount\nmetadata:\n  name: web\n  namespace: loja\n' >> 5-web.yaml
+    verificar: |
+      python3 - <<'FIM'
+      exec(open("/opt/lab/k.py").read()); D = docs("5-web"); w = [d for d in D if d["kind"] == "Deployment"][0]["spec"]; p = w["template"]["spec"]; c = [d for d in D if d["kind"] == "ServiceAccount"][0]
+      assert c["apiVersion"] == "v1" and c["metadata"]["name"] == "web" and c["metadata"]["namespace"] == "loja" and p["serviceAccountName"] == "web" and p["automountServiceAccountToken"] is False and p["containers"][0]["image"] == "nginx:1.29-alpine" and w["replicas"] == 2
+      FIM

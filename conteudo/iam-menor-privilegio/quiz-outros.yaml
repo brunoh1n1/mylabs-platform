@@ -1,0 +1,21 @@
+perguntas:
+  - pergunta: No Google Cloud, a palavra "papel" (role) corresponde a quê na AWS?
+    opcoes: ["A um papel do IAM", "A uma política, a lista de permissões", "A um usuário", "A uma conta"]
+    certa: 1
+    explicacao: Na AWS, papel é uma identidade que se assume.
+  - pergunta: "No Kubernetes, o que `list` em `secrets` permite?"
+    opcoes: ["Ver só os nomes", "Contar os segredos", "Ler o conteúdo de todos eles", "Criar segredos"]
+    certa: 2
+    explicacao: A lista devolve os objetos completos, com os valores.
+  - pergunta: Como tirar uma permissão no RBAC do Kubernetes?
+    opcoes: ["Não concedendo, porque não existe negação", "Com uma regra Deny", "Com um limite", "Com uma etiqueta"]
+    certa: 0
+    explicacao: O modelo só tem permissões. Reduza ou apague a ligação.
+  - pergunta: No Azure e no Google Cloud, um acesso concedido no topo da hierarquia faz o quê?
+    opcoes: ["Vale só no topo", "Expira em um dia", "Precisa ser confirmado embaixo", "Desce para tudo o que está abaixo, inclusive o que for criado depois"]
+    certa: 3
+    explicacao: Conceda no nível mais baixo que resolve.
+  - pergunta: Alguém pode criar pods em um namespace, mas não ler segredos. O que consegue mesmo assim?
+    opcoes: ["Nada", "Montar um segredo em um pod e lê-lo por dentro", "Apagar o cluster", "Trocar de namespace"]
+    certa: 1
+    explicacao: Criar pods equivale a alcançar os segredos e as contas de serviço daquele namespace.

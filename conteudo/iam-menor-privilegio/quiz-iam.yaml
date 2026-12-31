@@ -1,0 +1,21 @@
+perguntas:
+  - pergunta: Um programa roda em uma máquina da nuvem e precisa ler um balde. O que usar?
+    opcoes: ["Uma chave de acesso no código", "Um papel ligado à máquina", "O usuário raiz", "A senha de alguém da equipe"]
+    certa: 1
+    explicacao: As credenciais são temporárias, trocadas sozinhas, e não ficam guardadas em arquivo.
+  - pergunta: O que a política de **confiança** de um papel define?
+    opcoes: ["O que ele pode fazer", "Por quanto tempo existe", "Quem pode assumi-lo", "Em que região vale"]
+    certa: 2
+    explicacao: O que ele pode fazer fica na política de permissão.
+  - pergunta: Nenhuma política fala de um certo pedido. O que acontece?
+    opcoes: ["É negado", "É permitido", "Pergunta ao administrador", "Depende do serviço"]
+    certa: 0
+    explicacao: Tudo começa negado.
+  - pergunta: Por que evitar permissões dadas direto a uma pessoa?
+    opcoes: ["São mais lentas", "O IAM não permite", "Custam mais", "Ela muda de área e leva acessos que ninguém lembra de tirar"]
+    certa: 3
+    explicacao: Com grupos e papéis por função, a mudança é feita em um lugar só.
+  - pergunta: Qual é a separação mais forte entre produção e testes na AWS?
+    opcoes: ["Nomes diferentes", "Contas diferentes", "Regiões diferentes", "Etiquetas"]
+    certa: 1
+    explicacao: Por padrão, uma conta não alcança nada da outra.

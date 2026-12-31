@@ -1,0 +1,21 @@
+perguntas:
+  - pergunta: "Uma condição tem duas chaves diferentes. Quando ela é verdadeira?"
+    opcoes: ["Quando uma delas combina", "Quando as duas combinam", "Sempre", "Depende da ordem"]
+    certa: 1
+    explicacao: Entre chaves é E. Entre valores da mesma chave é OU.
+  - pergunta: "O pedido não traz `aws:MultiFactorAuthPresent`. Um `Deny` com `Bool` igual a `false` se aplica?"
+    opcoes: ["Sim", "Sim, com aviso", "Não, e o pedido escapa da negação", "Gera um erro"]
+    certa: 2
+    explicacao: Use `BoolIfExists`, que considera a condição verdadeira quando a chave falta.
+  - pergunta: "O que `Allow` com `NotAction: [\"iam:*\"]` permite?"
+    opcoes: ["Tudo, menos o IAM", "Só o IAM", "Nada", "Só leitura"]
+    certa: 0
+    explicacao: Inclusive serviços que ainda nem existem. Quase nunca é o que se quer.
+  - pergunta: No modelo por etiqueta, qual permissão precisa de mais cuidado?
+    opcoes: ["Listar recursos", "Ler métricas", "Ver a fatura", "Alterar etiquetas"]
+    certa: 3
+    explicacao: Quem muda a etiqueta muda quem tem acesso.
+  - pergunta: Ao bloquear regiões, por que abrir exceção para o IAM?
+    opcoes: ["Porque é gratuito", "Porque é um serviço global, atendido por outra região", "Porque não tem ações", "Por costume"]
+    certa: 1
+    explicacao: Sem a exceção, a negação atinge o próprio serviço que corrigiria o problema.

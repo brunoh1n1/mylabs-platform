@@ -1,0 +1,23 @@
+cenas:
+  - titulo: Pipelines sem chave
+    fala: Uma chave de acesso guardada na pipeline é uma das causas mais comuns de invasão na nuvem. Neste módulo, você a elimina de vez.
+  - titulo: O problema da chave guardada
+    fala: Ela vale por anos. Aparece em registros, em cópias do repositório, no computador de alguém. E ninguém troca, porque ninguém sabe onde mais ela é usada.
+    pontos: ["Permanente", "Copiada em muitos lugares", "Difícil de trocar"]
+  - titulo: A pipeline prova quem é
+    fala: O GitHub entrega à pipeline um documento assinado. Ele diz qual repositório, qual branch e qual fluxo estão rodando. A nuvem confere a assinatura e devolve uma credencial de poucos minutos.
+    fluxo: ["GitHub assina a identidade", "Nuvem confere", "Credencial temporária", "Publica"]
+  - titulo: O que há no documento
+    fala: O campo mais importante é o sub. Ele descreve quem está pedindo, com repositório e branch. É nele que a sua regra de confiança precisa prestar atenção.
+    codigo: |-
+      {
+        "iss": "https://token.actions.githubusercontent.com",
+        "aud": "sts.amazonaws.com",
+        "sub": "repo:mar-azul/loja:ref:refs/heads/main"
+      }
+  - titulo: O erro que abre tudo
+    fala: Se a regra confere só o emissor, qualquer repositório do GitHub, de qualquer pessoa, consegue assumir o seu papel. Se confere só a organização, um projeto de teste publica em produção. Confira o repositório e a branch.
+    tabela: [["A regra confere", "Quem entra"], ["só o emissor", "o GitHub inteiro"], ["a organização", "todos os projetos"], ["repositório e branch", "só quem deve"]]
+  - titulo: Agora é com você
+    fala: No laboratório, você lê um documento de identidade, escreve as regras de confiança e ajusta a pipeline.
+    pontos: ["Decodifique o documento", "Confie só no necessário", "Remova as chaves"]

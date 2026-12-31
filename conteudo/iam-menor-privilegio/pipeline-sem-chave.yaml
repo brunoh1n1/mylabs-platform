@@ -1,0 +1,113 @@
+texto: |
+  A pipeline do repositório `mar-azul/loja` usa uma chave permanente. Troque por identidade federada. Os arquivos estão em `~/pipeline`:
+
+  - `token.txt`: um documento de identidade de exemplo, fictício;
+  - `ci.yml`: a pipeline atual.
+
+  O repositório é antigo e usa o formato clássico do `sub`, sem os números de identificação.
+
+  O provedor já existe: `arn:aws:iam::111122223333:oidc-provider/token.actions.githubusercontent.com`. As chaves de condição são `token.actions.githubusercontent.com:aud` e `token.actions.githubusercontent.com:sub`.
+preparar: |
+  mkdir -p pipeline && cd pipeline && python3 - <<'PY'
+  import base64, json
+  e = lambda d: base64.urlsafe_b64encode(json.dumps(d).encode()).decode().rstrip("=")
+  c = {"iss": "https://token.actions.githubusercontent.com", "aud": "sts.amazonaws.com", "sub": "repo:mar-azul/loja:ref:refs/heads/main", "repository": "mar-azul/loja", "ref": "refs/heads/main", "event_name": "push", "exp": 1770000000, "nota": "ficticio ~~???"}
+  open("token.txt", "w").write(f"{e({'alg': 'RS256', 'typ': 'JWT'})}.{e(c)}.{'QXNzaW5hdHVyYUZpY3RpY2lh' * 4}\n")
+  PY
+  cat > ci.yml <<'FIM'
+  name: ci
+  on:
+    push: {branches: [main]}
+    pull_request:
+  permissions:
+    contents: read
+  jobs:
+    teste:
+      runs-on: ubuntu-latest
+      steps:
+        - uses: actions/checkout@v7
+        - run: make teste
+    publicar:
+      needs: teste
+      if: github.ref == 'refs/heads/main'
+      runs-on: ubuntu-latest
+      steps:
+        - uses: actions/checkout@v7
+        - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+          with:
+            aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+            aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+            aws-region: sa-east-1
+        - run: make publicar
+  FIM
+  chown -R aluno:aluno /home/aluno/pipeline
+  cat > /opt/lab/p.py <<'FIM'
+  import json, yaml
+  from iam_simular import decidir
+  G = "token.actions.githubusercontent.com"; PROV = f"arn:aws:iam::111122223333:oidc-provider/{G}"; C = "arn:aws:iam::111122223333:"
+  def pol(n): return json.load(open(f"/home/aluno/pipeline/{n}"))
+  def assume(p, sub, aud="sts.amazonaws.com", quem=PROV): return decidir([], "sts:AssumeRoleWithWebIdentity", "*", {k: v for k, v in {f"{G}:sub": sub, f"{G}:aud": aud}.items() if v}, principal=quem, do_recurso=p)[0]
+  FIM
+  chmod 755 /opt/lab
+tarefas:
+  - titulo: Leia o documento
+    enunciado: Decodifique a segunda parte de `token.txt` e grave o valor do campo `sub` em `~/sub.txt`.
+    dica: "É Base64 para endereços: troque `_-` por `/+` antes de decodificar. O `base64 -d` pode reclamar do final sem `=`, mas mostra o conteúdo."
+    solucao: |
+      cut -d. -f2 ~/pipeline/token.txt | tr '_-' '/+' | base64 -d 2>/dev/null | jq -r .sub > ~/sub.txt || python3 -c "
+      import base64, json, pathlib; c = pathlib.Path.home(); p = (c / 'pipeline/token.txt').read_text().split('.')[1]
+      (c / 'sub.txt').write_text(json.loads(base64.urlsafe_b64decode(p + '=' * (-len(p) % 4)))['sub'] + '\n')"
+    verificar: '[ "$(tr -d "[:space:]" < $CASA/sub.txt)" = repo:mar-azul/loja:ref:refs/heads/main ]'
+  - titulo: Confie só na main
+    enunciado: "Escreva `~/pipeline/confianca-publicar.json`: o papel de publicação só pode ser assumido pela **main** do repositório `mar-azul/loja`, com o destinatário `sts.amazonaws.com`. A ação é `sts:AssumeRoleWithWebIdentity`."
+    dica: "O principal é `{\"Federated\": \"ARN do provedor\"}`. Confira `aud` e `sub`, os dois com `StringEquals`."
+    solucao: |
+      g=token.actions.githubusercontent.com; f() { jq -n --arg g $g --arg s "$1" '{Version: "2012-10-17", Statement: [{Effect: "Allow", Principal: {Federated: "arn:aws:iam::111122223333:oidc-provider/\($g)"}, Action: "sts:AssumeRoleWithWebIdentity", Condition: {StringEquals: {"\($g):aud": "sts.amazonaws.com", "\($g):sub": $s}}}]}'; }
+      f repo:mar-azul/loja:ref:refs/heads/main > ~/pipeline/confianca-publicar.json; f repo:mar-azul/loja:pull_request > ~/pipeline/confianca-verificar.json
+    verificar: |
+      python3 - <<'FIM'
+      exec(open("/opt/lab/p.py").read()); p = pol("confianca-publicar.json"); R = "repo:mar-azul/loja:"
+      assert assume(p, R + "ref:refs/heads/main") and not any(assume(p, s) for s in (R + "ref:refs/heads/teste", R + "ref:refs/heads/main2", R + "pull_request", "repo:mar-azul/outro:ref:refs/heads/main", "repo:mar-azul-falsa/loja:ref:refs/heads/main", None))
+      assert not assume(p, R + "ref:refs/heads/main", "outro") and not assume(p, R + "ref:refs/heads/main", None) and not assume(p, R + "ref:refs/heads/main", quem=PROV.replace("token.actions", "falso"))
+      FIM
+  - titulo: Um papel para os pull requests
+    enunciado: "Escreva `~/pipeline/confianca-verificar.json`: outro papel, só de leitura, assumido **somente** por pull requests do mesmo repositório."
+    dica: "O `sub` é `repo:mar-azul/loja:pull_request`."
+    solucao: jq . ~/pipeline/confianca-verificar.json
+    verificar: |
+      python3 - <<'FIM'
+      exec(open("/opt/lab/p.py").read()); p = pol("confianca-verificar.json"); R = "repo:mar-azul/loja:"
+      assert assume(p, R + "pull_request") and not any(assume(p, s) for s in (R + "ref:refs/heads/main", "repo:mar-azul/outro:pull_request", None)) and not assume(p, R + "pull_request", "x")
+      FIM
+  - titulo: O mínimo para publicar
+    enunciado: |
+      Escreva `~/pipeline/permissao-publicar.json`, com só três permissões:
+
+      - `ecs:UpdateService` em `arn:aws:ecs:sa-east-1:111122223333:service/producao/loja`;
+      - `s3:PutObject` em `arn:aws:s3:::loja-site/*`;
+      - `iam:PassRole` em `arn:aws:iam::111122223333:role/loja-tarefa`, **somente** quando `iam:PassedToService` for `ecs-tasks.amazonaws.com`.
+    dica: São três regras. A condição fica só na última.
+    solucao: |
+      jq -n '{Version: "2012-10-17", Statement: [
+        {Sid: "AtualizarServico", Effect: "Allow", Action: "ecs:UpdateService", Resource: "arn:aws:ecs:sa-east-1:111122223333:service/producao/loja"},
+        {Sid: "EnviarSite", Effect: "Allow", Action: "s3:PutObject", Resource: "arn:aws:s3:::loja-site/*"},
+        {Sid: "RepassarPapel", Effect: "Allow", Action: "iam:PassRole", Resource: "arn:aws:iam::111122223333:role/loja-tarefa", Condition: {StringEquals: {"iam:PassedToService": "ecs-tasks.amazonaws.com"}}}]}' > ~/pipeline/permissao-publicar.json
+    verificar: |
+      python3 - <<'FIM'
+      exec(open("/opt/lab/p.py").read()); p = pol("permissao-publicar.json"); S = "arn:aws:ecs:sa-east-1:111122223333:service/producao/"; k = "iam:PassedToService"
+      g = lambda a, r, c=None: decidir([p], a, r, c or {})[0]
+      assert g("ecs:UpdateService", S + "loja") and g("s3:PutObject", "arn:aws:s3:::loja-site/a/b.js") and g("iam:PassRole", C + "role/loja-tarefa", {k: "ecs-tasks.amazonaws.com"})
+      assert not any(g(*x) for x in (("ecs:UpdateService", S + "outro"), ("ecs:DeleteService", S + "loja"), ("s3:DeleteObject", "arn:aws:s3:::loja-site/a"), ("s3:PutObject", "arn:aws:s3:::outro/a"), ("iam:PassRole", C + "role/loja-tarefa", {k: "ec2.amazonaws.com"}), ("iam:PassRole", C + "role/loja-tarefa"), ("iam:PassRole", C + "role/administrador", {k: "ecs-tasks.amazonaws.com"}), ("iam:CreateRole", "*")))
+      FIM
+  - titulo: Tire a chave da pipeline
+    enunciado: "Em `~/pipeline/ci.yml`, o job `publicar` passa a usar `role-to-assume` com `arn:aws:iam::111122223333:role/loja-publicar`. Remova as duas chaves e dê `id-token: write` **só** a esse job, sem perder o `contents: read`."
+    dica: "Ao declarar `permissions` no job, a do topo deixa de valer para ele. Repita o `contents: read` ali."
+    solucao: |
+      cd ~/pipeline && sed -i '/aws-secret-access-key/d; s#aws-access-key-id: .*#role-to-assume: arn:aws:iam::111122223333:role/loja-publicar#' ci.yml
+      sed -i "s#^    if: github.ref == 'refs/heads/main'#&\n    permissions:\n      contents: read\n      id-token: write#" ci.yml
+    verificar: |
+      python3 - <<'FIM'
+      exec(open("/opt/lab/p.py").read()); t = open("/home/aluno/pipeline/ci.yml").read(); d = yaml.safe_load(t); j = d["jobs"]
+      assert "ACCESS_KEY" not in t and "access-key" not in t and d["permissions"] == {"contents": "read"} and j["publicar"]["permissions"] == {"contents": "read", "id-token": "write"} and "id-token" not in str(j["teste"])
+      s = [x for x in j["publicar"]["steps"] if "configure-aws-credentials" in str(x.get("uses"))][0]; assert s["with"]["role-to-assume"] == C + "role/loja-publicar" and s["with"]["aws-region"] == "sa-east-1" and "make publicar" in str(j["publicar"]["steps"]) and "refs/heads/main" in j["publicar"]["if"]
+      FIM

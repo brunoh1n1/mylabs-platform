@@ -269,6 +269,96 @@
   "assinatura": "a2f575edac947607",
   "segundos": 61
  },
+ "iam-menor-privilegio/video-auditoria": {
+  "arquivos": {
+   "jpg": "1e73d6c6c2ee19cb850b9b945c26caa916c26e42022b4eeefc8e062ca746bc9a",
+   "mp4": "bba2e3061619deac48dbf9fc63124686b01a1d6b77fcf36e0975d63fa2cd5d50",
+   "vtt": "7fa186bf0cdd14b5fa180f7d26f07be55478009706649cccb687bd33ff2770d2"
+  },
+  "assinatura": "636979d1ad65d57d",
+  "segundos": 54
+ },
+ "iam-menor-privilegio/video-avaliacao": {
+  "arquivos": {
+   "jpg": "02310ce05452efbdeed7f51d9f9efb37fa0dbe6c644846ff68e221de0d3bc69b",
+   "mp4": "fdd50d7b4fa10b2e0d10ecbbd9611784a35033e2d1646dd952a375d61985b30a",
+   "vtt": "8e43922a4f43efd27ceadf221535ebfc5e8432e241eb71f05d44816dc265c93a"
+  },
+  "assinatura": "2106f7b96937b2ed",
+  "segundos": 61
+ },
+ "iam-menor-privilegio/video-condicoes": {
+  "arquivos": {
+   "jpg": "c2846401e708515bf5b26fd3550f6113a00e4e4e4ed4b8a7186efbae11c5d06f",
+   "mp4": "fcee0f7ac64fe78aa1e02359e4a0224925fb845283bb56721f21b58c9180bb8a",
+   "vtt": "59e5c85f2feb34737b2c76058c9f8766ce3498de9a9fb8db97c6d8fb60b3c783"
+  },
+  "assinatura": "9bc642211a339083",
+  "segundos": 61
+ },
+ "iam-menor-privilegio/video-escalada": {
+  "arquivos": {
+   "jpg": "2dabd6395a37193f1c8febd08651b328e38a413cba407ae4f0dff7733c032c11",
+   "mp4": "b4c53a0daa9354f7c5100d211339fc433cc9a16ca140d6f93563b3178c6a5861",
+   "vtt": "d100ec3fde663bf8b765af5d58238e2450edf2701dce56d2c6d6f2e41ef34dab"
+  },
+  "assinatura": "41c72e00dec2e231",
+  "segundos": 55
+ },
+ "iam-menor-privilegio/video-federacao": {
+  "arquivos": {
+   "jpg": "e7893e03a6ccee92ac678aa2be82f3637b198ae41b79e0354e3b0a4b7ce3ceb2",
+   "mp4": "c31b69726efee2e71d9a37396056b6d9fb4c4b181dc3417e61f6d0f7c63eebce",
+   "vtt": "58295b29624c6e180d0c8d6ff84277f8fe7665b2ba94ed564d40e2f29bdf839d"
+  },
+  "assinatura": "3a4d8f23996ca703",
+  "segundos": 60
+ },
+ "iam-menor-privilegio/video-iam": {
+  "arquivos": {
+   "jpg": "b60d9204b2c4ac4da34d0b3207d25f4117740bf741ce43a1324bc9aa2feb1246",
+   "mp4": "3d7a289cdfda964061688ebc73a7fe1f48a1395f05b4510d41af688cc8b612e8",
+   "vtt": "a29a7988fbd6d1d04b3cadb02959b03742a1dd5e454729c968f30de07f4e60ff"
+  },
+  "assinatura": "25b20c199adc1851",
+  "segundos": 59
+ },
+ "iam-menor-privilegio/video-menor": {
+  "arquivos": {
+   "jpg": "0f417465523e342b79a110b5de6744e64ba33d0a32f923d680f7047078c28279",
+   "mp4": "62df5e7cc9a08acbeba12b8e8230dd0e0ca44de94e400f2403523780958cdd29",
+   "vtt": "1926fa54a49401cff8c9572b9233876ed48d8e8df329924dfb55c04f7dd83152"
+  },
+  "assinatura": "8fabaf584a5f6579",
+  "segundos": 57
+ },
+ "iam-menor-privilegio/video-outros": {
+  "arquivos": {
+   "jpg": "a18e777f41a911c56f8eba3b983ffc3fd1c5fd1a01f8adf5f827f4a246734e00",
+   "mp4": "4663f7b479defaeb4dc8b2fd13da9c27f0c328cd1c3e51a01ee4f78acfd04f66",
+   "vtt": "d011acf78a0cb71da22115417143b8c3d8a0434d486bb64366c898e717dac9a4"
+  },
+  "assinatura": "05f4fef2774ac489",
+  "segundos": 57
+ },
+ "iam-menor-privilegio/video-papeis": {
+  "arquivos": {
+   "jpg": "728fc6556019890ce13f1b1471b51b12c9013a3838a81860d5a7f76c0e95a15d",
+   "mp4": "de6df51b99d7c68dae6c335f79272a4fd36d0526e4b2c6e94e978809d9689ff8",
+   "vtt": "3c8421c85470c29b63600b64a48f9329df76c05b8ef699587e51b44a82c2eb37"
+  },
+  "assinatura": "cd1a2da4d5dbe6b0",
+  "segundos": 61
+ },
+ "iam-menor-privilegio/video-projeto": {
+  "arquivos": {
+   "jpg": "412429f810a9855730cae4ae84436c783690177aaf5e61f8135358e2def98ab7",
+   "mp4": "7c754df9ed050a9740638daa0b2531aaab040e7757d1392345557bfccce17f0c",
+   "vtt": "087ddea19fcfd69d03f43d6e6505d54da84aabaf4a3906ff273c49f811637c8c"
+  },
+  "assinatura": "8922ff9791ad2550",
+  "segundos": 52
+ },
  "linux-na-pratica/video-busca": {
   "arquivos": {
    "jpg": "422f22284b6d883f222ff3b0a720c22a4c01ddc14434a785ba809f98e6f2e582",

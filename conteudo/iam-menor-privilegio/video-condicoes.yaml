@@ -1,0 +1,24 @@
+cenas:
+  - titulo: Permitido, desde que
+    fala: Pode apagar, desde que tenha confirmado a segunda etapa. Pode ler, desde que esteja na rede da empresa. Neste módulo, você usa condições para dizer em que situação a permissão vale.
+  - titulo: O contexto do pedido
+    fala: Todo pedido chega com informações. De onde veio, a hora, se usou a segunda etapa, qual região, quais etiquetas. A condição compara esses valores com o que você espera.
+    tabela: [["Chave", "Informa"], ["`aws:SourceIp`", "de onde veio"], ["`aws:MultiFactorAuthPresent`", "se usou a segunda etapa"], ["`aws:RequestedRegion`", "para qual região"], ["`aws:ResourceTag/x`", "a etiqueta do recurso"]]
+  - titulo: Todas ou qualquer uma
+    fala: Condições diferentes precisam ser todas verdadeiras. Vários valores na mesma chave bastam se um servir. E dentro da lista é ou. Entre linhas é e.
+    codigo: |-
+      "Condition": {
+        "Bool": {"aws:MultiFactorAuthPresent": "true"},
+        "IpAddress": {"aws:SourceIp": [
+          "203.0.113.0/24", "198.51.100.0/24"
+        ]}
+      }
+  - titulo: Quando a chave não vem
+    fala: Aqui mora a armadilha. Se o pedido não traz aquela informação, o igual dá falso, mas o diferente dá verdadeiro. Uma negação mal escrita pode bloquear quem não devia ou deixar passar quem devia bloquear.
+    pontos: ["Igual, sem a chave: falso", "Diferente, sem a chave: verdadeiro", "Com IfExists: verdadeiro"]
+  - titulo: Uma política para todos
+    fala: Em vez de uma regra por equipe, compare etiquetas. A pessoa da equipe vendas mexe no que tem a etiqueta vendas. Chegou uma equipe nova, e nenhuma política precisa mudar.
+    fluxo: ["Etiqueta da pessoa", "É igual à do recurso?", "Permitido"]
+  - titulo: Agora é com você
+    fala: No laboratório, você escreve cinco condições, e o corretor testa cada uma com dezenas de pedidos.
+    pontos: ["Rede e segunda etapa", "Pasta pessoal", "Etiquetas e região"]

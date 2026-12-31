@@ -1,0 +1,18 @@
+cenas:
+  - titulo: Escalada na nuvem
+    fala: Algumas permissões parecem inofensivas e valem tanto quanto ser administrador. Neste módulo, você aprende a reconhecê-las antes que alguém as use.
+  - titulo: O caminho indireto
+    fala: A pessoa não pode ler o banco. Mas pode criar uma função e entregar a ela um papel que lê. A função lê por ela. Nenhuma regra foi quebrada, e o dado saiu.
+    fluxo: ["Cria uma função", "Entrega um papel forte", "A função age", "Acesso obtido"]
+  - titulo: Quem muda a regra
+    fala: Se alguém pode alterar políticas, pode alterar a própria. Então já tem tudo, só ainda não usou. Editar permissões é, na prática, ser administrador.
+    tabela: [["Permissão", "Vale como"], ["editar políticas", "administrador"], ["criar chave para outro usuário", "ser aquele usuário"], ["repassar qualquer papel", "ter qualquer papel"]]
+  - titulo: Pense em caminhos
+    fala: Não pergunte só o que esta pessoa pode fazer. Pergunte aonde ela consegue chegar, um passo de cada vez. É um mapa, com pontos e ligações, e o atacante procura a rota.
+    fluxo: ["Estagiário", "pode editar a função", "que usa o papel X", "que lê os salários"]
+  - titulo: Feche o caminho
+    fala: Tire o asterisco do repasse de papéis. Ponha um teto em quem cria identidades. E proteja, com uma regra da organização, o que ninguém deveria mexer.
+    pontos: ["Repasse só o papel exato", "Teto para quem delega", "Alerta em mudança de permissão"]
+  - titulo: Agora é com você
+    fala: No laboratório, você audita as permissões de oito pessoas e encontra quem é administrador sem saber.
+    pontos: ["Procure o óbvio", "Procure o indireto", "Automatize a busca"]

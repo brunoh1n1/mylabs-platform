@@ -1,0 +1,74 @@
+texto: |
+  A **Mar Azul** (conta `111122223333`) tem cinco políticas com problemas em `~/confianca`. Corrija cada uma no próprio arquivo.
+
+  Para testar uma confiança: `iam-simular -a sts:AssumeRole -p ARN-DE-QUEM-PEDE --do-recurso ~/confianca/1-plantao.json`
+preparar: |
+  mkdir -p confianca && cd confianca
+  echo '{"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Principal": {"AWS": "*"}, "Action": "sts:AssumeRole"}]}' | jq . > 1-plantao.json
+  echo '{"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Principal": {"AWS": "arn:aws:iam::444455556666:role/coletor"}, "Action": "sts:AssumeRole"}]}' | jq . > 2-fornecedor.json
+  echo '{"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Principal": {"Service": "sns.amazonaws.com"}, "Action": "sqs:SendMessage", "Resource": "arn:aws:sqs:sa-east-1:111122223333:pedidos"}]}' | jq . > 3-fila.json
+  echo '{"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Action": "sts:AssumeRole", "Resource": "*"}]}' | jq . > 4-quem-assume.json
+  echo '{"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Principal": "*", "Action": ["s3:GetObject", "s3:PutObject"], "Resource": "arn:aws:s3:::modelos/*"}]}' | jq . > 5-balde.json
+  chown -R aluno:aluno /home/aluno/confianca
+  cat > /opt/lab/p.py <<'FIM'
+  import json
+  from iam_simular import decidir
+  def pol(n): return json.load(open(f"/home/aluno/confianca/{n}.json"))
+  def rec(p, a, r, quem, c=None): return decidir([], a, r, c or {}, principal=quem, do_recurso=p)[0]
+  N, F = "arn:aws:iam::111122223333:", "arn:aws:iam::444455556666:"
+  FIM
+  chmod 755 /opt/lab
+tarefas:
+  - titulo: Um papel aberto ao mundo
+    enunciado: "`1-plantao.json` aceita qualquer pessoa, de qualquer conta. Só o papel `arn:aws:iam::111122223333:role/plantonista` pode assumi-lo."
+    dica: Troque o asterisco pelo ARN exato.
+    solucao: |
+      sed -i 's#"AWS": "\*"#"AWS": "arn:aws:iam::111122223333:role/plantonista"#' ~/confianca/1-plantao.json
+    verificar: |
+      python3 - <<'FIM'
+      exec(open("/opt/lab/p.py").read()); p = pol("1-plantao"); g = lambda q: rec(p, "sts:AssumeRole", "*", q)
+      assert g(N + "role/plantonista") and not any(g(q) for q in (N + "role/estagio", N + "user/ana", F + "role/plantonista", "arn:aws:iam::999988887777:user/x"))
+      FIM
+  - titulo: O ajudante confuso
+    enunciado: "`2-fornecedor.json` confia no coletor de um fornecedor, mas não sabe em nome de quem ele pede. Exija o identificador externo `mar-azul-7f3c91`."
+    dica: "`\"Condition\": {\"StringEquals\": {\"sts:ExternalId\": \"...\"}}`"
+    solucao: |
+      jq '.Statement[0].Condition = {StringEquals: {"sts:ExternalId": "mar-azul-7f3c91"}}' ~/confianca/2-fornecedor.json > /tmp/n && cat /tmp/n > ~/confianca/2-fornecedor.json
+    verificar: |
+      python3 - <<'FIM'
+      exec(open("/opt/lab/p.py").read()); p = pol("2-fornecedor"); g = lambda q, i: rec(p, "sts:AssumeRole", "*", q, {"sts:ExternalId": i} if i else {})
+      assert g(F + "role/coletor", "mar-azul-7f3c91") and not g(F + "role/coletor", "outro-cliente") and not g(F + "role/coletor", None) and not g(F + "role/outro", "mar-azul-7f3c91")
+      FIM
+  - titulo: Um serviço que atende a todos
+    enunciado: "`3-fila.json` deixa o SNS de **qualquer conta** gravar na fila. Aceite só quando `aws:SourceAccount` for `111122223333`."
+    dica: O principal continua sendo o serviço. Acrescente a condição.
+    solucao: |
+      jq '.Statement[0].Condition = {StringEquals: {"aws:SourceAccount": "111122223333"}}' ~/confianca/3-fila.json > /tmp/n && cat /tmp/n > ~/confianca/3-fila.json
+    verificar: |
+      python3 - <<'FIM'
+      exec(open("/opt/lab/p.py").read()); p = pol("3-fila"); g = lambda c, q="sns.amazonaws.com": rec(p, "sqs:SendMessage", "arn:aws:sqs:sa-east-1:111122223333:pedidos", q, {"aws:SourceAccount": c} if c else {})
+      assert g("111122223333") and not g("999988887777") and not g(None) and not g("111122223333", "events.amazonaws.com")
+      FIM
+  - titulo: Assumir só o que precisa
+    enunciado: "`4-quem-assume.json` é a permissão do plantonista e hoje deixa assumir **qualquer** papel. Limite aos papéis cujo nome começa com `leitura-`, na conta `111122223333`."
+    dica: "O recurso é `arn:aws:iam::111122223333:role/leitura-*`."
+    solucao: |
+      sed -i 's#"Resource": "\*"#"Resource": "arn:aws:iam::111122223333:role/leitura-*"#' ~/confianca/4-quem-assume.json
+    verificar: |
+      python3 - <<'FIM'
+      exec(open("/opt/lab/p.py").read()); p = pol("4-quem-assume"); g = lambda r, a="sts:AssumeRole": decidir([p], a, r)[0]
+      assert g(N + "role/leitura-vendas") and g(N + "role/leitura-dados") and not any(g(r) for r in (N + "role/administrador", F + "role/leitura-x", N + "role/x-leitura-")) and not g(N + "role/leitura-x", "iam:PassRole")
+      FIM
+  - titulo: O balde de todos
+    enunciado: "`5-balde.json` deixou o balde `modelos` público, até para gravação. Toda a **organização** `o-exemplo123` pode **ler**. Só o papel `arn:aws:iam::111122223333:role/editor` pode **gravar**."
+    dica: "São duas regras. Na primeira, o principal pode continuar `*`, desde que haja a condição `aws:PrincipalOrgID`."
+    solucao: |
+      jq -n '{Version: "2012-10-17", Statement: [
+        {Sid: "LerNaOrganizacao", Effect: "Allow", Principal: "*", Action: "s3:GetObject", Resource: "arn:aws:s3:::modelos/*", Condition: {StringEquals: {"aws:PrincipalOrgID": "o-exemplo123"}}},
+        {Sid: "GravarEditor", Effect: "Allow", Principal: {AWS: "arn:aws:iam::111122223333:role/editor"}, Action: "s3:PutObject", Resource: "arn:aws:s3:::modelos/*"}]}' > ~/confianca/5-balde.json
+    verificar: |
+      python3 - <<'FIM'
+      exec(open("/opt/lab/p.py").read()); p = pol("5-balde"); g = lambda a, q, o=None: rec(p, a, "arn:aws:s3:::modelos/x", q, {"aws:PrincipalOrgID": o} if o else {})
+      O = "o-exemplo123"; assert g("s3:GetObject", N + "user/ana", O) and g("s3:GetObject", F + "role/z", O) and not g("s3:GetObject", F + "role/z", "o-outra") and not g("s3:GetObject", F + "role/z")
+      assert g("s3:PutObject", N + "role/editor", O) and not g("s3:PutObject", N + "user/ana", O) and not g("s3:PutObject", F + "role/editor", O) and not g("s3:DeleteObject", N + "role/editor", O)
+      FIM

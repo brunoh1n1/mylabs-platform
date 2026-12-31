@@ -1,0 +1,24 @@
+cenas:
+  - titulo: Além da AWS
+    fala: As ideias que você aprendeu valem em qualquer lugar. Neste módulo, você as reconhece no Azure, no Google Cloud e no Kubernetes, onde vai praticar.
+  - titulo: As mesmas três peças
+    fala: Quem, pode o quê, em qual lugar. No Azure e no Google Cloud, essas três peças formam uma atribuição. Muda o nome, e a pergunta é a mesma.
+    tabela: [["", "AWS", "Azure", "Google Cloud"], ["quem", "papel", "identidade gerenciada", "conta de serviço"], ["o quê", "política", "função", "papel"], ["onde", "ARN", "escopo", "recurso"]]
+  - titulo: Permissões que descem
+    fala: No Azure e no Google, o que você concede no alto vale para tudo o que está embaixo. Um acesso dado na organização alcança todos os projetos, inclusive os que ainda serão criados.
+    fluxo: ["Organização", "Pasta", "Projeto", "Recurso"]
+  - titulo: No Kubernetes
+    fala: O papel lista verbos e recursos. A ligação entrega o papel a alguém. Só existe permissão, não existe negação. Se nenhuma regra permite, a resposta é não.
+    codigo: |-
+      kind: Role
+      metadata: {name: leitor, namespace: loja}
+      rules:
+        - apiGroups: [""]
+          resources: [pods]
+          verbs: [get, list, watch]
+  - titulo: Cuidado com os atalhos
+    fala: Quem cria um pod pode montar qualquer segredo do mesmo espaço. Quem lê segredos lê as credenciais dos outros. No Kubernetes, também existe caminho indireto.
+    pontos: ["Criar pods alcança segredos", "`list` em segredos mostra o conteúdo", "Papel de cluster vale em todo lugar"]
+  - titulo: Agora é com você
+    fala: No laboratório, você escreve papéis do Kubernetes e corrige um que dava acesso a tudo.
+    pontos: ["Só leitura", "Ligue à identidade certa", "Tire os asteriscos"]

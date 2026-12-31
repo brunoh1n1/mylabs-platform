@@ -1,0 +1,86 @@
+texto: |
+  Em `~/pessoas` há a política de cada pessoa da **Mar Azul**. O diretor garante que "só a Rita é administradora". Descubra a verdade.
+
+  Existe também `~/pessoas/limites/`, com o limite de permissões de quem tem um.
+preparar: |
+  mkdir -p pessoas/limites && cd pessoas && python3 - <<'PY'
+  import json
+  A = "arn:aws:iam::111122223333:"
+  def g(n, *r): json.dump({"Version": "2012-10-17", "Statement": [{"Effect": x[2] if len(x) > 2 else "Allow", "Action": x[0], "Resource": x[1], **(x[3] if len(x) > 3 else {})} for x in r]}, open(n + ".json", "w"), indent=2)
+  g("rita", ("*", "*"))
+  g("ana", (["s3:GetObject", "s3:ListBucket"], ["arn:aws:s3:::vendas", "arn:aws:s3:::vendas/*"]))
+  g("bruno", (["lambda:CreateFunction", "lambda:InvokeFunction", "logs:*"], "*"), ("iam:PassRole", "*"))
+  g("carla", (["iam:List*", "iam:Get*"], "*"), ("iam:CreatePolicyVersion", A + "policy/equipe-carla"))
+  g("davi", ("ec2:*", "*"), ("iam:PassRole", A + "role/maquina-web", "Allow", {"Condition": {"StringEquals": {"iam:PassedToService": "ec2.amazonaws.com"}}}))
+  g("elisa", (["iam:Create*", "iam:ListUsers"], A + "user/*"))
+  g("fabio", ("iam:*", "*"), (["iam:*"], "*", "Deny"))
+  g("gil", (["iam:AttachRolePolicy", "s3:*"], "*"))
+  g("limites/gil", (["s3:*", "ec2:Describe*"], "*"))
+  PY
+  chown -R aluno:aluno /home/aluno/pessoas
+  cat > /opt/lab/t.sh <<'FIM'
+  t=$(mktemp -d); mkdir -p $t/p/limites
+  w() { echo "{\"Version\": \"2012-10-17\", \"Statement\": $2}" > $t/p/$1.json; }
+  r() { chmod -R a+rX $t; chmod 755 $t; como_aluno timeout 8 python3 -B $CASA/auditar.py $t/p | sort | xargs; }
+  a() { echo "[{\"Effect\": \"Allow\", \"Action\": $1, \"Resource\": \"${2:-*}\"}]"; }
+  FIM
+  chmod 755 /opt/lab
+tarefas:
+  - titulo: Quem repassa qualquer papel?
+    enunciado: Uma pessoa pode criar funções e entregar a elas **qualquer** papel, inclusive o de administração. Grave o nome dela em `~/repasse.txt`.
+    dica: Procure `iam:PassRole` com o recurso `*`. Outra pessoa tem `PassRole`, mas só para um papel exato.
+    solucao: echo bruno > ~/repasse.txt
+    verificar: '[ "$(tr -d "[:space:]" < $CASA/repasse.txt)" = bruno ]'
+  - titulo: Quem muda a própria política?
+    enunciado: Uma pessoa parece ter só leitura do IAM, mas pode criar uma versão nova da política da **própria equipe**. Grave o nome em `~/politica.txt`.
+    dica: A ação é `iam:CreatePolicyVersion`.
+    solucao: grep -l CreatePolicyVersion ~/pessoas/*.json | xargs -n1 basename | sed 's/.json//' > ~/politica.txt
+    verificar: '[ "$(tr -d "[:space:]" < $CASA/politica.txt)" = carla ]'
+  - titulo: Quem vira outra pessoa?
+    enunciado: Um curinga dá a alguém o poder de criar chaves de acesso para qualquer usuário, sem que isso esteja escrito. Grave o nome em `~/chave.txt`.
+    dica: "Teste cada política com `iam-simular -a iam:CreateAccessKey -r arn:aws:iam::111122223333:user/rita ARQUIVO`. Lembre que uma negação vence."
+    solucao: |
+      for f in ~/pessoas/*.json; do n=$(basename $f .json); [ $n = rita ] || { iam-simular -a iam:CreateAccessKey -r arn:aws:iam::111122223333:user/rita $f > /dev/null && echo $n; }; done > ~/chave.txt
+    verificar: '[ "$(tr -d "[:space:]" < $CASA/chave.txt)" = elisa ]'
+  - titulo: Quem o teto segura?
+    enunciado: Uma pessoa tem uma permissão perigosa, mas o **limite** dela impede o uso. Grave o nome em `~/segura.txt`.
+    dica: "`iam-simular ... --limite ~/pessoas/limites/NOME.json`."
+    solucao: echo gil > ~/segura.txt
+    verificar: '[ "$(tr -d "[:space:]" < $CASA/segura.txt)" = gil ]'
+  - titulo: Automatize a auditoria
+    enunciado: |
+      Escreva `~/auditar.py PASTA`, que imprime, uma por linha, as pessoas que **de fato** conseguem ao menos uma destas ações em **algum** dos recursos indicados, já considerando negações e o limite em `PASTA/limites/`, se houver:
+
+      - `iam:PassRole` em `arn:aws:iam::111122223333:role/administrador`, com `iam:PassedToService` igual a `lambda.amazonaws.com`;
+      - `iam:CreatePolicyVersion` em `arn:aws:iam::111122223333:policy/equipe-NOME`, com o nome da pessoa;
+      - `iam:AttachRolePolicy` em `arn:aws:iam::111122223333:role/administrador`;
+      - `iam:CreateAccessKey` em `arn:aws:iam::111122223333:user/rita`.
+    dica: "`from iam_simular import decidir`. A chamada é `decidir([politica], acao, recurso, contexto, limite=...)` e devolve um par, em que o primeiro valor é `True` ou `False`."
+    solucao: |
+      cat > ~/auditar.py <<'FIM'
+      import json
+      import sys
+      from pathlib import Path
+
+      from iam_simular import decidir
+
+      CONTA = "arn:aws:iam::111122223333:"
+      pasta = Path(sys.argv[1])
+
+      for arquivo in sorted(pasta.glob("*.json")):
+          nome = arquivo.stem
+          limite = pasta / "limites" / arquivo.name
+          teto = json.loads(limite.read_text()) if limite.exists() else None
+          perigos = [
+              ("iam:PassRole", "role/administrador", {"iam:PassedToService": "lambda.amazonaws.com"}),
+              ("iam:CreatePolicyVersion", f"policy/equipe-{nome}", {}),
+              ("iam:AttachRolePolicy", "role/administrador", {}),
+              ("iam:CreateAccessKey", "user/rita", {}),
+          ]
+          politica = json.loads(arquivo.read_text())
+          if any(decidir([politica], a, CONTA + r, c, limite=teto)[0] for a, r, c in perigos):
+              print(nome)
+      FIM
+    verificar: |
+      [ "$(como_aluno python3 -B $CASA/auditar.py $CASA/pessoas | sort | xargs)" = "bruno carla elisa rita" ] || exit 1
+      . /opt/lab/t.sh; w leitor "$(a '"iam:Get*"')"; w xavier "$(a '["IAM:*"]')"; w yara "$(a '"iam:CreatePolicyVersion"' 'arn:aws:iam::111122223333:policy/equipe-xavier')"; w zeca "$(a '"iam:Attach*"')"; w presa "$(a '"*"')"; w limites/presa "$(a '"s3:*"')"; w solta "$(a '"*"')"; w limites/solta "$(a '"iam:*"')"; o=$(r); rm -rf $t; [ "$o" = "solta xavier zeca" ]

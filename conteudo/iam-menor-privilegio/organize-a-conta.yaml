@@ -1,0 +1,118 @@
+minutos: 55
+texto: |
+  Organize o acesso da **Mar Azul** (conta `111122223333`), em `~/conta`:
+
+  - `trilha.jsonl`: os eventos do dia, em UTC;
+  - `chave-vazada.txt`: o identificador, fictício, da chave que apareceu na internet;
+  - `pessoas.csv`: `nome,area,acesso_atual`.
+
+  Grave as políticas novas em `~/conta/politicas`.
+preparar: |
+  mkdir -p conta/politicas && cd conta && echo AKIAFICTICIA00000042 > chave-vazada.txt
+  printf 'nome,area,acesso_atual\nana,financeiro,administrador\nbruno,suporte,administrador\ncarla,desenvolvimento,desenvolvimento\ndavi,suporte,suporte\nelisa,desenvolvimento,financeiro\nrita,seguranca,administrador\n' > pessoas.csv
+  python3 - <<'PY'
+  import json, random
+  r = random.Random(37); L = []
+  def ev(h, u, k, s, n, p=None, reg="sa-east-1", ip="203.0.113.7", err=None, resp=None):
+      e = {"eventTime": f"2026-01-20T{h}Z", "eventSource": s + ".amazonaws.com", "eventName": n, "awsRegion": reg, "sourceIPAddress": ip, "userIdentity": {"type": "IAMUser", "userName": u, "accessKeyId": k}, "requestParameters": p or {}}
+      if err: e["errorCode"] = err
+      if resp: e["responseElements"] = resp
+      L.append(e)
+  V, X = "AKIAFICTICIA00000042", "198.51.100.66"
+  for _ in range(150): ev(f"{r.randint(0, 23):02d}:{r.randint(0, 59):02d}:{r.randint(0, 59):02d}", r.choice(["ana", "carla", "davi"]), f"AKIAFICTICIA0000000{r.randint(1, 3)}", r.choice(["s3", "ec2"]), r.choice(["GetObject", "DescribeInstances", "PutObject"]))
+  for m in (5, 20, 40): ev(f"01:{m:02d}:00", "integracao", V, "s3", "PutObject", {"bucketName": "integracao"})
+  ev("13:02:11", "integracao", V, "sts", "GetCallerIdentity", ip=X); ev("13:02:40", "integracao", V, "iam", "ListUsers", ip=X); ev("13:03:05", "integracao", V, "iam", "CreateUser", {"userName": "svc-backup"}, "us-east-1", X)
+  ev("13:03:20", "integracao", V, "iam", "AttachUserPolicy", {"userName": "svc-backup", "policyArn": "arn:aws:iam::aws:policy/AdministratorAccess"}, "us-east-1", X); ev("13:03:41", "integracao", V, "iam", "CreateAccessKey", {"userName": "svc-backup"}, "us-east-1", X, resp={"accessKey": {"accessKeyId": "AKIAFICTICIA00000099"}})
+  for i in range(4): ev(f"13:1{i}:00", "svc-backup", "AKIAFICTICIA00000099", "ec2", "RunInstances", {"instanceType": "p5.48xlarge"}, "ap-southeast-2", X)
+  ev("13:20:00", "svc-backup", "AKIAFICTICIA00000099", "cloudtrail", "StopLogging", {}, "sa-east-1", X, "AccessDenied")
+  L.sort(key=lambda e: e["eventTime"]); open("trilha.jsonl", "w").write("".join(json.dumps(x) + "\n" for x in L))
+  PY
+  chown -R aluno:aluno /home/aluno/conta
+  cat > /opt/lab/p.py <<'FIM'
+  import json
+  from iam_simular import decidir
+  T = {"Statement": [{"Effect": "Allow", "Action": "*", "Resource": "*"}]}; S = "arn:aws:s3:::"; C = "arn:aws:iam::111122223333:"
+  def pol(n): return json.load(open(f"/home/aluno/conta/politicas/{n}.json"))
+  def d(p, a, r="*", c=None, mais=()): return decidir([p, *mais], a, r, c or {})[0]
+  FIM
+  chmod 755 /opt/lab
+tarefas:
+  - titulo: Siga a chave
+    enunciado: "Crie `~/incidente.txt` com quatro linhas: `ip=` (de onde o invasor agiu), `inicio=` (hora do primeiro evento **dele**, `HH:MM:SS`), `usuario_criado=` e `regiao=` (onde ele abriu máquinas)."
+    dica: A chave também tinha um uso legítimo, de madrugada, de outro endereço. Depois de achar o usuário criado, procure os eventos **dele**.
+    solucao: |
+      cd ~/conta; k=$(cat chave-vazada.txt); { jq -r --arg k $k 'select(.userIdentity.accessKeyId == $k and .sourceIPAddress != "203.0.113.7") | "ip=\(.sourceIPAddress)\ninicio=\(.eventTime[11:19])"' trilha.jsonl | head -2
+      jq -r 'select(.eventName == "CreateUser") | "usuario_criado=\(.requestParameters.userName)"' trilha.jsonl; jq -r 'select(.eventName == "RunInstances") | "regiao=\(.awsRegion)"' trilha.jsonl | sort -u; } > ~/incidente.txt
+    verificar: '[ "$(tr -d " " < $CASA/incidente.txt | grep . | sort | xargs)" = "inicio=13:02:11 ip=198.51.100.66 regiao=ap-southeast-2 usuario_criado=svc-backup" ]'
+  - titulo: O que precisa ser cortado?
+    enunciado: "Grave em `~/desativar.txt` os identificadores de **todas** as chaves que o invasor tem, um por linha, em ordem."
+    dica: A resposta do `CreateAccessKey` traz a chave nova, em `responseElements`.
+    solucao: |
+      cd ~/conta; { cat chave-vazada.txt; jq -r 'select(.eventName == "CreateAccessKey") | .responseElements.accessKey.accessKeyId' trilha.jsonl; } | sort > ~/desativar.txt
+    verificar: '[ "$(sort -u $CASA/desativar.txt | xargs)" = "AKIAFICTICIA00000042 AKIAFICTICIA00000099" ]'
+  - titulo: Quem tem acesso errado?
+    enunciado: "Pela regra da empresa, o acesso deve ser **igual à área**, e só a área `seguranca` é `administrador`. Gere `~/mudancas.csv` com `nome,acesso_novo` para quem precisa mudar, em ordem alfabética e sem cabeçalho."
+    dica: Para a área de segurança, o certo é administrador. Para as outras, o nome da área.
+    solucao: |
+      awk -F, 'NR > 1 {c = ($2 == "seguranca") ? "administrador" : $2; if (c != $3) print $1 "," c}' ~/conta/pessoas.csv | sort > ~/mudancas.csv
+    verificar: '[ "$(xargs < $CASA/mudancas.csv)" = "ana,financeiro bruno,suporte elisa,desenvolvimento" ]'
+  - titulo: Políticas por área
+    enunciado: |
+      Em `~/conta/politicas`, crie:
+
+      - `financeiro.json`: ler e gravar objetos (`s3:GetObject`, `s3:PutObject`) em `arn:aws:s3:::folha/*`;
+      - `suporte.json`: `ec2:Describe*` em tudo, e `ec2:RebootInstances` em `arn:aws:ec2:sa-east-1:111122223333:instance/*` **somente** se a etiqueta `ambiente` do recurso for `producao` ou `testes`.
+    dica: "A condição aceita uma lista: `{\"StringEquals\": {\"aws:ResourceTag/ambiente\": [\"producao\", \"testes\"]}}`."
+    solucao: |
+      cd ~/conta/politicas; jq -n '{Version: "2012-10-17", Statement: [{Sid: "Folha", Effect: "Allow", Action: ["s3:GetObject", "s3:PutObject"], Resource: "arn:aws:s3:::folha/*"}]}' > financeiro.json
+      jq -n '{Version: "2012-10-17", Statement: [{Sid: "Ver", Effect: "Allow", Action: "ec2:Describe*", Resource: "*"}, {Sid: "Reiniciar", Effect: "Allow", Action: "ec2:RebootInstances", Resource: "arn:aws:ec2:sa-east-1:111122223333:instance/*", Condition: {StringEquals: {"aws:ResourceTag/ambiente": ["producao", "testes"]}}}]}' > suporte.json
+    verificar: |
+      python3 - <<'FIM'
+      exec(open("/opt/lab/p.py").read()); f, s = pol("financeiro"), pol("suporte"); I = "arn:aws:ec2:sa-east-1:111122223333:instance/i-1"; k = "aws:ResourceTag/ambiente"
+      assert d(f, "s3:GetObject", S + "folha/jan") and d(f, "s3:PutObject", S + "folha/jan") and not d(f, "s3:DeleteObject", S + "folha/jan") and not d(f, "s3:GetObject", S + "vendas/a") and not d(f, "s3:PutBucketPolicy", S + "folha")
+      assert d(s, "ec2:DescribeInstances") and all(d(s, "ec2:RebootInstances", I, {k: v}) for v in ("producao", "testes")) and not d(s, "ec2:RebootInstances", I, {k: "seguranca"}) and not d(s, "ec2:RebootInstances", I) and not d(s, "ec2:TerminateInstances", I, {k: "testes"}) and not d(s, "ec2:RebootInstances", I.replace("sa-east-1", "us-east-1"), {k: "testes"}) and not d(s, "s3:GetObject", S + "folha/jan")
+      FIM
+  - titulo: Barreiras da organização
+    enunciado: |
+      Crie `barreiras.json`, só com **negações**, que valem para todos, até administradores:
+
+      - desligar a auditoria: `cloudtrail:StopLogging` e `cloudtrail:DeleteTrail`;
+      - criar chaves permanentes: `iam:CreateAccessKey`;
+      - abrir máquinas (`ec2:RunInstances`) **fora** de `sa-east-1`.
+    dica: "São duas ou três regras. A última usa `StringNotEquals` com `aws:RequestedRegion`."
+    solucao: |
+      cd ~/conta/politicas; jq -n '{Version: "2012-10-17", Statement: [{Sid: "ProtegerAuditoria", Effect: "Deny", Action: ["cloudtrail:StopLogging", "cloudtrail:DeleteTrail"], Resource: "*"}, {Sid: "SemChavesPermanentes", Effect: "Deny", Action: "iam:CreateAccessKey", Resource: "*"}, {Sid: "SoNaRegiao", Effect: "Deny", Action: "ec2:RunInstances", Resource: "*", Condition: {StringNotEquals: {"aws:RequestedRegion": "sa-east-1"}}}]}' > barreiras.json
+    verificar: |
+      python3 - <<'FIM'
+      exec(open("/opt/lab/p.py").read()); b = pol("barreiras"); g = lambda a, r="sa-east-1": d(b, a, "*", {"aws:RequestedRegion": r}, [T])
+      assert not any(g(a) for a in ("cloudtrail:StopLogging", "cloudtrail:DeleteTrail", "iam:CreateAccessKey")) and g("ec2:RunInstances") and not g("ec2:RunInstances", "ap-southeast-2") and g("ec2:DescribeInstances", "us-east-1") and g("cloudtrail:LookupEvents") and g("iam:CreateRole", "us-east-1") and not d(b, "s3:GetObject")
+      FIM
+  - titulo: Prove com testes
+    enunciado: "Crie `~/testar.sh`, executável, que usa o `iam-simular` nas suas políticas e sai com 0 só se **as quatro** afirmações forem verdadeiras: o financeiro lê `arn:aws:s3:::folha/jan.csv`; o suporte **não** lê; o suporte executa `ec2:DescribeInstances`; com as barreiras, uma política que permite tudo **não** consegue `iam:CreateAccessKey`. A pasta das políticas vem do primeiro argumento, ou é `~/conta/politicas`."
+    dica: "O `iam-simular` sai com 0 se permitido, 1 se negado e 2 se não conseguiu avaliar. Uma política ilegível **não** conta como negado: confira se o código é exatamente 1."
+    solucao: |
+      cat > ~/testar.sh <<'FIM'
+      #!/usr/bin/env bash
+      set -uo pipefail
+      cd "${1:-$HOME/conta/politicas}" || exit 1
+      tudo=$(mktemp); trap 'rm -f "$tudo"' EXIT
+      echo '{"Statement": [{"Effect": "Allow", "Action": "*", "Resource": "*"}]}' > "$tudo"
+      falhas=0
+      espera() {
+        local codigo=$1 nome=$2 obtido=0
+        shift 2
+        iam-simular "$@" > /dev/null 2>&1 || obtido=$?
+        if [ "$obtido" != "$codigo" ]; then echo "FALHOU: $nome" >&2; falhas=1; fi
+      }
+      folha=arn:aws:s3:::folha/jan.csv
+      espera 0 "financeiro lê a folha" -a s3:GetObject -r $folha financeiro.json
+      espera 1 "suporte não lê a folha" -a s3:GetObject -r $folha suporte.json
+      espera 0 "suporte vê as máquinas" -a ec2:DescribeInstances suporte.json
+      espera 1 "ninguém cria chaves" -a iam:CreateAccessKey "$tudo" barreiras.json
+      exit $falhas
+      FIM
+      chmod +x ~/testar.sh; ~/testar.sh
+    verificar: |
+      t=$CASA/testar.sh; [ -x $t ] || exit 1; como_aluno $t >/dev/null 2>&1 || exit 1; d=$(mktemp -d); o='{"Statement": [{"Effect": "Allow", "Action": "*", "Resource": "*"}]}'
+      p() { rm -rf $d/p; cp -r $CASA/conta/politicas $d/p; echo "$2" > $d/p/$1.json; chmod -R a+rX $d; chmod 755 $d; como_aluno $t $d/p >/dev/null 2>&1; }
+      r=0; p financeiro '{"Statement": []}' && r=1; p suporte "$o" && r=1; p suporte '{"Statement": []}' && r=1; p barreiras '{"Statement": []}' && r=1; p barreiras 'quebrado{' && r=1; p outra "$o" || r=1; rm -rf $d; exit $r

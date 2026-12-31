@@ -1,0 +1,21 @@
+perguntas:
+  - pergunta: "A política permite `s3:*` e `ec2:*`. O limite permite `s3:*` e `rds:*`. O que a pessoa pode?"
+    opcoes: ["S3, EC2 e RDS", "Só S3", "S3 e RDS", "Nada"]
+    certa: 1
+    explicacao: Vale a parte em comum. O limite nunca concede.
+  - pergunta: Uma pessoa da conta A quer ler um balde da conta B. Quem precisa permitir?
+    opcoes: ["Só a conta A", "Só a conta B", "As duas", "A AWS"]
+    certa: 2
+    explicacao: Entre contas, a identidade e o recurso precisam dizer sim.
+  - pergunta: A pessoa tem `s3:GetObject`, e um objeto cifrado com KMS dá acesso negado. O que verificar?
+    opcoes: ["A permissão `kms:Decrypt` e a política da chave", "O tamanho do objeto", "A região do navegador", "A senha da pessoa"]
+    certa: 0
+    explicacao: São duas permissões, em dois serviços.
+  - pergunta: Em qual conta a SCP **não** tem efeito?
+    opcoes: ["Na de produção", "Na de testes", "Em nenhuma", "Na conta de gerenciamento da organização"]
+    certa: 3
+    explicacao: Por isso, ela deve ficar sem sistemas.
+  - pergunta: Qual comando mostra com que identidade você está trabalhando?
+    opcoes: ["`whoami`", "`aws sts get-caller-identity`", "`aws iam list-users`", "`aws configure`"]
+    certa: 1
+    explicacao: Muitas vezes o problema é uma credencial diferente da que você imagina.

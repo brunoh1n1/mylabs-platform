@@ -1,0 +1,21 @@
+perguntas:
+  - pergunta: "O que `s3:Put*` permite além de gravar objetos?"
+    opcoes: ["Nada", "Mudar a política do balde e torná-lo público", "Só listar", "Apagar a conta"]
+    certa: 1
+    explicacao: A ação `s3:PutBucketPolicy` também começa com `Put`.
+  - pergunta: Um pedido falhou com `AccessDenied` e a mensagem cita a ação e o recurso. O que fazer?
+    opcoes: ["Dar acesso de administrador", "Usar `*` na ação", "Acrescentar exatamente aquela ação naquele recurso, se fizer sentido", "Trocar de usuário"]
+    certa: 2
+    explicacao: A mensagem já traz o mínimo que falta.
+  - pergunta: "Você limitou `ec2:DescribeInstances` a uma instância, e parou de funcionar. Por quê?"
+    opcoes: ["Essa ação só aceita `*` como recurso", "A instância foi apagada", "Falta segunda etapa", "O ARN tem região"]
+    certa: 0
+    explicacao: Algumas ações não aceitam recurso específico. Separe-as em uma regra própria.
+  - pergunta: O que mais ajuda o menor privilégio a funcionar em uma equipe?
+    opcoes: ["Aprovação em duas semanas", "Uma política única para todos", "Proibir pedidos", "Um caminho rápido para pedir mais, com prazo para expirar"]
+    certa: 3
+    explicacao: Se é demorado, as pessoas pedem tudo de uma vez ou compartilham credenciais.
+  - pergunta: O gerador de políticas a partir dos registros viu 90 dias. O que ele pode deixar de fora?
+    opcoes: ["Os pedidos mais comuns", "Uma tarefa que roda uma vez por ano", "Os erros", "O nome do papel"]
+    certa: 1
+    explicacao: Ele só conhece o que aconteceu no período. Revise com quem conhece o sistema.

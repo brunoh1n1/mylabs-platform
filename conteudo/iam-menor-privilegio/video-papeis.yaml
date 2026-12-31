@@ -1,0 +1,22 @@
+cenas:
+  - titulo: Papéis e confiança
+    fala: O papel é o crachá temporário da nuvem. Neste módulo, você aprende a decidir quem pode vesti-lo e evita o erro que deixa um estranho entrar pela porta da frente.
+  - titulo: Assumir um papel
+    fala: Você pede para assumir. A nuvem confere a política de confiança do papel. Se você está na lista, recebe credenciais que valem por pouco tempo. Quando o prazo acaba, elas deixam de funcionar sozinhas.
+    fluxo: ["Pede o papel", "Confiança confere", "Credencial temporária", "Expira sozinha"]
+  - titulo: Asterisco na confiança
+    fala: Um asterisco no principal da confiança significa qualquer pessoa, de qualquer conta do mundo. Não é qualquer pessoa da minha empresa. É o mundo inteiro.
+    codigo: |-
+      "Principal": {"AWS": "*"}      # o mundo todo
+
+      "Principal": {"AWS":
+        "arn:aws:iam::111122223333:role/plantao"}
+  - titulo: O ajudante confuso
+    fala: Uma ferramenta de monitoramento acessa a sua conta por um papel. Outro cliente dela informa o seu papel no lugar do dele. A ferramenta, sem saber, entrega os seus dados. É o ajudante confuso.
+    fluxo: ["Atacante informa o seu papel", "A ferramenta o assume", "Seus dados vão para ele"]
+  - titulo: O identificador externo
+    fala: A solução é um código único para cada cliente. A sua confiança só aceita a ferramenta quando ela apresenta o seu código. No pedido do atacante, vai o código dele, e a porta não abre.
+    pontos: ["Gerado pelo fornecedor", "Diferente para cada cliente", "Exigido na sua confiança"]
+  - titulo: Agora é com você
+    fala: No laboratório, você corrige cinco relações de confiança, todas inspiradas em erros reais.
+    pontos: ["Tire o asterisco", "Exija o código externo", "Limite quem assume"]

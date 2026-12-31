@@ -1,0 +1,21 @@
+perguntas:
+  - pergunta: Qual a maior vantagem do OIDC sobre uma chave guardada na pipeline?
+    opcoes: ["É mais rápido", "Não há segredo permanente para vazar ou trocar", "Dispensa permissões", "Funciona sem internet"]
+    certa: 1
+    explicacao: A credencial é emitida na hora e expira em minutos.
+  - pergunta: "A confiança usa `repo:mar-azul/loja:*`. Quem consegue assumir o papel?"
+    opcoes: ["Só a main", "Só etiquetas", "Qualquer branch e qualquer pull request do repositório", "Ninguém"]
+    certa: 2
+    explicacao: O código de um pull request ainda não revisado também entraria.
+  - pergunta: O job passou a usar um environment, e o acesso parou de funcionar. Por quê?
+    opcoes: ["O `sub` passou a trazer o environment no lugar da branch", "O token expirou", "O environment bloqueia o OIDC", "Falta uma chave"]
+    certa: 0
+    explicacao: Ajuste a confiança para o environment e limite as branches nele.
+  - pergunta: "O que `id-token: write` autoriza?"
+    opcoes: ["Gravar no repositório", "Publicar pacotes", "Alterar a nuvem", "O job a pedir o seu documento de identidade"]
+    certa: 3
+    explicacao: O nome assusta, mas ele não dá escrita em nada.
+  - pergunta: Antes de apagar a chave antiga, qual é o passo mais prudente?
+    opcoes: ["Avisar por e-mail", "Desativá-la e esperar alguns dias", "Trocar o nome dela", "Nada, apague logo"]
+    certa: 1
+    explicacao: Se algo esquecido ainda a usa, dá para reativar em segundos.

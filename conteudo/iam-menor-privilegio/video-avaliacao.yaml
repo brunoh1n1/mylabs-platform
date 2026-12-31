@@ -1,0 +1,18 @@
+cenas:
+  - titulo: Como a decisão é tomada
+    fala: Uma pessoa pode estar sob cinco políticas ao mesmo tempo. Qual vale? Neste módulo, você entende a ordem da avaliação e escreve o seu próprio avaliador.
+  - titulo: Várias fontes
+    fala: A política da pessoa ou do papel. A do recurso, como a de um balde. O limite de permissões. A da organização, que vale para a conta inteira. Todas são lidas a cada pedido.
+    tabela: [["Política", "Para que serve"], ["da identidade", "dar acesso"], ["do recurso", "dar acesso, até a outras contas"], ["limite", "teto para uma identidade"], ["da organização", "teto para a conta"]]
+  - titulo: A ordem
+    fala: Primeiro, alguma nega? Então acabou, é não. Depois, os tetos deixam passar? Por fim, alguém permite? Só se tudo der certo a resposta é sim.
+    fluxo: ["Alguma nega? Não pode", "Os tetos deixam?", "Alguma permite?", "Pode"]
+  - titulo: Teto não dá acesso
+    fala: O limite e a política da organização nunca concedem nada. Eles só reduzem. A permissão real é a parte em comum entre o que foi dado e o que o teto deixa passar.
+    pontos: ["Dado: S3 e EC2", "Teto: S3 e banco", "Resultado: só S3"]
+  - titulo: Entre contas, os dois lados
+    fala: Dentro da mesma conta, basta um dos lados permitir. Entre contas diferentes, os dois precisam dizer sim. Quem pede, na conta dele, e o dono do recurso, na sua.
+    tabela: [["Situação", "Precisa permitir"], ["mesma conta", "identidade ou recurso"], ["contas diferentes", "identidade e recurso"]]
+  - titulo: Agora é com você
+    fala: No laboratório, você programa um avaliador de políticas. Depois disso, nenhum acesso negado vai parecer aleatório.
+    pontos: ["Negado por padrão", "Curingas", "Negação e teto"]

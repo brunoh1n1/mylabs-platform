@@ -1,0 +1,18 @@
+cenas:
+  - titulo: Projeto final
+    fala: A empresa fictícia Mar Azul cresceu depressa, e o acesso virou uma bagunça. Neste projeto, você organiza as permissões da conta inteira.
+  - titulo: O que você recebe
+    fala: A lista de pessoas e áreas. As políticas atuais, cheias de asteriscos. E um aviso de que uma chave de acesso apareceu em um repositório público.
+    pontos: ["Pessoas e áreas", "Políticas antigas", "Uma chave vazada"]
+  - titulo: Primeiro, o urgente
+    fala: Uma chave vazada é encontrada por robôs em poucos minutos. Desative, veja o que ela fez e procure o que ela criou. Só depois volte para a organização.
+    fluxo: ["Desative a chave", "Veja o que fez", "Ache o que criou", "Remova"]
+  - titulo: Depois, a estrutura
+    fala: Grupos por função, com o mínimo. Papéis para os programas. Uma barreira na organização para os erros que não podem acontecer. E tudo escrito, em arquivos, com revisão.
+    pontos: ["Grupos, e não pessoas", "Papéis, e não chaves", "Barreiras para o inaceitável"]
+  - titulo: Prove que funciona
+    fala: Para cada regra, teste o que deve passar e o que deve ser negado. Uma política sem teste é um palpite bem escrito.
+    tabela: [["Teste", "Esperado"], ["financeiro lê a folha", "permitido"], ["suporte lê a folha", "negado"], ["alguém desliga a auditoria", "negado"]]
+  - titulo: Agora é com você
+    fala: São seis tarefas. Depois delas, a revisão final libera o seu certificado.
+    pontos: ["Leia tudo antes", "Comece pelo urgente", "Teste os dois lados"]

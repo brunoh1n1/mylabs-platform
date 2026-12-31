@@ -1,0 +1,70 @@
+texto: |
+  Escreva cinco políticas em `~/condicoes`. O corretor avalia cada uma com vários pedidos, inclusive **sem** a informação no contexto. Para testar com contexto:
+
+  ```bash
+  iam-simular -a s3:GetObject -r arn:aws:s3:::interno/a -c aws:SourceIp=203.0.113.7 ~/condicoes/1-rede.json
+  ```
+preparar: |
+  install -d -o aluno -g aluno condicoes
+  cat > /opt/lab/p.py <<'FIM'
+  import json
+  from iam_simular import decidir
+  T = {"Statement": [{"Effect": "Allow", "Action": "*", "Resource": "*"}]}
+  def pol(n): return json.load(open(f"/home/aluno/condicoes/{n}.json"))
+  def d(p, a, r, c=None, mais=()): return decidir([p, *mais], a, r, c or {})[0]
+  FIM
+  chmod 755 /opt/lab
+tarefas:
+  - titulo: Só da rede da empresa
+    enunciado: "`1-rede.json`: permite `s3:GetObject` em `arn:aws:s3:::interno/*` somente quando o pedido vem de `203.0.113.0/24`."
+    dica: "`\"Condition\": {\"IpAddress\": {\"aws:SourceIp\": \"203.0.113.0/24\"}}`"
+    solucao: |
+      echo '{"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Action": "s3:GetObject", "Resource": "arn:aws:s3:::interno/*", "Condition": {"IpAddress": {"aws:SourceIp": "203.0.113.0/24"}}}]}' > ~/condicoes/1-rede.json
+    verificar: |
+      python3 - <<'FIM'
+      exec(open("/opt/lab/p.py").read()); p = pol("1-rede"); g = lambda ip, a="s3:GetObject", r="arn:aws:s3:::interno/a": d(p, a, r, {"aws:SourceIp": ip} if ip else {})
+      assert g("203.0.113.7") and g("203.0.113.254") and not g("203.0.114.7") and not g("198.51.100.1") and not g(None) and not g("203.0.113.7", "s3:PutObject") and not g("203.0.113.7", r="arn:aws:s3:::outro/a")
+      FIM
+  - titulo: Apagar exige a segunda etapa
+    enunciado: "`2-mfa.json`: uma política só com **negação**, para ser usada junto de outras. Nega `s3:DeleteObject` em qualquer recurso quando a segunda etapa **não** foi usada, inclusive quando o pedido **não traz** essa informação."
+    dica: "`BoolIfExists` com `aws:MultiFactorAuthPresent` igual a `false`."
+    solucao: |
+      echo '{"Version": "2012-10-17", "Statement": [{"Effect": "Deny", "Action": "s3:DeleteObject", "Resource": "*", "Condition": {"BoolIfExists": {"aws:MultiFactorAuthPresent": "false"}}}]}' > ~/condicoes/2-mfa.json
+    verificar: |
+      python3 - <<'FIM'
+      exec(open("/opt/lab/p.py").read()); p = pol("2-mfa"); k = "aws:MultiFactorAuthPresent"; g = lambda c, a="s3:DeleteObject": d(p, a, "arn:aws:s3:::x/y", c, [T])
+      assert g({k: "true"}) and not g({k: "false"}) and not g({}) and g({}, "s3:GetObject") and not d(p, "s3:DeleteObject", "arn:aws:s3:::x/y", {k: "true"})
+      FIM
+  - titulo: Uma pasta para cada pessoa
+    enunciado: "`3-pasta.json`: cada pessoa lê e grava objetos somente em `arn:aws:s3:::casa/SEU-NOME/`. Use **uma** política para todos, sem citar nomes."
+    dica: "A variável é `${aws:username}`, dentro do `Resource`."
+    solucao: |
+      echo '{"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Action": ["s3:GetObject", "s3:PutObject"], "Resource": "arn:aws:s3:::casa/${aws:username}/*"}]}' > ~/condicoes/3-pasta.json
+    verificar: |
+      python3 - <<'FIM'
+      exec(open("/opt/lab/p.py").read()); p = pol("3-pasta"); g = lambda u, dono, a="s3:GetObject": d(p, a, f"arn:aws:s3:::casa/{dono}/f.txt", {"aws:username": u} if u else {})
+      for u in ("ana", "bruno", "zeca7"): assert g(u, u) and g(u, u, "s3:PutObject") and not g(u, "carla") and not g(u, u + "x") and not g(u, u, "s3:DeleteObject")
+      assert not g(None, "ana")
+      FIM
+  - titulo: Cada equipe com as suas máquinas
+    enunciado: "`4-etiqueta.json`: permite `ec2:StartInstances` e `ec2:StopInstances` quando a etiqueta `equipe` do recurso é **igual** à de quem pede. A política não pode citar nenhuma equipe."
+    dica: "Compare `aws:ResourceTag/equipe` com `${aws:PrincipalTag/equipe}`, usando `StringEquals`."
+    solucao: |
+      echo '{"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Action": ["ec2:StartInstances", "ec2:StopInstances"], "Resource": "*", "Condition": {"StringEquals": {"aws:ResourceTag/equipe": "${aws:PrincipalTag/equipe}"}}}]}' > ~/condicoes/4-etiqueta.json
+    verificar: |
+      python3 - <<'FIM'
+      exec(open("/opt/lab/p.py").read()); p = pol("4-etiqueta"); R = "arn:aws:ec2:sa-east-1:111122223333:instance/i-1"
+      def g(eu, dele, a="ec2:StopInstances"): return d(p, a, R, {k: v for k, v in {"aws:PrincipalTag/equipe": eu, "aws:ResourceTag/equipe": dele}.items() if v})
+      for e in ("vendas", "dados", "nova13"): assert g(e, e) and g(e, e, "ec2:StartInstances") and not g(e, "outra") and not g(e, None) and not g(None, e) and not g(e, e, "ec2:TerminateInstances")
+      assert not g(None, None)
+      FIM
+  - titulo: Fique na região
+    enunciado: "`5-regiao.json`: só negação. Nega tudo fora de `sa-east-1`, **exceto** os serviços globais `iam`, `sts` e `route53`."
+    dica: "`Deny` com `NotAction` e a condição `StringNotEquals` em `aws:RequestedRegion`."
+    solucao: |
+      echo '{"Version": "2012-10-17", "Statement": [{"Effect": "Deny", "NotAction": ["iam:*", "sts:*", "route53:*"], "Resource": "*", "Condition": {"StringNotEquals": {"aws:RequestedRegion": "sa-east-1"}}}]}' > ~/condicoes/5-regiao.json
+    verificar: |
+      python3 - <<'FIM'
+      exec(open("/opt/lab/p.py").read()); p = pol("5-regiao"); g = lambda a, r: d(p, a, "*", {"aws:RequestedRegion": r}, [T])
+      assert g("ec2:RunInstances", "sa-east-1") and not g("ec2:RunInstances", "us-east-1") and not g("s3:CreateBucket", "eu-west-1") and all(g(a, "us-east-1") for a in ("iam:CreateRole", "sts:AssumeRole", "route53:ListHostedZones")) and not d(p, "ec2:RunInstances", "*", {"aws:RequestedRegion": "sa-east-1"})
+      FIM

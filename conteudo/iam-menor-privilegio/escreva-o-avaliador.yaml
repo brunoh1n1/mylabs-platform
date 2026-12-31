@@ -1,0 +1,109 @@
+texto: |
+  Escreva `~/avaliador.py` com a função:
+
+  ```python
+  def decidir(politicas, acao, recurso, limite=None):
+      """Devolve True se o pedido é permitido."""
+  ```
+
+  `politicas` é uma lista de políticas já lidas do JSON, como dicionários. Não há condições neste lab. O corretor compara as suas respostas com as do simulador, em centenas de pedidos sorteados. Escreva você, sem importar o `iam_simular`.
+preparar: |
+  cat > /opt/lab/t.py <<'FIM'
+  import random, signal, sys
+  signal.alarm(8); sys.dont_write_bytecode = True
+  from iam_simular import decidir as ref
+  sys.modules["iam_simular"] = None; sys.path.insert(0, "/home/aluno")
+  from avaliador import decidir
+  def R(e, a, r): return {"Effect": e, "Action": a, "Resource": r}
+  def P(*r): return {"Version": "2012-10-17", "Statement": list(r)}
+  B = "arn:aws:s3:::"
+  ACOES = ["s3:GetObject", "s3:PutObject", "s3:ListBucket", "ec2:RunInstances", "iam:CreateUser"]; REC = [B + "a", B + "a/x", B + "a/b/y", B + "ab/x", "*", "arn:aws:iam::111122223333:user/z"]
+  def confere(p, a, r, l=None):
+      e = ref(p, a, r, limite=l)[0]; v = decidir(p, a, r, limite=l) if l is not None else decidir(p, a, r); assert v is e, (p, a, r, l, v)
+  def sorteia(pa, pr, efeitos=("Allow",), n=300, limite=False, semente=1):
+      x = random.Random(semente); s = 0
+      def pol(): return P(*(R(x.choice(efeitos), x.sample(pa, x.randint(1, 2)), x.sample(pr, x.randint(1, 2))) for _ in range(x.randint(1, 3))))
+      for _ in range(n):
+          p = [pol() for _ in range(x.randint(0, 2))]; a, r = x.choice(ACOES), x.choice(REC); l = pol() if limite and x.random() < .7 else None; confere(p, a, r, l)
+  FIM
+  chmod 755 /opt/lab
+tarefas:
+  - titulo: Negado por padrão
+    enunciado: Permita só se alguma regra `Allow` tiver **exatamente** a ação e o recurso do pedido. Lembre que `Action` e `Resource` podem ser um texto **ou** uma lista, e que `Statement` pode ser um objeto só. Sem políticas, a resposta é `False`.
+    dica: Uma função `lista(x)` que devolve `x` se já for lista e `[x]` se não for resolve os três casos.
+    solucao: |
+      cat > ~/avaliador.py <<'FIM'
+      import re
+
+
+      def lista(x):
+          return x if isinstance(x, list) else [x]
+
+
+      def combina(padrao, valor, flags=0):
+          regra = re.escape(padrao).replace(r"\*", ".*").replace(r"\?", ".")
+          return re.fullmatch(regra, valor, flags) is not None
+
+
+      def efeitos(politicas, acao, recurso):
+          return {
+              regra["Effect"]
+              for politica in politicas
+              for regra in lista(politica["Statement"])
+              if any(combina(a, acao, re.IGNORECASE) for a in lista(regra["Action"]))
+              and any(combina(r, recurso) for r in lista(regra["Resource"]))
+          }
+
+
+      def decidir(politicas, acao, recurso, limite=None):
+          achados = efeitos(politicas, acao, recurso)
+          teto = efeitos([limite], acao, recurso) if limite is not None else {"Allow"}
+          return "Deny" not in achados | teto and "Allow" in achados and "Allow" in teto
+      FIM
+    verificar: |
+      como_aluno python3 - <<'FIM'
+      exec(open("/opt/lab/t.py").read())
+      assert decidir([], "s3:GetObject", B + "a") is False
+      u = {"Statement": R("Allow", "s3:GetObject", B + "a/x")}; confere([u], "s3:GetObject", B + "a/x"); confere([u], "s3:PutObject", B + "a/x"); confere([u], "s3:GetObject", B + "a/xy"); sorteia(ACOES, REC[:4])
+      FIM
+  - titulo: Curingas
+    enunciado: O `*` vale qualquer sequência, inclusive vazia e com barras. O `?` vale **um** caractere. Os outros símbolos são literais, como o ponto.
+    dica: Escape o texto com `re.escape` e depois troque `\*` por `.*` e `\?` por `.`. Use `re.fullmatch`.
+    solucao: python3 -c 'import sys; sys.path.insert(0, "/home/aluno"); import avaliador as a; print(a.combina("s3:Get*", "s3:GetObject"))'
+    verificar: |
+      como_aluno python3 - <<'FIM'
+      exec(open("/opt/lab/t.py").read())
+      for pad, r in (("a/*", "a/x"), ("a/*", "a/b/c"), ("a/*", "a"), ("a*", "ab/x"), ("a/?", "a/x"), ("a/?", "a/xy"), ("a.b", "axb"), ("a[1]", "a1"), ("*", ""), ("a+", "aa")): confere([P(R("Allow", "s3:Get*", B + pad))], "s3:GetObject", B + r)
+      sorteia(["s3:*", "s3:Get*", "*", "ec2:Run?nstances", "iam:*"], ["*", B + "a", B + "a/*", B + "a*", B + "a/?"])
+      FIM
+  - titulo: Maiúsculas
+    enunciado: Os nomes de **ações** não diferenciam maiúsculas de minúsculas. Os **recursos**, sim.
+    dica: "Passe `re.IGNORECASE` só na comparação da ação."
+    solucao: grep -n IGNORECASE ~/avaliador.py
+    verificar: |
+      como_aluno python3 - <<'FIM'
+      exec(open("/opt/lab/t.py").read())
+      p = [P(R("Allow", "S3:getobject", B + "Docs/*"))]; confere(p, "s3:GetObject", B + "Docs/x"); confere(p, "s3:GetObject", B + "docs/x"); assert decidir(p, "s3:GetObject", B + "Docs/x") is True
+      FIM
+  - titulo: A negação vence
+    enunciado: Um `Deny` que combine torna a resposta `False`, em **qualquer** política e em qualquer ordem.
+    dica: Junte os efeitos de todas as regras que combinam antes de decidir.
+    solucao: grep -n Deny ~/avaliador.py
+    verificar: |
+      como_aluno python3 - <<'FIM'
+      exec(open("/opt/lab/t.py").read())
+      n, s = R("Deny", "s3:*", B + "a/b/*"), R("Allow", "*", "*")
+      for p in ([P(n, s)], [P(s, n)], [P(n), P(s)], [P(s), P(n)]): assert decidir(p, "s3:GetObject", B + "a/b/y") is False and decidir(p, "s3:GetObject", B + "a/x") is True
+      sorteia(["s3:*", "s3:Get*", "*", "ec2:*"], ["*", B + "a/*", B + "a*"], ("Allow", "Allow", "Deny"), 500)
+      FIM
+  - titulo: O teto
+    enunciado: Se `limite` for informado, o pedido só passa se **também** for permitido por ele. O limite sozinho não dá acesso a nada, e um `Deny` nele também vence.
+    dica: Calcule os efeitos do limite em separado. Só `None` significa que não há limite.
+    solucao: grep -n teto ~/avaliador.py
+    verificar: |
+      como_aluno python3 - <<'FIM'
+      exec(open("/opt/lab/t.py").read())
+      s3, tudo = P(R("Allow", "s3:*", "*")), P(R("Allow", "*", "*"))
+      assert decidir([], "s3:GetObject", B + "a", limite=tudo) is False and decidir([tudo], "ec2:RunInstances", "*", limite=s3) is False and decidir([tudo], "s3:GetObject", B + "a", limite=s3) is True and decidir([tudo], "s3:GetObject", B + "a", limite=P()) is False
+      sorteia(["s3:*", "s3:Get*", "*", "ec2:*"], ["*", B + "a/*", B + "a*"], ("Allow", "Allow", "Deny"), 500, True)
+      FIM

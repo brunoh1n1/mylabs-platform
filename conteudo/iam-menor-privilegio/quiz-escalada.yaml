@@ -1,0 +1,21 @@
+perguntas:
+  - pergunta: "Por que `iam:PassRole` com `Resource: \"*\"` é perigoso?"
+    opcoes: ["Gera custos", "Permite entregar qualquer papel a um serviço e agir por meio dele", "Apaga papéis", "Só afeta leitura"]
+    certa: 1
+    explicacao: Combinado com criar uma função ou máquina, equivale a ter o papel mais forte da conta.
+  - pergunta: Alguém só pode criar versões da política da própria equipe. O que isso vale, na prática?
+    opcoes: ["Leitura", "Nada", "Acesso de administrador", "Acesso a uma pasta"]
+    certa: 2
+    explicacao: A pessoa cria uma versão que permite tudo e a torna padrão.
+  - pergunta: O que protege os registros de auditoria de um administrador da conta?
+    opcoes: ["Guardá-los em outra conta, só com acréscimo", "Uma senha no arquivo", "Uma etiqueta", "Compactá-los"]
+    certa: 0
+    explicacao: O administrador de uma conta não alcança a outra.
+  - pergunta: Qual é a característica indispensável de uma conta de emergência?
+    opcoes: ["Senha fácil", "Uso diário", "Ser secreta até para a equipe", "Alerta imediato em qualquer uso, com testes periódicos"]
+    certa: 3
+    explicacao: Sem alerta, ela é uma porta dos fundos. Sem teste, pode não abrir.
+  - pergunta: A credencial de uma máquina da nuvem aparece sendo usada a partir de uma rede doméstica. O que isso indica?
+    opcoes: ["Atualização automática", "Roubo da credencial", "Lentidão", "Uso normal"]
+    certa: 1
+    explicacao: Credenciais de máquina só deveriam ser usadas a partir da própria máquina.

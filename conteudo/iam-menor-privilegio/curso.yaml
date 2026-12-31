@@ -1,12 +1,94 @@
 titulo: IAM e menor privilégio na nuvem
-resumo: Leia e reescreva políticas de acesso no formato da AWS até sobrar só o necessário.
+resumo: Leia, escreva, teste e audite permissões no formato da AWS, elimine chaves da pipeline e leve as mesmas ideias para o Kubernetes. Sem conta na nuvem e sem custo.
 area: Cloud
 nivel: intermediário
 ordem: 6
 modulos:
-  - slug: base
-    titulo: Base
+  - slug: identidades
+    titulo: Identidades e políticas
+    resumo: Entenda quem pede, o que pede e como ler a regra que decide.
     aulas:
+      - {slug: video-iam, titulo: Quem pode fazer o quê, tipo: video}
+      - {slug: identidades-na-nuvem, titulo: Identidades na nuvem, tipo: leitura}
       - {slug: como-ler-uma-politica, titulo: Como ler uma política, tipo: leitura}
+      - {slug: preveja-a-decisao, titulo: "Lab: preveja a decisão", tipo: lab}
+      - {slug: quiz-iam, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: menor-privilegio
+    titulo: Menor privilégio
+    resumo: Reduza uma política com acesso total até sobrar só o necessário.
+    aulas:
+      - {slug: video-menor, titulo: Só o necessário, tipo: video}
+      - {slug: do-amplo-ao-minimo, titulo: Do amplo ao mínimo, tipo: leitura}
       - {slug: reduza-a-politica, titulo: "Lab: reduza a política", tipo: lab}
-      - {slug: revisao, titulo: Revisão, tipo: quiz}
+      - {slug: quiz-menor, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: condicoes
+    titulo: Condições e etiquetas
+    resumo: Diga em que situação a permissão vale, sem deixar brechas.
+    aulas:
+      - {slug: video-condicoes, titulo: "Permitido, desde que", tipo: video}
+      - {slug: condicoes-na-pratica, titulo: Condições na prática, tipo: leitura}
+      - {slug: permissao-por-etiqueta, titulo: Permissão por etiqueta, tipo: leitura}
+      - {slug: escreva-as-condicoes, titulo: "Lab: escreva as condições", tipo: lab}
+      - {slug: quiz-condicoes, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: avaliacao
+    titulo: Como a decisão é tomada
+    resumo: Programe um avaliador de políticas e entenda qualquer acesso negado.
+    aulas:
+      - {slug: video-avaliacao, titulo: Como a decisão é tomada, tipo: video}
+      - {slug: a-ordem-da-avaliacao, titulo: A ordem da avaliação, tipo: leitura}
+      - {slug: tetos-de-permissao, titulo: Tetos de permissão, tipo: leitura}
+      - {slug: escreva-o-avaliador, titulo: "Lab: escreva o avaliador", tipo: lab}
+      - {slug: quiz-avaliacao, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: confianca
+    titulo: Papéis e confiança
+    resumo: Decida quem pode vestir o crachá, inclusive de outra empresa.
+    aulas:
+      - {slug: video-papeis, titulo: Papéis e confiança, tipo: video}
+      - {slug: papeis-e-confianca, titulo: A política de confiança, tipo: leitura}
+      - {slug: acesso-entre-contas, titulo: Acesso entre contas, tipo: leitura}
+      - {slug: corrija-a-confianca, titulo: "Lab: corrija a confiança", tipo: lab}
+      - {slug: quiz-papeis, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: federacao
+    titulo: Pipelines sem chave
+    resumo: Troque a chave guardada por uma identidade que expira sozinha.
+    aulas:
+      - {slug: video-federacao, titulo: Pipelines sem chave, tipo: video}
+      - {slug: sem-chaves-guardadas, titulo: Sem chaves guardadas, tipo: leitura}
+      - {slug: identidade-na-pipeline, titulo: Identidade na pipeline, tipo: leitura}
+      - {slug: pipeline-sem-chave, titulo: "Lab: pipeline sem chave", tipo: lab}
+      - {slug: quiz-federacao, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: escalada
+    titulo: Escalada de privilégio
+    resumo: Encontre quem é administrador sem saber e feche o caminho.
+    aulas:
+      - {slug: video-escalada, titulo: Escalada na nuvem, tipo: video}
+      - {slug: permissoes-que-valem-tudo, titulo: Permissões que valem tudo, tipo: leitura}
+      - {slug: defesa-em-camadas, titulo: Defesa em camadas, tipo: leitura}
+      - {slug: ache-a-escalada, titulo: "Lab: ache a escalada", tipo: lab}
+      - {slug: quiz-escalada, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: auditoria
+    titulo: Auditoria
+    resumo: Use os registros para cortar o que ninguém usa, com provas.
+    aulas:
+      - {slug: video-auditoria, titulo: Auditar o que existe, tipo: video}
+      - {slug: ler-o-cloudtrail, titulo: Ler o CloudTrail, tipo: leitura}
+      - {slug: revisao-de-acessos, titulo: Revisão de acessos, tipo: leitura}
+      - {slug: do-registro-a-politica, titulo: "Lab: do registro à política", tipo: lab}
+      - {slug: quiz-auditoria, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: outros
+    titulo: Azure, Google Cloud e Kubernetes
+    resumo: Reconheça as mesmas ideias com outros nomes e pratique no RBAC.
+    aulas:
+      - {slug: video-outros, titulo: Além da AWS, tipo: video}
+      - {slug: azure-e-google-cloud, titulo: Azure e Google Cloud, tipo: leitura}
+      - {slug: acesso-no-kubernetes, titulo: Acesso no Kubernetes, tipo: leitura}
+      - {slug: papeis-no-kubernetes, titulo: "Lab: papéis no Kubernetes", tipo: lab}
+      - {slug: quiz-outros, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: projeto
+    titulo: Projeto final
+    resumo: Responda a uma chave vazada e organize o acesso de uma conta inteira.
+    aulas:
+      - {slug: video-projeto, titulo: Projeto final, tipo: video}
+      - {slug: plano-de-acesso, titulo: Plano de acesso, tipo: leitura}
+      - {slug: organize-a-conta, titulo: "Projeto: organize a conta", tipo: lab}
+      - {slug: revisao, titulo: Revisão final, tipo: quiz}

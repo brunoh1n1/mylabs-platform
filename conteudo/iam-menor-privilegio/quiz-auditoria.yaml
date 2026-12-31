@@ -1,0 +1,21 @@
+perguntas:
+  - pergunta: Um balde sensível foi acessado, e não há como saber quais arquivos foram lidos. O que provavelmente estava desligado?
+    opcoes: ["O histórico de 90 dias", "Os eventos de dados do CloudTrail", "O IAM", "A criptografia"]
+    certa: 1
+    explicacao: A leitura de objetos não é registrada por padrão.
+  - pergunta: O evento é `ListObjectsV2`. Qual permissão ele exige?
+    opcoes: ["`s3:ListObjectsV2`", "`s3:GetObject`", "`s3:ListBucket`", "`s3:ListAllMyBuckets`"]
+    certa: 2
+    explicacao: O nome do evento nem sempre é igual ao da permissão.
+  - pergunta: Uma chave está sem uso há seis meses. Qual é a ordem segura?
+    opcoes: ["Desativar, esperar e apagar", "Apagar na hora", "Trocar e manter", "Perguntar no ano que vem"]
+    certa: 0
+    explicacao: Desativada, ela pode voltar em segundos se algo quebrar.
+  - pergunta: O gestor não respondeu à revisão de acessos. Qual regra padrão protege melhor?
+    opcoes: ["Manter o acesso", "Perguntar de novo todo mês", "Dar mais acesso", "Suspender o acesso depois do prazo"]
+    certa: 3
+    explicacao: Se o silêncio mantém, nada nunca é removido.
+  - pergunta: De onde vem a maior parte do acesso acumulado?
+    opcoes: ["De invasões", "De pessoas que mudam de área e mantêm o acesso antigo", "De erros da AWS", "Do usuário raiz"]
+    certa: 1
+    explicacao: Trate a mudança como uma saída seguida de uma entrada.

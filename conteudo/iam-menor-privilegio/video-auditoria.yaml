@@ -1,0 +1,24 @@
+cenas:
+  - titulo: Auditar o que existe
+    fala: Toda conta com alguns anos tem usuários esquecidos, chaves antigas e permissões que ninguém usa. Neste módulo, você descobre o que pode ser cortado, com provas.
+  - titulo: O diário da nuvem
+    fala: O CloudTrail registra cada chamada. Quem fez, o quê, quando, de onde e se deu certo. É a fonte para investigar um incidente e também para reduzir permissões.
+    codigo: |-
+      {
+        "eventTime": "2026-01-15T09:12:44Z",
+        "eventName": "GetObject",
+        "userIdentity": {"arn": "...:role/relatorios"},
+        "sourceIPAddress": "203.0.113.7"
+      }
+  - titulo: Usado e concedido
+    fala: De um lado, tudo o que o papel pode. Do outro, tudo o que ele fez em noventa dias. A diferença é o que sobra. Em geral, sobra muito.
+    fluxo: ["Concedido: 140 ações", "Usado: 6 ações", "Sobra: 134"]
+  - titulo: Credenciais paradas
+    fala: Uma chave que ninguém usa há seis meses não ajuda ninguém e ainda pode ser roubada. Desative primeiro. Se nada quebrar em duas semanas, apague.
+    fluxo: ["Sem uso há 90 dias", "Desative", "Espere", "Apague"]
+  - titulo: Revisão que funciona
+    fala: Mandar uma planilha com quinhentas linhas e pedir aprovação resulta em quinhentos sins. Mostre a quem conhece o trabalho só o que é estranho, já com uma sugestão.
+    pontos: ["Só as exceções", "Para quem conhece o trabalho", "Sem resposta: remove"]
+  - titulo: Agora é com você
+    fala: No laboratório, você lê os registros de um papel e escreve a política que ele realmente precisa.
+    pontos: ["Liste o que foi usado", "Compare com o concedido", "Gere a política mínima"]

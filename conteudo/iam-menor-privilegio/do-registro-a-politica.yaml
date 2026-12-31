@@ -1,0 +1,103 @@
+texto: |
+  O papel `relatorios` tem permissões demais. Em `~/auditoria` estão:
+
+  - `trilha.jsonl`: 90 dias de eventos, um por linha, de vários papéis;
+  - `atual.json`: a política que ele tem hoje;
+  - `credenciais.csv`: `usuario,mfa,chave_ativa,chave_ultimo_uso` (a data do último uso, ou `nunca`).
+
+  Hoje, para este lab, é **2026-01-31**.
+preparar: |
+  mkdir -p auditoria && cd auditoria && python3 - <<'PY'
+  import json, random
+  r = random.Random(19); L = []
+  def ev(papel, serv, nome, par, erro=None, quem="tarefa"):
+      e = {"eventTime": f"2026-01-{r.randint(1, 30):02d}T{r.randint(0, 23):02d}:{r.randint(0, 59):02d}:{r.randint(0, 59):02d}Z", "eventSource": f"{serv}.amazonaws.com", "eventName": nome, "sourceIPAddress": "203.0.113.7", "userIdentity": {"type": "AssumedRole", "arn": f"arn:aws:sts::111122223333:assumed-role/{papel}/{quem}"}, "requestParameters": par}
+      if erro: e["errorCode"] = erro
+      L.append(e)
+  for i in range(160): ev("relatorios", "s3", "GetObject", {"bucketName": "vendas", "key": f"mensal/{i % 12 + 1:02d}.csv"})
+  for i in range(60): ev("relatorios", "s3", "PutObject", {"bucketName": "relatorios", "key": f"saida/{i}.pdf"})
+  for i in range(30): ev("relatorios", "sns", "Publish", {"topicArn": "arn:aws:sns:sa-east-1:111122223333:avisos"})
+  for i in range(3): ev("relatorios", "s3", "DeleteObject", {"bucketName": "vendas", "key": "mensal/01.csv"}, "AccessDenied")
+  for i in range(80): ev("site", "s3", "GetObject", {"bucketName": "imagens", "key": f"{i}.png"})
+  for i in range(20): ev("relatorios-antigo", "dynamodb", "Scan", {"tableName": "clientes"})
+  for n in ("ListUsers", "ListRoles", "GetSecretValue", "ListBuckets", "DescribeInstances", "CreateUser", "ListFunctions", "GetCallerIdentity"): ev("site", "iam" if "User" in n or "Role" in n else "sts" if "Caller" in n else "s3" if "Buck" in n else "lambda" if "Func" in n else "secretsmanager" if "Secret" in n else "ec2", n, {}, "AccessDenied", "i-0abc")
+  r.shuffle(L); open("trilha.jsonl", "w").write("".join(json.dumps(x) + "\n" for x in L))
+  json.dump({"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Action": ["s3:*", "sns:*", "dynamodb:*", "ec2:Describe*"], "Resource": "*"}]}, open("atual.json", "w"), indent=2)
+  PY
+  cat > credenciais.csv <<'FIM'
+  usuario,mfa,chave_ativa,chave_ultimo_uso
+  ana,sim,nao,nunca
+  backup-antigo,nao,sim,2024-03-02
+  bruno,sim,sim,2026-01-29
+  carla,nao,sim,2026-01-30
+  integracao,nao,sim,2025-10-20
+  teste,nao,sim,nunca
+  visitante,nao,nao,2025-01-01
+  FIM
+  chown -R aluno:aluno /home/aluno/auditoria
+tarefas:
+  - titulo: O que ele usa?
+    enunciado: "Grave em `~/usadas.txt` as ações que o papel `relatorios` usou **com sucesso**, no formato `servico:Acao`, sem repetir e em ordem alfabética."
+    dica: "Filtre por `role/relatorios/`, com a barra final, para não pegar outro papel de nome parecido. Eventos com erro têm `errorCode`."
+    solucao: |
+      jq -r 'select((.userIdentity.arn | test("role/relatorios/")) and .errorCode == null) | (.eventSource | sub("\\..*"; "")) + ":" + .eventName' ~/auditoria/trilha.jsonl | LC_ALL=C sort -u > ~/usadas.txt
+    verificar: '[ "$(xargs < $CASA/usadas.txt)" = "s3:GetObject s3:PutObject sns:Publish" ]'
+  - titulo: Alguém está sondando?
+    enunciado: Um papel recebeu várias negações em ações **diferentes**, como quem testa o que consegue fazer. Grave o nome do papel em `~/suspeito.txt`.
+    dica: Conte as ações distintas com `AccessDenied` por identidade.
+    solucao: |
+      jq -r 'select(.errorCode == "AccessDenied") | (.userIdentity.arn | split("/")[1]) + " " + .eventName' ~/auditoria/trilha.jsonl | sort -u | cut -d' ' -f1 | uniq -c | sort -rn | awk 'NR == 1 {print $2}' > ~/suspeito.txt
+    verificar: '[ "$(tr -d "[:space:]" < $CASA/suspeito.txt)" = site ]'
+  - titulo: Escreva a política mínima
+    enunciado: "Crie `~/minima.json`: permite exatamente o que o papel `relatorios` usou com sucesso. Leitura só em `vendas/mensal/*`, gravação só em `relatorios/saida/*` e publicação só no tópico usado."
+    dica: Os recursos estão em `requestParameters`. São três regras.
+    solucao: |
+      jq -n '{Version: "2012-10-17", Statement: [
+        {Sid: "LerVendas", Effect: "Allow", Action: "s3:GetObject", Resource: "arn:aws:s3:::vendas/mensal/*"},
+        {Sid: "GravarRelatorios", Effect: "Allow", Action: "s3:PutObject", Resource: "arn:aws:s3:::relatorios/saida/*"},
+        {Sid: "Avisar", Effect: "Allow", Action: "sns:Publish", Resource: "arn:aws:sns:sa-east-1:111122223333:avisos"}]}' > ~/minima.json
+    verificar: |
+      python3 - <<'FIM'
+      import json
+      from iam_simular import decidir
+      p = json.load(open("/home/aluno/minima.json")); g = lambda a, r: decidir([p], a, r)[0]; S = "arn:aws:s3:::"; T = "arn:aws:sns:sa-east-1:111122223333:"; n = 0
+      for l in open("/home/aluno/auditoria/trilha.jsonl"):
+          e = json.loads(l); q = e["requestParameters"]
+          if "role/relatorios/" in e["userIdentity"]["arn"]:
+              r = q.get("topicArn") or f"{S}{q['bucketName']}/{q['key']}"; assert g(e["eventSource"].split(".")[0] + ":" + e["eventName"], r) is ("errorCode" not in e); n += 1
+      assert n > 200 and not any(g(*x) for x in (("s3:GetObject", S + "vendas/salarios/a"), ("s3:PutObject", S + "vendas/mensal/a"), ("s3:GetObject", S + "relatorios/saida/a"), ("s3:PutObject", S + "relatorios/x"), ("sns:Publish", T + "outro"), ("sns:DeleteTopic", T + "avisos"), ("dynamodb:Scan", "*"), ("s3:PutBucketPolicy", S + "relatorios")))
+      FIM
+  - titulo: Credenciais paradas
+    enunciado: "Grave em `~/desativar.txt`, em ordem alfabética, os usuários com chave **ativa** sem uso há mais de **90 dias**, ou nunca usada."
+    dica: "90 dias antes de 2026-01-31 é 2025-11-02. Datas nesse formato podem ser comparadas como texto."
+    solucao: |
+      awk -F, 'NR > 1 && $3 == "sim" && ($4 == "nunca" || $4 < "2025-11-02") {print $1}' ~/auditoria/credenciais.csv | sort > ~/desativar.txt
+    verificar: '[ "$(xargs < $CASA/desativar.txt)" = "backup-antigo integracao teste" ]'
+  - titulo: Compare para sempre
+    enunciado: "Crie `~/sobra.py POLITICA USADAS`, que recebe uma política e um arquivo com ações usadas (como o seu `usadas.txt`). Imprime, em ordem alfabética e sem repetir, cada **padrão** de ação de uma regra `Allow` que **não** foi usado por nenhuma ação da lista."
+    dica: "O padrão `s3:*` foi usado se alguma ação da lista combina com ele. O `fnmatch.fnmatchcase` resolve, com tudo em minúsculas. `Action` pode ser texto ou lista."
+    solucao: |
+      cat > ~/sobra.py <<'FIM'
+      import json
+      import sys
+      from fnmatch import fnmatchcase
+
+
+      def lista(x):
+          return x if isinstance(x, list) else [x]
+
+
+      with open(sys.argv[1]) as f:
+          regras = lista(json.load(f)["Statement"])
+      with open(sys.argv[2]) as f:
+          usadas = [linha.strip().lower() for linha in f if linha.strip()]
+
+      padroes = {a for r in regras if r["Effect"] == "Allow" for a in lista(r["Action"])}
+      for p in sorted(padroes):
+          if not any(fnmatchcase(u, p.lower()) for u in usadas):
+              print(p)
+      FIM
+    verificar: |
+      s() { como_aluno timeout 5 python3 -B $CASA/sobra.py "$@" | xargs; }; t=$(mktemp -d)
+      echo '{"Statement": {"Effect": "Allow", "Action": "S3:get*", "Resource": "*"}}' > $t/a.json; echo '{"Statement": [{"Effect": "Allow", "Action": ["sqs:SendMessage", "ec2:*", "sqs:Receive*"], "Resource": "*"}, {"Effect": "Allow", "Action": "ec2:*", "Resource": "x"}, {"Effect": "Deny", "Action": "kms:*", "Resource": "*"}]}' > $t/b.json; printf 's3:GetObject\nsqs:ReceiveMessage\n' > $t/u; printf 's3:GetObject\ns3:PutObject\nsns:Publish\n' > $t/v; chmod -R a+rX $t; chmod 755 $t
+      x=$(s $t/a.json $t/u); y=$(s $t/b.json $t/u); z=$(s $CASA/auditoria/atual.json $t/v); rm -rf $t; [ -f $CASA/sobra.py ] && [ -z "$x" ] && [ "$y" = "ec2:* sqs:SendMessage" ] && [ "$z" = "dynamodb:* ec2:Describe*" ]

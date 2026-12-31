@@ -1,0 +1,21 @@
+perguntas:
+  - pergunta: "O que `\"Principal\": {\"AWS\": \"*\"}` significa na confiança de um papel?"
+    opcoes: ["Qualquer pessoa da minha conta", "Qualquer pessoa, de qualquer conta", "Só administradores", "Qualquer serviço da AWS"]
+    certa: 1
+    explicacao: Sem uma condição, o papel está aberto ao mundo.
+  - pergunta: O que o identificador externo evita?
+    opcoes: ["O roubo de senhas", "Lentidão", "Que um fornecedor seja enganado e use o seu papel em nome de outro cliente", "Custos extras"]
+    certa: 2
+    explicacao: É a defesa contra o problema do ajudante confuso.
+  - pergunta: Um fornecedor pede uma chave de acesso permanente da sua conta. Qual é a melhor resposta?
+    opcoes: ["Oferecer um papel com identificador externo", "Enviar por e-mail cifrado", "Enviar a do usuário raiz", "Criar uma chave por mês"]
+    certa: 0
+    explicacao: O papel entrega credenciais temporárias e pode ser cortado na sua conta.
+  - pergunta: Uma sessão de papel foi roubada. Como cortá-la?
+    opcoes: ["Trocar a senha do papel", "Esperar 12 horas", "Apagar a máquina", "Revogar as sessões ativas, negando tudo o que foi emitido antes de agora"]
+    certa: 3
+    explicacao: Papel não tem senha, e as credenciais emitidas valem até expirar ou serem negadas.
+  - pergunta: "Por que evitar `sts:AssumeRole` com `Resource: \"*\"`?"
+    opcoes: ["É inválido", "Dá acesso a qualquer papel que confie na conta, inclusive os futuros", "É mais caro", "Impede a auditoria"]
+    certa: 1
+    explicacao: Aponte os papéis exatos ou um prefixo controlado.

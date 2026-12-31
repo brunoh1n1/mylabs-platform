@@ -1,0 +1,95 @@
+texto: |
+  Em `~/politicas` há três políticas da empresa fictícia **Mar Azul**. Para testar um pedido, use o simulador, que não acessa a nuvem:
+
+  ```bash
+  iam-simular -a s3:GetObject -r arn:aws:s3:::vendas/jan.csv ~/politicas/analista.json
+  ```
+
+  Tente prever a resposta **antes** de rodar. Veja as opções com `iam-simular --help`.
+preparar: |
+  mkdir -p politicas && cd politicas
+  cat > analista.json <<'FIM'
+  {
+    "Version": "2012-10-17",
+    "Statement": [
+      { "Sid": "LerVendas", "Effect": "Allow", "Action": ["s3:GetObject", "s3:ListBucket"], "Resource": ["arn:aws:s3:::vendas", "arn:aws:s3:::vendas/*"] },
+      { "Sid": "GravarRascunhos", "Effect": "Allow", "Action": "s3:PutObject", "Resource": "arn:aws:s3:::vendas/rascunhos/*" },
+      { "Sid": "ProtegerSalarios", "Effect": "Deny", "Action": "s3:*", "Resource": "arn:aws:s3:::vendas/salarios/*" }
+    ]
+  }
+  FIM
+  cat > suporte.json <<'FIM'
+  {
+    "Version": "2012-10-17",
+    "Statement": [
+      { "Sid": "VerTudo", "Effect": "Allow", "Action": ["ec2:Describe*", "s3:List*"], "Resource": "*" },
+      { "Sid": "Reiniciar", "Effect": "Allow", "Action": "ec2:RebootInstances", "Resource": "arn:aws:ec2:sa-east-1:111122223333:instance/*" }
+    ]
+  }
+  FIM
+  cat > estagio.json <<'FIM'
+  {
+    "Version": "2012-10-17",
+    "Statement": { "Sid": "SoLeitura", "Effect": "Allow", "Action": "s3:Get*", "Resource": "arn:aws:s3:::publico/*" }
+  }
+  FIM
+  chown -R aluno:aluno /home/aluno/politicas
+  cat > /opt/lab/p.py <<'FIM'
+  import json, sys
+  from iam_simular import decidir
+  def pol(n): return json.load(open(f"/home/aluno/{n}"))
+  def d(p, a, r, **c): return decidir([p], a, r, {k.replace("_", ":", 1): v for k, v in c.items()})[0]
+  FIM
+  chmod 755 /opt/lab
+tarefas:
+  - titulo: Quem bloqueia?
+    enunciado: Com a política `analista.json`, a leitura de `vendas/salarios/jan.csv` é negada, embora `LerVendas` permita. Grave em `~/bloqueio.txt` o `Sid` da regra responsável.
+    dica: Um `Deny` vence qualquer `Allow`.
+    solucao: echo ProtegerSalarios > ~/bloqueio.txt
+    verificar: '[ "$(tr -d "[:space:]" < $CASA/bloqueio.txt)" = ProtegerSalarios ]'
+  - titulo: Seis pedidos
+    enunciado: |
+      Crie `~/respostas.txt` com uma linha para cada pedido, no formato `1 permitido` ou `1 negado`:
+
+      1. analista: `s3:PutObject` em `arn:aws:s3:::vendas/jan.csv`
+      2. analista: `s3:PutObject` em `arn:aws:s3:::vendas/rascunhos/jan.csv`
+      3. suporte: `s3:GetObject` em `arn:aws:s3:::vendas/jan.csv`
+      4. suporte: `ec2:RebootInstances` em `arn:aws:ec2:us-east-1:111122223333:instance/i-1`
+      5. suporte: `ec2:DescribeInstances` em `*`
+      6. estágio: `s3:DeleteObject` em `arn:aws:s3:::publico/a.txt`
+    dica: Repare na região do pedido 4. Rode o `iam-simular` para cada um.
+    solucao: printf '1 negado\n2 permitido\n3 negado\n4 negado\n5 permitido\n6 negado\n' > ~/respostas.txt
+    verificar: '[ "$(sort $CASA/respostas.txt | xargs)" = "1 negado 2 permitido 3 negado 4 negado 5 permitido 6 negado" ]'
+  - titulo: Balde ou objeto?
+    enunciado: "Corrija `~/politicas/listar.json`, que você vai criar: ela deve permitir **listar** o balde `publico` (`s3:ListBucket`) e nada mais."
+    dica: Listar é uma operação sobre o balde. O recurso não tem `/*` no fim.
+    solucao: |
+      echo '{"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Action": "s3:ListBucket", "Resource": "arn:aws:s3:::publico"}]}' > ~/politicas/listar.json
+    verificar: |
+      python3 - <<'FIM'
+      exec(open("/opt/lab/p.py").read()); p = pol("politicas/listar.json"); B = "arn:aws:s3:::publico"
+      assert d(p, "s3:ListBucket", B) and not d(p, "s3:ListBucket", "arn:aws:s3:::vendas") and not any(d(p, a, r) for a in ("s3:GetObject", "s3:PutObject", "s3:DeleteBucket", "iam:ListUsers", "s3:ListAllMyBuckets") for r in (B, B + "/x", "*"))
+      FIM
+  - titulo: Escreva do zero
+    enunciado: "Crie `~/politicas/fotos.json`: permite **ler e gravar** objetos (`s3:GetObject` e `s3:PutObject`) somente em `arn:aws:s3:::midia/fotos/`, e em mais nenhum lugar."
+    dica: "O recurso é `arn:aws:s3:::midia/fotos/*`. Sem a barra antes do asterisco, a pasta `fotos-privadas` também entraria."
+    solucao: |
+      echo '{"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Action": ["s3:GetObject", "s3:PutObject"], "Resource": "arn:aws:s3:::midia/fotos/*"}]}' > ~/politicas/fotos.json
+    verificar: |
+      python3 - <<'FIM'
+      exec(open("/opt/lab/p.py").read()); p = pol("politicas/fotos.json"); B = "arn:aws:s3:::midia/"
+      assert all(d(p, a, B + "fotos/2026/x.jpg") for a in ("s3:GetObject", "s3:PutObject")) and not d(p, "s3:DeleteObject", B + "fotos/x.jpg")
+      assert not any(d(p, "s3:GetObject", r) for r in (B + "x.jpg", B + "fotos-privadas/x.jpg", "arn:aws:s3:::outro/fotos/x.jpg"))
+      FIM
+  - titulo: Proteja sem reescrever
+    enunciado: "Acrescente a `~/politicas/analista.json` uma regra que **impeça apagar** qualquer coisa no S3 (`s3:Delete*`), em qualquer balde, mesmo que outra política permita. O resto continua igual."
+    dica: Uma regra com `Effect` igual a `Deny` e `Resource` igual a `*`. Em uma negação, o asterisco é bem-vindo.
+    solucao: |
+      jq '.Statement += [{Sid: "NuncaApagar", Effect: "Deny", Action: "s3:Delete*", Resource: "*"}]' ~/politicas/analista.json > /tmp/n && cat /tmp/n > ~/politicas/analista.json
+    verificar: |
+      python3 - <<'FIM'
+      exec(open("/opt/lab/p.py").read()); p = pol("politicas/analista.json"); tudo = {"Statement": [{"Effect": "Allow", "Action": "*", "Resource": "*"}]}
+      f = lambda a, r: decidir([p, tudo], a, r)[0]
+      assert not f("s3:DeleteObject", "arn:aws:s3:::x/y") and not f("s3:DeleteBucket", "arn:aws:s3:::x") and not f("s3:GetObject", "arn:aws:s3:::vendas/salarios/a") and f("s3:PutObject", "arn:aws:s3:::x/y") and f("ec2:TerminateInstances", "*")
+      assert d(p, "s3:GetObject", "arn:aws:s3:::vendas/jan.csv") and d(p, "s3:PutObject", "arn:aws:s3:::vendas/rascunhos/a")
+      FIM
