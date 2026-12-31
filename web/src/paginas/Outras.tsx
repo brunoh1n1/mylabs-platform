@@ -23,7 +23,8 @@ export function Certificado() {
   return (
     <div className="wrap secao">
       <article className="certificado">
-        <img src="/logo.png" alt="MyLabs" />
+        <img className="escuro" src="/logo-escuro.png" alt="MyLabs" />
+        <img className="claro-impresso" src="/logo.png" alt="" />
         <h1>Certificado de conclusão</h1>
         <p className="nome">{dados.nome}</p>
         <p>concluiu todas as aulas e laboratórios do curso</p>

@@ -14,7 +14,7 @@ function Terminal({ aoCair }: { aoCair: () => void }) {
   useEffect(() => {
     const t = new XTerm({
       fontFamily: 'ui-monospace, "Cascadia Code", Menlo, Consolas, monospace', fontSize: 14, cursorBlink: true,
-      theme: { background: '#06232E', foreground: '#E3F3F9', cursor: '#1DB9E8', selectionBackground: '#1A5A70', blue: '#6FB7FF', cyan: '#3CC7EE' },
+      theme: { background: '#04121A', foreground: '#E3F3F9', cursor: '#1DB9E8', selectionBackground: '#1A5A70', blue: '#6FB7FF', cyan: '#3CC7EE' },
     });
     const ajuste = new FitAddon();
     t.loadAddon(ajuste);

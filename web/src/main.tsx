@@ -21,7 +21,7 @@ function Topo() {
   }
   return (
     <header className="topo">
-      <Link to="/" className="marca"><img src="/logo.png" alt="MyLabs, página inicial" /></Link>
+      <Link to="/" className="marca"><img src="/logo-escuro.png" alt="MyLabs, página inicial" /></Link>
       <nav aria-label="Principal">
         <NavLink to="/" end>Cursos</NavLink>
         <NavLink to="/trilhas">Trilhas</NavLink>
