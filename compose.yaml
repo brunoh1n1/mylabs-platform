@@ -52,6 +52,8 @@ services:
     # Quem controla este socket controla a máquina. Por isso só este serviço o recebe.
     volumes: ["/var/run/docker.sock:/var/run/docker.sock"]
     networks: [execucao]
+    depends_on:
+      laboratorio: {condition: service_completed_successfully}
     read_only: true
     cap_drop: [ALL]
     mem_limit: 128m
