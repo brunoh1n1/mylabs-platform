@@ -1,0 +1,67 @@
+texto: |
+  `~/servidor` é a cópia da árvore de um servidor. As tarefas do root estão em `~/servidor/etc/cron.d/tarefas`, e os scripts, em `~/servidor/opt`. Na cópia, você faz o papel de quem administra: o dono dos arquivos é você.
+
+  Encontre e feche os caminhos que levariam uma conta comum ao root.
+preparar: |
+  mkdir -p servidor/{etc/cron.d,opt/{backup,relatorio,publico,limpeza},usr/bin,srv/dados} && cd servidor
+  cat > etc/cron.d/tarefas <<'FIM'
+  # min hora dia mes sem usuario comando
+  0 2 * * * root /opt/backup/backup.sh
+  30 2 * * * root /opt/relatorio/gerar.sh
+  0 3 * * * root /opt/limpeza/limpar.sh
+  FIM
+  printf '#!/bin/bash\ncd "${DADOS:-/srv/dados}" || exit 1\ntar -czf "${DESTINO:-/var/backups}/dados.tar.gz" *\n' > opt/backup/backup.sh
+  printf '#!/bin/bash\necho relatorio\n' > opt/relatorio/gerar.sh
+  printf '#!/bin/bash\necho limpeza\n' > opt/limpeza/limpar.sh
+  echo aviso > opt/publico/aviso.txt; echo a > srv/dados/a.txt; echo b > srv/dados/b.txt
+  for p in passwd sudo su; do cp /bin/true usr/bin/$p; done; cp /bin/true usr/bin/localizar; cp /bin/true usr/bin/ls2
+  chown -R aluno:aluno /home/aluno/servidor
+  chmod 755 opt opt/* opt/*/*.sh usr/bin/*; chmod 777 opt/relatorio/gerar.sh opt/limpeza; chmod 1777 opt/publico; chmod 4755 usr/bin/{passwd,sudo,su,localizar}
+tarefas:
+  - titulo: Ache o script que qualquer um altera
+    enunciado: Um dos scripts que o root executa pode ser editado por todos. Corrija a permissão dele para **755**.
+    dica: "`find ~/servidor/opt -type f -perm -0002`"
+    solucao: chmod 755 ~/servidor/opt/relatorio/gerar.sh
+    verificar: '[ "$(stat -c %a $CASA/servidor/opt/relatorio/gerar.sh)" = 755 ]'
+  - titulo: Feche a pasta
+    enunciado: Outro script tem a permissão certa, mas está em uma **pasta** em que todos escrevem. Tire a escrita dos outros na pasta, sem mexer em `opt/publico`, que é pública de propósito e tem a proteção do *sticky bit*.
+    dica: "`find ~/servidor/opt -type d -perm -0002 ! -perm -1000`"
+    solucao: chmod 755 ~/servidor/opt/limpeza
+    verificar: '[ "$(stat -c %a $CASA/servidor/opt/limpeza)" = 755 ] && [ "$(stat -c %a $CASA/servidor/opt/publico)" = 1777 ]'
+  - titulo: Tire o privilégio a mais
+    enunciado: Entre os programas com *setuid* em `usr/bin`, só `passwd`, `sudo` e `su` são esperados. Tire o *setuid* do intruso, **sem apagar** o programa, e mantenha os três.
+    dica: "`find ~/servidor/usr/bin -perm -4000` lista. `chmod u-s arquivo` tira."
+    solucao: chmod u-s ~/servidor/usr/bin/localizar
+    verificar: '[ "$(find $CASA/servidor/usr/bin -perm /6000 -printf "%f\n" | sort | xargs)" = "passwd su sudo" ] && [ -x $CASA/servidor/usr/bin/localizar ]'
+  - titulo: Proteja o curinga
+    enunciado: "O `backup.sh` usa `*` com o `tar`. Um arquivo chamado `--checkpoint-action=...` na pasta de dados viraria uma opção, executada como root. Corrija o script, que deve continuar guardando **todos** os arquivos, inclusive os que começam com hífen."
+    dica: "Use `./*` no lugar de `*`. Assim, nenhum nome começa com hífen."
+    solucao: sed -i 's# \*$# ./*#' ~/servidor/opt/backup/backup.sh
+    verificar: |
+      t=$(mktemp -d); mkdir $t/d $t/o; echo 1 > $t/d/a.txt; echo x > "$t/d/--checkpoint=1"; echo x > "$t/d/--checkpoint-action=exec=touch invadido"; chown -R aluno:aluno $t
+      como_aluno env DADOS=$t/d DESTINO=$t/o bash $CASA/servidor/opt/backup/backup.sh; l=$(tar -tzf $t/o/dados.tar.gz); i=$([ -e $t/d/invadido ] && echo s); rm -rf $t
+      [ -z "$i" ] && [ "$(grep -c . <<<"$(grep -v '/$' <<<"$l")")" = 3 ] && grep -q 'a.txt' <<<"$l" && grep -q -- '--checkpoint=1' <<<"$l"
+  - titulo: Vigie as mudanças
+    enunciado: |
+      Crie `~/vigiar.sh PASTA BASE`, executável. Se o arquivo `BASE` não existe, grava nele a fotografia da pasta. Se existe, imprime `ALTERADO`, `NOVO` ou `REMOVIDO`, seguido do caminho, para cada diferença de **conteúdo**, e sai com 1. Sem diferenças, não imprime nada e sai com 0.
+    dica: Gere a lista atual com `find ... -print0 | sort -z | xargs -0 sha256sum`. Depois, compare caminho por caminho, nos dois sentidos.
+    solucao: |
+      cat > ~/vigiar.sh <<'FIM'
+      #!/usr/bin/env bash
+      set -euo pipefail
+      pasta=$1 base=$2
+      foto() { find "$pasta" -type f -print0 | sort -z | xargs -0r sha256sum; }
+      if [ ! -e "$base" ]; then foto > "$base"; exit 0; fi
+      foto | awk '
+        {h = $1; c = substr($0, 67)}
+        FNR == NR {antes[c] = h; next}
+        {visto[c] = 1; if (!(c in antes)) {print "NOVO " c; d = 1} else if (antes[c] != h) {print "ALTERADO " c; d = 1}}
+        END {for (c in antes) if (!(c in visto)) {print "REMOVIDO " c; d = 1}; exit d}
+      ' "$base" -
+      FIM
+      chmod +x ~/vigiar.sh
+    verificar: |
+      v=$CASA/vigiar.sh; [ -x $v ] || exit 1; t=$(mktemp -d); mkdir -p $t/p/s; echo 1 > "$t/p/um dois"; echo 2 > $t/p/s/b; echo 3 > $t/p/c; chown -R aluno:aluno $t
+      como_aluno $v $t/p $t/base && [ -s $t/base ] || exit 1; o=$(como_aluno $v $t/p $t/base) && [ -z "$o" ] || exit 1
+      echo x > "$t/p/um dois"; rm $t/p/c; echo n > $t/p/s/novo; touch $t/p/s/b; o=$(como_aluno $v $t/p $t/base); r=$?
+      [ $r = 1 ] && [ "$(sort <<<"$o")" = "$(printf 'ALTERADO %s/p/um dois\nNOVO %s/p/s/novo\nREMOVIDO %s/p/c' $t $t $t)" ]; x=$?; rm -rf $t; [ $x = 0 ]

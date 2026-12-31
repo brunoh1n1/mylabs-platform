@@ -1,13 +1,95 @@
 titulo: Cibersegurança no Linux
-resumo: Reduza a superfície de ataque, encontre segredos expostos e reconstrua uma invasão pelos registros.
+resumo: Reduza a superfície de ataque, proteja senhas, redes e aplicações, investigue uma invasão e escreva o detector que avisaria da próxima.
 area: Cibersegurança
 nivel: intermediário
 ordem: 5
 modulos:
-  - slug: base
-    titulo: Base
+  - slug: superficie
+    titulo: Pensar como defesa
+    resumo: Descubra o que alguém de fora consegue tocar e decida o que proteger primeiro.
     aulas:
+      - {slug: video-superficie, titulo: Pensar como defesa, tipo: video}
       - {slug: superficie-de-ataque, titulo: Superfície de ataque, tipo: leitura}
+      - {slug: modelar-ameacas, titulo: Modelar ameaças, tipo: leitura}
       - {slug: segredos-expostos, titulo: "Lab: segredos expostos", tipo: lab}
+      - {slug: quiz-superficie, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: senhas
+    titulo: Senhas e acesso
+    resumo: Guarde senhas do jeito certo e dependa menos delas.
+    aulas:
+      - {slug: video-senhas, titulo: Senhas e hashes, tipo: video}
+      - {slug: como-guardar-senhas, titulo: Como guardar senhas, tipo: leitura}
+      - {slug: acesso-forte, titulo: Acesso forte, tipo: leitura}
+      - {slug: auditoria-de-senhas, titulo: "Lab: auditoria de senhas", tipo: lab}
+      - {slug: quiz-senhas, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: privilegios
+    titulo: Privilégios
+    resumo: Conheça os caminhos até o root e feche cada um.
+    aulas:
+      - {slug: video-permissoes, titulo: Privilégios sob controle, tipo: video}
+      - {slug: caminhos-para-o-root, titulo: Caminhos para o root, tipo: leitura}
+      - {slug: endurecer-servicos, titulo: Endurecer serviços, tipo: leitura}
+      - {slug: feche-os-caminhos, titulo: "Lab: feche os caminhos", tipo: lab}
+      - {slug: quiz-permissoes, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: criptografia
+    titulo: Criptografia e TLS
+    resumo: Crie uma autoridade certificadora e aprenda a desconfiar dos certificados errados.
+    aulas:
+      - {slug: video-rede, titulo: Rede e criptografia, tipo: video}
+      - {slug: criptografia-sem-formula, titulo: Criptografia sem fórmula, tipo: leitura}
+      - {slug: tls-e-certificados, titulo: TLS e certificados, tipo: leitura}
+      - {slug: crie-uma-autoridade, titulo: "Lab: crie uma autoridade", tipo: lab}
+      - {slug: quiz-rede, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: aplicacoes
+    titulo: Segurança de aplicações
+    resumo: Corrija as falhas mais comuns de um site sem quebrar o que funciona.
+    aulas:
+      - {slug: video-web, titulo: Falhas em aplicações, tipo: video}
+      - {slug: dado-nao-e-comando, titulo: Dado não é comando, tipo: leitura}
+      - {slug: autorizacao-e-sessao, titulo: Autorização e sessão, tipo: leitura}
+      - {slug: corrija-a-aplicacao, titulo: "Lab: corrija a aplicação", tipo: lab}
+      - {slug: quiz-web, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: registros
+    titulo: Registros e investigação
+    resumo: Reconstrua uma invasão a partir do que ficou registrado.
+    aulas:
+      - {slug: video-registros, titulo: O que os registros contam, tipo: video}
+      - {slug: registros-que-servem, titulo: Registros que servem, tipo: leitura}
+      - {slug: como-investigar, titulo: Como investigar, tipo: leitura}
       - {slug: investigue-o-acesso, titulo: "Lab: investigue o acesso", tipo: lab}
-      - {slug: revisao, titulo: Revisão, tipo: quiz}
+      - {slug: quiz-registros, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: resposta
+    titulo: Resposta a incidentes
+    resumo: Contenha, limpe e volte sem trazer o invasor junto.
+    aulas:
+      - {slug: video-resposta, titulo: Resposta à invasão, tipo: video}
+      - {slug: conter-e-recuperar, titulo: Conter e recuperar, tipo: leitura}
+      - {slug: como-o-invasor-volta, titulo: Como o invasor volta, tipo: leitura}
+      - {slug: ache-a-persistencia, titulo: "Lab: ache a persistência", tipo: lab}
+      - {slug: quiz-resposta, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: deteccao
+    titulo: Detecção
+    resumo: Transforme o que você investigou em regras que avisam na hora.
+    aulas:
+      - {slug: video-deteccao, titulo: Detectar cedo, tipo: video}
+      - {slug: regras-de-deteccao, titulo: Regras de detecção, tipo: leitura}
+      - {slug: responder-ao-alerta, titulo: Responder ao alerta, tipo: leitura}
+      - {slug: escreva-o-detector, titulo: "Lab: escreva o detector", tipo: lab}
+      - {slug: quiz-deteccao, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: dependencias
+    titulo: Dependências e vulnerabilidades
+    resumo: Cuide do código dos outros e corrija na ordem certa.
+    aulas:
+      - {slug: video-cadeia, titulo: O código dos outros, tipo: video}
+      - {slug: dependencias-seguras, titulo: Dependências seguras, tipo: leitura}
+      - {slug: priorizar-vulnerabilidades, titulo: Priorizar vulnerabilidades, tipo: leitura}
+      - {slug: triagem-de-dependencias, titulo: "Lab: triagem de dependências", tipo: lab}
+      - {slug: quiz-cadeia, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: projeto
+    titulo: Projeto final
+    resumo: Investigue, limpe e proteja um servidor invadido, do primeiro registro ao relatório.
+    aulas:
+      - {slug: video-projeto, titulo: Projeto final, tipo: video}
+      - {slug: relatorio-de-seguranca, titulo: Relatório de segurança, tipo: leitura}
+      - {slug: servidor-da-contabilidade, titulo: "Projeto: servidor invadido", tipo: lab}
+      - {slug: revisao, titulo: Revisão final, tipo: quiz}

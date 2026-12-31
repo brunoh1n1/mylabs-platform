@@ -1,0 +1,18 @@
+cenas:
+  - titulo: Projeto final
+    fala: Uma empresa fictícia de contabilidade percebeu algo estranho no servidor. Você foi chamado para investigar, limpar e deixar o sistema mais seguro que antes.
+  - titulo: O pedido
+    fala: Eles querem saber o que aconteceu, se ainda há risco e o que fazer para não se repetir. Três perguntas simples, que exigem tudo o que você aprendeu.
+    pontos: ["O que aconteceu?", "Ainda há risco?", "Como evitar a próxima?"]
+  - titulo: A ordem
+    fala: Investigue antes de apagar. Se você remove a prova, perde a chance de descobrir o resto. Primeiro, entenda. Depois, corte tudo de uma vez.
+    fluxo: ["Investigar", "Mapear tudo", "Limpar", "Fechar a entrada", "Relatar"]
+  - titulo: Feche a entrada
+    fala: Tirar o invasor e deixar a porta aberta é marcar a próxima visita. Descubra por onde ele entrou e corrija a causa.
+    pontos: ["Por onde entrou?", "O que permitiu?", "O que teria avisado?"]
+  - titulo: Conte para quem decide
+    fala: O relatório tem dois leitores. Quem decide quer impacto, risco e próximos passos, em meia página. Quem corrige quer horários, caminhos e provas.
+    tabela: [["Para quem decide", "Para quem corrige"], ["impacto", "linha do tempo"], ["risco atual", "indicadores"], ["o que aprovar", "passos exatos"]]
+  - titulo: Agora é com você
+    fala: São seis tarefas. Depois delas, a revisão final libera o seu certificado.
+    pontos: ["Preserve as provas", "Separe fato de suposição", "Verifique a limpeza"]

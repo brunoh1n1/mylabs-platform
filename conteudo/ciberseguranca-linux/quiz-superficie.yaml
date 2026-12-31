@@ -1,0 +1,21 @@
+perguntas:
+  - pergunta: Qual é a forma mais eficaz de proteger um serviço que ninguém mais usa?
+    opcoes: ["Trocar a senha dele", "Removê-lo", "Mudar a porta", "Monitorá-lo"]
+    certa: 1
+    explicacao: O que não existe não pode ser explorado nem precisa de atualização.
+  - pergunta: Em um desenho do sistema, onde a verificação dos dados é indispensável?
+    opcoes: ["Dentro de cada função", "Só no navegador", "Na passagem de um lugar menos confiável para um mais confiável", "No banco de dados apenas"]
+    certa: 2
+    explicacao: Nas fronteiras de confiança, tudo o que chega é suspeito até ser conferido.
+  - pergunta: Você achou uma falha no site de uma loja que não é sua, sem ter autorização. O que é correto?
+    opcoes: ["Não explorar e avisar pelo canal de segurança, se houver", "Testar até onde vai", "Publicar nas redes", "Baixar os dados como prova"]
+    certa: 0
+    explicacao: Sem autorização por escrito, testar é crime, mesmo com boa intenção.
+  - pergunta: A equipe decidiu aceitar um risco. O que torna essa decisão legítima?
+    opcoes: ["Não contar a ninguém", "Ser barata", "O sistema ser interno", "Estar por escrito, com responsável e data de revisão"]
+    certa: 3
+    explicacao: O problema não é aceitar, é aceitar sem perceber.
+  - pergunta: Bloquear uma conta após três senhas erradas pode prejudicar qual propriedade?
+    opcoes: ["Confidencialidade", "Disponibilidade", "Integridade", "Nenhuma"]
+    certa: 1
+    explicacao: Alguém pode errar de propósito para impedir o acesso do dono.

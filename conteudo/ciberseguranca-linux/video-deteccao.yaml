@@ -1,0 +1,18 @@
+cenas:
+  - titulo: Detectar cedo
+    fala: Muitas invasões são percebidas semanas depois, e por outra pessoa. Neste módulo, você transforma o que aprendeu sobre ataques em regras que avisam na hora.
+  - titulo: Da investigação à regra
+    fala: Você achou o padrão na mão. Agora escreva-o como regra. Dez falhas do mesmo endereço em cinco minutos, seguidas de um sucesso. A próxima vez será detectada sozinha.
+    fluxo: ["Investigue um caso", "Descreva o padrão", "Escreva a regra", "Teste e ajuste"]
+  - titulo: Os dois erros
+    fala: Alarme falso cansa a equipe. Ataque não detectado custa caro. Ajustar a regra é trocar um pelo outro. Decida de propósito, conforme o que está em jogo.
+    tabela: [["", "Era ataque", "Não era"], ["Avisou", "acerto", "alarme falso"], ["Não avisou", "perigo", "acerto"]]
+  - titulo: Detecte o comportamento
+    fala: Um endereço muda em segundos. O jeito de agir, não. Regras sobre o comportamento duram anos. Listas de endereços envelhecem em dias.
+    pontos: ["Frágil: endereço, nome de arquivo", "Melhor: a ferramenta", "Forte: a técnica"]
+  - titulo: Armadilhas
+    fala: Crie uma conta que ninguém usa e um arquivo chamado senhas. Ninguém tem motivo para tocar neles. Se alguém tocar, você tem um dos alertas mais confiáveis que existem.
+    pontos: ["Conta isca", "Credencial isca", "Quase nenhum alarme falso"]
+  - titulo: Agora é com você
+    fala: No laboratório, você escreve um detector e o testa contra ataques e contra gente honesta que errou a senha.
+    pontos: ["Conte em uma janela de tempo", "Junte falhas e sucesso", "Evite o alarme falso"]

@@ -1,0 +1,21 @@
+perguntas:
+  - pergunta: 140 falhas de senha de um IP e, em seguida, um acesso aceito do mesmo IP. O que isso sugere?
+    opcoes: ["Alguém esqueceu a senha", "A senha foi descoberta por tentativa", "Falha de rede", "Nada de anormal"]
+    certa: 1
+    explicacao: Trate a conta como comprometida até prova em contrário.
+  - pergunta: Você suspeita de invasão em um servidor. Por que evitar desligá-lo de imediato?
+    opcoes: ["Ele pode não ligar mais", "O disco se perde", "A memória, com processos e conexões, é apagada", "É proibido"]
+    certa: 2
+    explicacao: Prefira isolar da rede e coletar o que é volátil primeiro.
+  - pergunta: O que o `auid` do auditd preserva?
+    opcoes: ["A identidade de quem entrou, mesmo após o sudo", "O endereço IP", "A senha usada", "O nome do servidor"]
+    certa: 0
+    explicacao: Ele responde qual pessoa virou root e executou a ação.
+  - pergunta: Onde os registros devem estar para resistir a um invasor com root?
+    opcoes: ["Em `/var/log`, com permissão 600", "Em uma pasta oculta", "Compactados", "Em outro sistema, enviados na hora"]
+    certa: 3
+    explicacao: O root local altera qualquer arquivo da própria máquina.
+  - pergunta: No relatório, como tratar algo que você acha, mas não consegue provar?
+    opcoes: ["Omitir", "Escrever como suposição, separada dos fatos", "Afirmar com convicção", "Deixar para a reunião"]
+    certa: 1
+    explicacao: Misturar os dois leva a decisões erradas e tira a credibilidade do resto.

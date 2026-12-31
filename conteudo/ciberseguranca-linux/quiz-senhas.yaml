@@ -1,0 +1,21 @@
+perguntas:
+  - pergunta: Uma senha está em Base64 no arquivo de configuração. Ela está protegida?
+    opcoes: ["Sim, está cifrada", "Não, qualquer um decodifica", "Sim, se o arquivo for grande", "Só com sal"]
+    certa: 1
+    explicacao: Base64 é uma forma de escrever, não uma proteção.
+  - pergunta: Por que usar uma função lenta para senhas?
+    opcoes: ["Para economizar memória", "Porque é mais curta", "Para encarecer o teste de bilhões de tentativas", "Por compatibilidade"]
+    certa: 2
+    explicacao: Um décimo de segundo não incomoda quem entra uma vez, mas inviabiliza a adivinhação em massa.
+  - pergunta: O que o sal impede?
+    opcoes: ["Que uma tabela pronta quebre todas as contas de uma vez", "Que a senha seja fraca", "O roubo do banco", "O uso de força bruta"]
+    certa: 0
+    explicacao: Com um sal por conta, o trabalho precisa ser refeito para cada uma.
+  - pergunta: Qual segunda etapa resiste a uma página falsa?
+    opcoes: ["SMS", "Código de 6 dígitos", "Aprovar no celular", "Chave física ou passkey"]
+    certa: 3
+    explicacao: Ela confere o endereço do site e não responde ao falso.
+  - pergunta: Permitir `sudo find` para um grupo equivale a quê?
+    opcoes: ["Acesso só de leitura", "Root completo", "Acesso a arquivos do grupo", "Nada demais"]
+    certa: 1
+    explicacao: O `find` executa outros programas, inclusive um shell, com o mesmo privilégio.

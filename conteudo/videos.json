@@ -89,6 +89,96 @@
   "assinatura": "04cbe22db144dca4",
   "segundos": 55
  },
+ "ciberseguranca-linux/video-cadeia": {
+  "arquivos": {
+   "jpg": "88cc779fc205630cd52aeb89f37c1ab3ffd5b6980fe77dccce827404ef2ab57f",
+   "mp4": "e8817d3886a7c4dd370de6f800455a6ca35c8f508c9312064d7acb1807a1e823",
+   "vtt": "203647f20a70aeed2dd88d95bd1652fe0834eda2c3978a9d50edd953b6908261"
+  },
+  "assinatura": "de6d5556b7a33db4",
+  "segundos": 56
+ },
+ "ciberseguranca-linux/video-deteccao": {
+  "arquivos": {
+   "jpg": "d034a8c665027284114d2cea4e0a1b0cea719b8495abf5a289511bbd345354c4",
+   "mp4": "b32fc7185f597f7b625b8b4ff3e2905639a273f3a481805a2d3b3ea44b0f0516",
+   "vtt": "34c7d3b4d553e5231e291d70d7ed1b514058588608dfe1c864f87269f7b94ce9"
+  },
+  "assinatura": "d5f8a09d42955e6a",
+  "segundos": 57
+ },
+ "ciberseguranca-linux/video-permissoes": {
+  "arquivos": {
+   "jpg": "624b8e69d3879e3d5373ff75d6fbd4ce7ce8e3dab84c1b418ba16fe098d9779b",
+   "mp4": "a7549b1f133cc1e1b00beca17456659a8866ff666668a5b4c937c00175ff1070",
+   "vtt": "6aafacba0a03180e744e968bed016c1faa617d2c39b4e33190a7d1208ff8abb6"
+  },
+  "assinatura": "d34fc6ca56828955",
+  "segundos": 59
+ },
+ "ciberseguranca-linux/video-projeto": {
+  "arquivos": {
+   "jpg": "df01c790ed9885d8a61b08a9458db7c172bfe3a99c82b3d3392b9af1cef8cd7f",
+   "mp4": "9e491b838a3438a87ebd7630b7a407b36b967cdbfec4e35fa8600140a9da7908",
+   "vtt": "79f8d4ed0610b5c2da50b5036ab4fde97cd2ec3f1fb358962f679e562603fc44"
+  },
+  "assinatura": "0fc4a65968a61737",
+  "segundos": 50
+ },
+ "ciberseguranca-linux/video-rede": {
+  "arquivos": {
+   "jpg": "db7d34213d8bc53abf23b6be39222de9414ca37c9dc4e38f34da541dc3512890",
+   "mp4": "01938f8652fb113243d53feb74dc75a0231c5d3e7fee61afe52627a23837f6e2",
+   "vtt": "8600bd163f51d8e28ac2bde1a695379005386b8d2ea3665586e7b2777628338c"
+  },
+  "assinatura": "0307be2473d9faf9",
+  "segundos": 63
+ },
+ "ciberseguranca-linux/video-registros": {
+  "arquivos": {
+   "jpg": "bd183a9098216240b520562dc27e3416f25b51e582b66560596fc1dd9da64912",
+   "mp4": "7d0ea5765ae6102624b79de8b398f2e5d8d15bed30658e7790ef390e31575bce",
+   "vtt": "da7831eb831895c6aff1c848446469e383042e5efd5c799ce8b1b105a859820f"
+  },
+  "assinatura": "3355e0f21e0b5b9a",
+  "segundos": 59
+ },
+ "ciberseguranca-linux/video-resposta": {
+  "arquivos": {
+   "jpg": "2bfa952b000c9485d01a56b2e7d745c06a3b7f459c3d7422b9559caef18605ea",
+   "mp4": "c39684822688e417b442f6d0e28366f81847156140cae3f59f247e9ead705c1c",
+   "vtt": "7d15acdd6fdfc2c1759ea72e083898639bd106e4cfde3c5aba69ee37a11fcf88"
+  },
+  "assinatura": "1aecc202a06234d6",
+  "segundos": 56
+ },
+ "ciberseguranca-linux/video-senhas": {
+  "arquivos": {
+   "jpg": "7a1d99fdaf9c11e53f652b9c853cfc4b2e6d3aeac234e2c8bd2c25eb190b03de",
+   "mp4": "6c60f1a3d7b459f91d36ddda1ce374ae67a5e9401f3a6fca466d5a12c26b3ea7",
+   "vtt": "29cb158e17883c0ee9db3d57121b2897167c7f8d4f1abfec8cba9feaa8f07491"
+  },
+  "assinatura": "1ddeb08f21ce3c45",
+  "segundos": 64
+ },
+ "ciberseguranca-linux/video-superficie": {
+  "arquivos": {
+   "jpg": "fb38aa961f10aa196aae32e44788d43a6c028191299a66c41e5c32b96bb7b6da",
+   "mp4": "f3949d05166807b836380d22404f2a12d438594f57e9d7922aa630b5cf3a1100",
+   "vtt": "4a7ec901e07252cb5bccd8ef9561d029dd8ea9d9fa2345224a74b5723927c65d"
+  },
+  "assinatura": "a8f7a04d654e1c0e",
+  "segundos": 61
+ },
+ "ciberseguranca-linux/video-web": {
+  "arquivos": {
+   "jpg": "1191fc940e41906cabbaf2d34cfc13fb44f2d34a24ba7e5b6cc262c99d02e4b4",
+   "mp4": "29bca6fd10b67341811f73f931af9334ea26321ed38dab6587b6f1c200f226a5",
+   "vtt": "2c66cf37fff83cfe43a38e929c64e6f954d3e77a0c33e9bc9394371b17205d9a"
+  },
+  "assinatura": "96eed4ebe3ef1fd7",
+  "segundos": 56
+ },
  "git-na-pratica/video-branches": {
   "arquivos": {
    "jpg": "e501459ac67496c48e07209720e4851dad7ecac679e53b64d7dd1f526d33c372",

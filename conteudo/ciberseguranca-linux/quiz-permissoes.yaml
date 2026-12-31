@@ -1,0 +1,21 @@
+perguntas:
+  - pergunta: O arquivo é do root, com permissão 755, mas a pasta é gravável por todos. Há risco?
+    opcoes: ["Não, o arquivo está protegido", "Sim, quem escreve na pasta pode trocar o arquivo por outro", "Só se for um script", "Só com setuid"]
+    certa: 1
+    explicacao: Apagar e recriar depende da permissão da pasta, não do arquivo.
+  - pergunta: Colocar alguém no grupo `docker` equivale a quê?
+    opcoes: ["Ver contêineres", "Reiniciar serviços", "Dar root na máquina", "Nada relevante"]
+    certa: 2
+    explicacao: Com o Docker, dá para montar o disco inteiro em um contêiner, como root.
+  - pergunta: "Por que `tar -czf b.tar.gz *`, rodado pelo root, é perigoso em uma pasta onde outros gravam?"
+    opcoes: ["Um nome de arquivo pode virar opção do comando", "O arquivo fica grande", "O `*` ignora ocultos", "O `tar` não aceita `*`"]
+    certa: 0
+    explicacao: O shell expande os nomes antes. Use `./*` ou `--`.
+  - pergunta: Por que limitar também as conexões de **saída** de um servidor?
+    opcoes: ["Para economizar banda", "Para acelerar o DNS", "Não há motivo", "Para dificultar o envio de dados e o download de ferramentas por um invasor"]
+    certa: 3
+    explicacao: Quem já entrou precisa falar com o lado de fora.
+  - pergunta: Onde guardar a fotografia de integridade do sistema?
+    opcoes: ["Na mesma pasta", "Fora da máquina", "Em `/tmp`", "No histórico do shell"]
+    certa: 1
+    explicacao: Quem consegue alterar um programa também conseguiria alterar a lista local.

@@ -1,0 +1,21 @@
+perguntas:
+  - pergunta: O cadeado do navegador garante que a loja é honesta?
+    opcoes: ["Sim", "Não, garante só o sigilo, a integridade e a identidade do endereço", "Só se for verde", "Só em bancos"]
+    certa: 1
+    explicacao: Um site falso também consegue um certificado para o endereço dele.
+  - pergunta: Com qual chave se **assina** um arquivo?
+    opcoes: ["Com a pública de quem recebe", "Com a senha do servidor", "Com a sua chave privada", "Com qualquer uma"]
+    certa: 2
+    explicacao: Só você tem a privada, e todos conferem com a pública.
+  - pergunta: O site funciona no navegador e falha no `curl` com "unable to get local issuer". O que falta?
+    opcoes: ["O servidor enviar o certificado intermediário", "Renovar o certificado", "Usar `-k`", "Trocar o DNS"]
+    certa: 0
+    explicacao: O navegador pode ter o intermediário guardado de outro site.
+  - pergunta: Uma soma SHA-256 publicada ao lado do arquivo protege contra o quê?
+    opcoes: ["Invasão do site", "Falsificação do autor", "Leitura por terceiros", "Corrupção no download"]
+    certa: 3
+    explicacao: Quem invade o site troca o arquivo e a soma. Para a origem, use assinatura.
+  - pergunta: O que `verify=False` em um cliente HTTPS faz?
+    opcoes: ["Acelera a conexão com segurança", "Aceita qualquer certificado, inclusive de um impostor", "Desliga a criptografia", "Usa HTTP"]
+    certa: 1
+    explicacao: A conversa segue cifrada, mas talvez com a pessoa errada.

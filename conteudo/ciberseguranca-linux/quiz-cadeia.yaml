@@ -1,0 +1,21 @@
+perguntas:
+  - pergunta: Qual falha corrigir primeiro?
+    opcoes: ["Nota 9,8 em um servidor desligado", "Nota 7,5, já explorada, na página de entrada", "Nota 9,1 em código que não é usado", "Todas ao mesmo tempo"]
+    certa: 1
+    explicacao: Exploração real e exposição pesam mais que a nota.
+  - pergunta: O que é confusão de dependências?
+    opcoes: ["Dois pacotes com a mesma função", "Uma versão antiga", "Um pacote público com o mesmo nome de um interno", "Falta de documentação"]
+    certa: 2
+    explicacao: O instalador pode preferir o público, se a versão for maior.
+  - pergunta: Por que travar também a soma, e não só a versão?
+    opcoes: ["Para notar se o conteúdo mudou sem mudar a versão", "Para instalar mais rápido", "Para economizar disco", "Não há diferença"]
+    certa: 0
+    explicacao: Quem invade o repositório pode trocar o arquivo e manter o número.
+  - pergunta: A biblioteca foi atualizada no disco, mas a varredura ainda acusa o serviço. O que falta?
+    opcoes: ["Atualizar o kernel", "Apagar os registros", "Trocar a porta", "Reiniciar o serviço, que ainda usa a versão antiga na memória"]
+    certa: 3
+    explicacao: Programas em execução continuam com o que carregaram ao iniciar.
+  - pergunta: Para que serve um SBOM?
+    opcoes: ["Cifrar o código", "Saber rapidamente se e onde você usa um componente afetado", "Medir desempenho", "Publicar versões"]
+    certa: 1
+    explicacao: É a lista de ingredientes do software, com as versões.

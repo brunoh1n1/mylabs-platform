@@ -1,0 +1,139 @@
+texto: |
+  Escreva `~/detector.py`, que lê um registro de autenticação e imprime alertas. Há dois exemplos: `~/normal.log`, com gente honesta que às vezes erra a senha, e `~/ataque.log`.
+
+  Cada linha começa com a data em UTC, como `2026-01-12T03:14:22Z`. O corretor usa outros registros, no mesmo formato. Uso: `python3 ~/detector.py ARQUIVO`. Só a biblioteca padrão está disponível.
+preparar: |
+  cat > /opt/lab/g.py <<'FIM'
+  import random
+  from datetime import datetime, timedelta, timezone
+  B = datetime(2026, 1, 12, tzinfo=timezone.utc)
+  class Reg:
+      def __init__(s, semente=1): s.e = []; s.r = random.Random(semente)
+      def add(s, t, m): s.e.append((t, len(s.e), f"{(B + timedelta(seconds=t)).strftime('%Y-%m-%dT%H:%M:%SZ')} web01 {m}")); return s
+      def falha(s, t, ip, u, inv=False): return s.add(t, f"sshd[{s.r.randint(900, 9999)}]: Failed password for {'invalid user ' if inv else ''}{u} from {ip} port {s.r.randint(20000, 60000)} ssh2")
+      def ok(s, t, ip, u, modo="publickey"): return s.add(t, f"sshd[{s.r.randint(900, 9999)}]: Accepted {modo} for {u} from {ip} port {s.r.randint(20000, 60000)} ssh2")
+      def conta(s, t, n, uid): return s.add(t, f"useradd[{s.r.randint(900, 9999)}]: new user: name={n}, UID={uid}, GID={uid}, home=/home/{n}, shell=/bin/bash, from=/dev/pts/1")
+      def grava(s, p): open(p, "w").write("".join(l + "\n" for *_, l in sorted(s.e)))
+      def normal(s):
+          for u, ip in (("ana", "198.51.100.8"), ("bruno", "198.51.100.9"), ("carla", "198.51.100.31")):
+              for h in (9, 14, 18):
+                  t = h * 3600 + s.r.randint(0, 900)
+                  for k in range(s.r.randint(0, 3)): s.falha(t + k * 7, ip, u)
+                  s.ok(t + 40, ip, u, "password")
+          s.conta(36000, "estagio", 1007)
+          for i in range(24): s.falha(i * 3500, "192.0.2.77", "admin", True)
+          return s
+  FIM
+  cat > /opt/lab/t.py <<'FIM'
+  import os, subprocess, sys, tempfile
+  sys.dont_write_bytecode = True; sys.path.insert(0, "/opt/lab")
+  from g import Reg
+  d = tempfile.mkdtemp(); os.chmod(d, 0o755)
+  def roda(r):
+      p = d + "/r.log"; r.grava(p); os.chmod(p, 0o644)
+      o = subprocess.run(["setpriv", "--reuid=1000", "--regid=1000", "--clear-groups", "python3", "-B", "/home/aluno/detector.py", p], capture_output=True, text=True, timeout=8); assert o.returncode == 0, o.stderr
+      return [" ".join(l.split()) for l in o.stdout.splitlines() if l.strip()]
+  def so(l, k): return [x for x in l if x.split()[0] == k]
+  FIM
+  python3 -B -c "
+  import sys; sys.path.insert(0, '/opt/lab')
+  from g import Reg
+  Reg(3).normal().grava('/home/aluno/normal.log'); a = Reg(4).normal(); [a.falha(11000 + i * 4, '203.0.113.45', 'deploy') for i in range(40)]; a.ok(11170, '203.0.113.45', 'deploy', 'password'); a.conta(11300, 'suporte2', 0); a.grava('/home/aluno/ataque.log')"
+  chmod 700 /opt/lab; chown aluno:aluno *.log
+tarefas:
+  - titulo: Força bruta
+    enunciado: "Imprima `FORCA_BRUTA IP` quando um IP tiver **10 ou mais** falhas de senha em qualquer janela de **5 minutos** (diferença de até 300 segundos entre a primeira e a décima). Uma linha por IP, no máximo."
+    dica: "Guarde os horários das falhas de cada IP em um `deque`. A cada nova, tire da frente as mais antigas que 300 segundos e veja quantas sobraram."
+    solucao: |
+      cat > ~/detector.py <<'FIM'
+      import re
+      import sys
+      from collections import defaultdict, deque
+      from datetime import datetime, timedelta
+
+      FALHA = re.compile(r"sshd\[\d+\]: Failed password for (?:invalid user )?(.+) from (\S+) port \d+ ssh2$")
+      SUCESSO = re.compile(r"sshd\[\d+\]: Accepted \S+ for (.+) from (\S+) port \d+ ssh2$")
+      CONTA = re.compile(r"useradd\[\d+\]: new user: name=([^,]+), UID=0,")
+      ISCAS = {"backup-admin"}
+      JANELA = timedelta(minutes=5)
+
+      falhas = defaultdict(deque)
+      vistos = set()
+
+
+      def alerta(*partes):
+          if partes not in vistos:
+              vistos.add(partes)
+              print(*partes)
+
+
+      with open(sys.argv[1]) as registro:
+          for linha in registro:
+              hora = datetime.fromisoformat(linha.split()[0])
+              if m := FALHA.search(linha):
+                  conta, ip = m.groups()
+                  fila = falhas[ip]
+                  fila.append(hora)
+                  while hora - fila[0] > JANELA:
+                      fila.popleft()
+                  if len(fila) >= 10:
+                      alerta("FORCA_BRUTA", ip)
+              elif m := SUCESSO.search(linha):
+                  conta, ip = m.groups()
+                  if sum(hora - f <= JANELA for f in falhas[ip]) >= 10:
+                      alerta("INVASAO", ip, conta)
+              elif m := CONTA.search(linha):
+                  alerta("CONTA_ROOT", m[1])
+                  continue
+              else:
+                  continue
+              if conta in ISCAS:
+                  alerta("ISCA", ip)
+      FIM
+    verificar: |
+      python3 -B - <<'FIM'
+      exec(open("/opt/lab/t.py").read())
+      r = Reg(8).normal(); [r.falha(5000 + i * 30, "203.0.113.7", "x", True) for i in range(10)]; [r.falha(9000 + i * 2, "203.0.113.8", f"u{i}", True) for i in range(50)]; [r.falha(20000 + i * 34, "203.0.113.9", "y") for i in range(30)]
+      assert sorted(so(roda(r), "FORCA_BRUTA")) == ["FORCA_BRUTA 203.0.113.7", "FORCA_BRUTA 203.0.113.8"]
+      FIM
+  - titulo: Não acuse quem é honesto
+    enunciado: O `~/normal.log` não pode gerar **nenhum** alerta. Há ali quem erra a senha até três vezes e um robô lento, que tenta uma vez por hora.
+    dica: Se você conta por janela, e não no dia inteiro, já funciona.
+    solucao: python3 ~/detector.py ~/normal.log
+    verificar: |
+      python3 -B - <<'FIM'
+      exec(open("/opt/lab/t.py").read())
+      for s in (3, 21, 22): assert roda(Reg(s).normal()) == []
+      r = Reg(1); [r.falha(i * 2, "203.0.113.1", "z") for i in range(20)]; assert roda(r)
+      FIM
+  - titulo: Falhas seguidas de sucesso
+    enunciado: "Imprima `INVASAO IP CONTA` quando um IP conseguir entrar tendo **10 ou mais falhas nos 5 minutos anteriores** ao sucesso. Um sucesso duas horas depois não conta."
+    dica: No sucesso, conte só as falhas do mesmo IP com até 300 segundos de diferença.
+    solucao: python3 ~/detector.py ~/ataque.log
+    verificar: |
+      python3 -B - <<'FIM'
+      exec(open("/opt/lab/t.py").read())
+      r = Reg(5).normal(); [r.falha(3000 + i * 5, "203.0.113.45", "deploy") for i in range(40)]; r.ok(3210, "203.0.113.45", "deploy", "password")
+      [r.falha(12000 + i * 5, "203.0.113.50", "loja") for i in range(40)]; r.ok(20000, "203.0.113.50", "loja"); r.ok(12100, "198.51.100.8", "ana")
+      assert so(roda(r), "INVASAO") == ["INVASAO 203.0.113.45 deploy"]
+      FIM
+  - titulo: Conta com poder de root
+    enunciado: "Imprima `CONTA_ROOT NOME` quando uma conta for criada com `UID=0`. Uma conta com UID 1007 é normal."
+    dica: "Inclua a vírgula na busca, `UID=0,`, para não confundir com outros números."
+    solucao: python3 ~/detector.py ~/ataque.log | grep CONTA_ROOT
+    verificar: |
+      python3 -B - <<'FIM'
+      exec(open("/opt/lab/t.py").read())
+      r = Reg(6).normal().conta(500, "suporte2", 0).conta(600, "maria", 1008).conta(700, "zero", 1000)
+      assert so(roda(r), "CONTA_ROOT") == ["CONTA_ROOT suporte2"]
+      FIM
+  - titulo: Arme uma isca
+    enunciado: "A conta `backup-admin` é uma isca: ninguém tem motivo para usá-la. Imprima `ISCA IP` em **qualquer** tentativa com ela, com falha ou sucesso, uma vez por IP."
+    dica: "Atenção: a linha pode dizer `invalid user backup-admin`. E a conta `backup` não é a isca."
+    solucao: printf '2026-01-12T00:00:01Z web01 sshd[1]:%s\n' ' Failed password for invalid user backup-admin from 192.0.2.9 port 4000 ssh2' > /tmp/i.log; python3 ~/detector.py /tmp/i.log
+    verificar: |
+      python3 -B - <<'FIM'
+      exec(open("/opt/lab/t.py").read())
+      r = Reg(7).normal().falha(100, "192.0.2.5", "backup-admin", True).falha(160, "192.0.2.5", "backup-admin", True).ok(200, "192.0.2.6", "backup-admin").falha(300, "192.0.2.7", "backup")
+      l = roda(r); assert sorted(so(l, "ISCA")) == ["ISCA 192.0.2.5", "ISCA 192.0.2.6"] and len(l) == 2
+      FIM

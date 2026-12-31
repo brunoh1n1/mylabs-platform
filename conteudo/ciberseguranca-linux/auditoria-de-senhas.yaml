@@ -1,0 +1,81 @@
+texto: |
+  A empresa fictícia **Mar Azul** pediu uma auditoria das próprias contas. Você tem:
+
+  - `~/auditoria/shadow.txt`: cópia fictícia do arquivo de senhas;
+  - `~/auditoria/antigo.csv`: `usuario,md5`, de um sistema velho que usa MD5 **sem sal**;
+  - `~/auditoria/comuns.txt`: uma lista curta de senhas comuns.
+
+  Nada aqui pertence a pessoas reais. Fora de um laboratório, só faça isso com autorização por escrito.
+preparar: |
+  mkdir -p auditoria && cd auditoria && python3 - <<'PY'
+  import hashlib, random
+  r = random.Random(5)
+  comuns = ["123456", "senha", "senha123", "brasil", "flamengo", "admin", "qwerty", "mudar123", "futebol", "verao2025", "marazul", "abc123"]
+  open("comuns.txt", "w").write("\n".join(comuns) + "\n")
+  u = {"ana": "x9!kd02_longa-e-boa", "bento": "senha123", "carla": "girafa cadeira nuvem trem", "davi": "marazul", "elisa": "p7Qz--88wwLm", "fabio": "senha123", "gil": "tijolo-azul-93-vento", "helena": "verao2025"}
+  open("antigo.csv", "w").write("usuario,md5\n" + "".join(f"{a},{hashlib.md5(b.encode()).hexdigest()}\n" for a, b in u.items()))
+  h = lambda n: "".join(r.choice("abcdefghijkmnpqrstuvwxyzABCDEFGH23456789") for _ in range(n))
+  L = [f"root:*:20400:0:99999:7:::", f"ana:$y$j9T${h(22)}${h(43)}:20480:0:99999:7:::", f"bento:$6${h(16)}${h(86)}:20310:0:99999:7:::", f"loja:!:20400:0:99999:7:::", f"legado:$1${h(8)}${h(22)}:15200:0:99999:7:::", f"relatorio:$1${h(8)}${h(22)}:15888:0:99999:7:::", "teste::20470:0:99999:7:::", f"carla:$y$j9T${h(22)}${h(43)}:20482:0:99999:7:::"]
+  open("shadow.txt", "w").write("\n".join(L) + "\n")
+  PY
+  chown -R aluno:aluno /home/aluno/auditoria
+tarefas:
+  - titulo: Ache a conta sem senha
+    enunciado: Uma conta de `shadow.txt` tem o campo da senha **vazio**, e qualquer um entra. Grave o nome dela em `~/sem-senha.txt`.
+    dica: "`awk -F: '$2 == \"\"'`. O `!` e o `*` não são vazios: eles bloqueiam a entrada."
+    solucao: "awk -F: '$2 == \"\" {print $1}' ~/auditoria/shadow.txt > ~/sem-senha.txt"
+    verificar: '[ "$(tr -d "[:space:]" < $CASA/sem-senha.txt)" = teste ]'
+  - titulo: Encontre o algoritmo ultrapassado
+    enunciado: Grave em `~/md5.txt` as contas de `shadow.txt` cujo hash usa MD5, uma por linha, em ordem alfabética.
+    dica: O prefixo do MD5 é `$1$`. Em uma expressão regular, o cifrão precisa de barra.
+    solucao: "awk -F: '$2 ~ /^\\$1\\$/ {print $1}' ~/auditoria/shadow.txt | sort > ~/md5.txt"
+    verificar: '[ "$(xargs < $CASA/md5.txt)" = "legado relatorio" ]'
+  - titulo: Veja o problema da falta de sal
+    enunciado: Em `antigo.csv`, duas pessoas têm a **mesma senha**, e dá para saber sem descobrir qual é. Grave os dois nomes em `~/iguais.txt`, em ordem alfabética, um por linha.
+    dica: Sem sal, senhas iguais geram hashes iguais. Procure o hash repetido com `sort | uniq -d`.
+    solucao: h=$(cut -d, -f2 ~/auditoria/antigo.csv | sort | uniq -d); grep -F "$h" ~/auditoria/antigo.csv | cut -d, -f1 | sort > ~/iguais.txt
+    verificar: '[ "$(xargs < $CASA/iguais.txt)" = "bento fabio" ]'
+  - titulo: Meça as senhas fracas
+    enunciado: Compare `antigo.csv` com a lista `comuns.txt` e grave em `~/trocar.txt` o nome de quem usa uma senha da lista, em ordem alfabética, um por linha. **Não** grave as senhas.
+    dica: Calcule o MD5 de cada palavra com `printf %s "$palavra" | md5sum` e procure no arquivo. O `echo` incluiria uma quebra de linha e mudaria o resultado.
+    solucao: |
+      while read -r p; do h=$(printf %s "$p" | md5sum | cut -d' ' -f1); grep ",$h\$" ~/auditoria/antigo.csv | cut -d, -f1; done < ~/auditoria/comuns.txt | sort > ~/trocar.txt
+    verificar: '[ "$(xargs < $CASA/trocar.txt)" = "bento davi fabio helena" ]'
+  - titulo: Guarde do jeito certo
+    enunciado: |
+      Crie `~/senhas.py` com duas funções: `guardar(senha)`, que devolve um texto com o sal e o hash feitos com `hashlib.scrypt`, e `conferir(senha, guardado)`, que devolve `True` ou `False`. O sal deve ser aleatório, com ao menos 16 bytes, e a comparação, feita com `hmac.compare_digest`.
+    dica: "Junte os dois em hexadecimal: `sal.hex() + \"$\" + resumo.hex()`. Para ler, `bytes.fromhex`."
+    solucao: |
+      cat > ~/senhas.py <<'FIM'
+      import hashlib
+      import hmac
+      import os
+
+
+      def _resumir(senha, sal):
+          return hashlib.scrypt(senha.encode(), salt=sal, n=2**14, r=8, p=1)
+
+
+      def guardar(senha):
+          sal = os.urandom(16)
+          return f"{sal.hex()}${_resumir(senha, sal).hex()}"
+
+
+      def conferir(senha, guardado):
+          sal, resumo = (bytes.fromhex(x) for x in guardado.split("$"))
+          return hmac.compare_digest(_resumir(senha, sal), resumo)
+      FIM
+    verificar: |
+      cd /tmp && como_aluno timeout 9 python3 -B - <<'FIM'
+      import hashlib, os, sys
+      sys.path.insert(0, "/home/aluno"); usos = []; real = hashlib.scrypt
+      def espia(*a, **k): usos.append(k.get("salt")); return real(*a, **k)
+      hashlib.scrypt = espia
+      import hmac; comp = []; rc = hmac.compare_digest
+      def ec(a, b): comp.append(1); return rc(a, b)
+      hmac.compare_digest = ec
+      import senhas as s
+      a, b = s.guardar("ação-segura"), s.guardar("ação-segura")
+      assert isinstance(a, str) and a != b and "segura" not in a and len(usos) == 2 and usos[0] != usos[1] and len(usos[0]) >= 16
+      assert s.conferir("ação-segura", a) is True and s.conferir("ação-segura", b) is True and s.conferir("outra", a) is False and len(comp) >= 3
+      FIM

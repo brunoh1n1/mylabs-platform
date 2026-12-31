@@ -1,0 +1,20 @@
+cenas:
+  - titulo: O código dos outros
+    fala: A maior parte do seu programa foi escrita por desconhecidos. Neste módulo, você aprende a cuidar das dependências e a decidir o que corrigir primeiro.
+  - titulo: Uma árvore profunda
+    fala: Você instala dez bibliotecas. Cada uma traz outras. No fim, são centenas, e uma falha em qualquer uma delas é uma falha sua.
+    fluxo: ["Seu programa", "10 diretas", "300 indiretas"]
+  - titulo: Como atacam
+    fala: Um pacote com nome quase igual ao famoso. A conta de quem mantém é roubada. Um pacote interno com um homônimo público. Todos entram pela porta da frente, na sua instalação.
+    pontos: ["Nome parecido", "Conta do autor roubada", "Confusão entre interno e público"]
+  - titulo: Trave e confira
+    fala: Fixe as versões exatas e guarde a soma de cada pacote. Se o conteúdo mudar sem a versão mudar, a instalação falha. E espere alguns dias antes de adotar uma versão recém-lançada.
+    terminal: |-
+      $ pip install --require-hashes -r requirements.txt
+      ERROR: THESE PACKAGES DO NOT MATCH THE HASHES
+  - titulo: Nem toda falha é urgente
+    fala: A varredura aponta duzentas falhas. Comece pelas que já estão sendo exploradas, em sistemas expostos. A nota de gravidade sozinha engana.
+    tabela: [["Pergunta", "Se sim"], ["já é explorada?", "corrija hoje"], ["está exposta?", "corrija logo"], ["o código é usado?", "se não, pode esperar"]]
+  - titulo: Agora é com você
+    fala: No laboratório, você encontra pacotes suspeitos, cruza versões com falhas conhecidas e monta a fila de correção.
+    pontos: ["Confira as somas", "Ache o impostor", "Priorize com critério"]

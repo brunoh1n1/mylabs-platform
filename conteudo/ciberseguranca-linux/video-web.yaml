@@ -1,0 +1,23 @@
+cenas:
+  - titulo: Falhas em aplicações
+    fala: Boa parte das falhas em sistemas web tem a mesma raiz. Um dado que veio de fora foi tratado como comando. Neste módulo, você encontra e corrige as mais comuns.
+  - titulo: Dado que vira comando
+    fala: O programa cola o texto da pessoa no meio de um comando. Se ela escreve um pedaço de comando, ele é executado. Isso vale para o banco, para o shell e para a página.
+    fluxo: ["Texto da pessoa", "Colado no comando", "Executado"]
+  - titulo: Injeção de SQL
+    fala: A correção não é filtrar caracteres. É mandar o comando e o dado separados. O banco recebe o valor como valor e nunca o interpreta.
+    codigo: |-
+      # vulnerável
+      db.execute(f"SELECT * FROM u WHERE nome = '{nome}'")
+
+      # correto
+      db.execute("SELECT * FROM u WHERE nome = ?", (nome,))
+  - titulo: Quem pode ver isto?
+    fala: A falha mais comum hoje é mais simples. A pessoa troca o número no endereço e vê o pedido de outra. O sistema conferiu quem ela é, mas esqueceu de conferir se aquilo é dela.
+    tabela: [["Pergunta", "Nome"], ["quem é você?", "autenticação"], ["você pode fazer isto?", "autorização"]]
+  - titulo: Valide no servidor
+    fala: O que roda no navegador está nas mãos de quem usa. A verificação lá serve para ajudar a pessoa. A que protege é feita no servidor, sempre.
+    pontos: ["Nunca confie no navegador", "Aceite só o esperado", "Erro genérico para fora, detalhe no registro"]
+  - titulo: Agora é com você
+    fala: No laboratório, há uma aplicação cheia de falhas. Você corrige uma por uma, sem quebrar o que funciona.
+    pontos: ["Separe dado de comando", "Confira o dono", "Mantenha funcionando"]

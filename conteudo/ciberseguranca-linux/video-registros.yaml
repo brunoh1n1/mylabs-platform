@@ -1,0 +1,22 @@
+cenas:
+  - titulo: O que os registros contam
+    fala: Alguém entrou. Quando, por onde, com qual conta? As respostas estão nos registros, se eles existirem. Neste módulo, você aprende a lê-los como quem investiga.
+  - titulo: Onde olhar
+    fala: O registro de autenticação mostra quem entrou e quem tentou. O journal reúne os serviços. O servidor web guarda cada pedido. E o auditd registra ações sensíveis, se você mandar.
+    tabela: [["Pergunta", "Onde"], ["quem entrou?", "`auth.log`, `last`"], ["o que rodou?", "`auditd`, `journalctl`"], ["o que pediram?", "registro do servidor web"]]
+  - titulo: O padrão de uma invasão
+    fala: Muitas falhas de senha do mesmo endereço. Depois, um sucesso. Em seguida, um comando com privilégio e uma conta nova. A história está em ordem, espalhada entre milhares de linhas.
+    fluxo: ["Muitas falhas", "Um acesso aceito", "Ganha privilégio", "Cria um jeito de voltar"]
+  - titulo: Reduza antes de ler
+    fala: Ninguém lê cem mil linhas. Filtre, conte e ordene. Procure o que mais se repete e, principalmente, o que aconteceu uma única vez.
+    terminal: |-
+      $ grep 'Failed password' auth.log |
+          grep -oE 'from [0-9.]+' | sort | uniq -c | sort -rn
+          140 from 203.0.113.45
+            9 from 192.0.2.17
+  - titulo: O horário importa
+    fala: Um servidor em horário de Brasília, outro em UTC e um terceiro com o relógio adiantado. Sem acertar isso, a linha do tempo mente. Sincronize os relógios e registre em UTC.
+    pontos: ["Relógios sincronizados", "Tudo em UTC", "Cópia fora da máquina"]
+  - titulo: Agora é com você
+    fala: No laboratório, você recebe o registro de um servidor invadido e reconstrói cada passo.
+    pontos: ["Ache a origem", "Ache a conta", "Monte a linha do tempo"]

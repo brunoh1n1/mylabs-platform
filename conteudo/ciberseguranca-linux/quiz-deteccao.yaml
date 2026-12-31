@@ -1,0 +1,21 @@
+perguntas:
+  - pergunta: Qual detecção incomoda mais o atacante?
+    opcoes: ["Bloquear um IP", "Detectar a técnica que ele usa", "Bloquear a soma de um arquivo", "Bloquear um domínio"]
+    certa: 1
+    explicacao: Trocar de IP leva segundos. Aprender outro jeito de atacar leva muito mais.
+  - pergunta: Uma regra 99% precisa avalia um milhão de eventos por dia, com dez ataques reais. O que esperar?
+    opcoes: ["Dez alertas", "Nenhum alarme falso", "Cerca de dez mil alarmes falsos", "Cem alertas"]
+    certa: 2
+    explicacao: Com eventos raros, até um erro pequeno gera uma multidão de falsos.
+  - pergunta: Por que uma conta isca gera alertas tão confiáveis?
+    opcoes: ["Ninguém tem motivo legítimo para usá-la", "Ela é protegida por senha forte", "Ela tem muitos privilégios", "Ela é atualizada todo dia"]
+    certa: 0
+    explicacao: Qualquer toque nela já é, por si só, suspeito.
+  - pergunta: Que teste, além do ataque que deve disparar, toda regra precisa ter?
+    opcoes: ["Um teste de velocidade", "Um teste de memória", "Um teste de idioma", "Um caso parecido e legítimo, que não deve disparar"]
+    certa: 3
+    explicacao: Sem ele, a regra cresce até apontar tudo.
+  - pergunta: Qual ação automática é arriscada demais sem uma pessoa?
+    opcoes: ["Bloquear um IP por uma hora", "Isolar o banco de dados principal", "Pedir a segunda etapa de novo", "Abrir um chamado"]
+    certa: 1
+    explicacao: O impacto é grande, e o próprio invasor poderia provocar o disparo.

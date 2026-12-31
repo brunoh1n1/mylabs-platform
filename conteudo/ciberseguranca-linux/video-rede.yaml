@@ -1,0 +1,18 @@
+cenas:
+  - titulo: Rede e criptografia
+    fala: Os dados passam por muitos equipamentos que não são seus. Neste módulo, você entende como protegê-los no caminho e como conferir se a proteção é verdadeira.
+  - titulo: O que o cadeado garante
+    fala: O TLS garante três coisas. Ninguém lê no caminho. Ninguém altera sem ser notado. E você está falando com o dono do endereço. Ele não garante que o dono seja honesto.
+    tabela: [["Garante", "Não garante"], ["sigilo no caminho", "que o site é honesto"], ["integridade", "que o servidor é seguro"], ["identidade do endereço", "que os dados ficam cifrados lá"]]
+  - titulo: Duas chaves
+    fala: Na criptografia assimétrica, há um par. O que uma chave fecha, só a outra abre. A pública você distribui. A privada nunca sai da máquina. É assim que o SSH e o TLS começam a conversa.
+    fluxo: ["Chave pública cifra", "Viaja pela rede", "Só a privada abre"]
+  - titulo: A corrente de confiança
+    fala: O certificado diz que uma chave pertence a um endereço, e uma autoridade assina embaixo. O seu computador já confia em algumas autoridades. Se a corrente se quebra em algum ponto, aparece o aviso.
+    fluxo: ["Autoridade raiz", "Intermediária", "Certificado do site"]
+  - titulo: Assinar é diferente de cifrar
+    fala: Cifrar esconde o conteúdo. Assinar prova quem escreveu e que ninguém mexeu. Um pacote de software pode ser público e, ainda assim, precisa estar assinado.
+    tabela: [["Quero", "Uso"], ["esconder", "cifrar"], ["provar a origem", "assinar"], ["notar alteração", "hash ou assinatura"]]
+  - titulo: Agora é com você
+    fala: No laboratório, você cria uma autoridade certificadora, emite um certificado e aprende a desconfiar dos errados.
+    pontos: ["Crie as chaves", "Emita o certificado", "Verifique antes de confiar"]

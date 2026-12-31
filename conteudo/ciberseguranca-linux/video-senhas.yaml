@@ -1,0 +1,18 @@
+cenas:
+  - titulo: Senhas e hashes
+    fala: Senhas vazam todos os dias. Neste módulo, você entende como guardá-las para que um vazamento não vire um desastre e por que algumas são descobertas em segundos.
+  - titulo: Nunca guarde a senha
+    fala: O sistema não precisa saber a sua senha. Ele guarda um resumo, o hash, que não tem volta. No próximo acesso, calcula de novo e compara. Se alguém rouba o banco, leva só os resumos.
+    fluxo: ["Senha digitada", "Calcula o hash", "Compara com o guardado"]
+  - titulo: Rápido é ruim
+    fala: Funções como o MD5 e o SHA 256 foram feitas para ser velozes. Uma placa de vídeo testa bilhões por segundo. Para senhas, use funções lentas de propósito, como argon dois e bcrypt.
+    tabela: [["Função", "Para senhas?"], ["MD5, SHA-1", "nunca"], ["SHA-256 simples", "não"], ["bcrypt, scrypt, Argon2", "sim"]]
+  - titulo: O sal
+    fala: Sem sal, duas pessoas com a mesma senha têm o mesmo hash, e uma tabela pronta quebra todos de uma vez. O sal é um valor aleatório para cada conta. Ele obriga o invasor a atacar uma por uma.
+    pontos: ["Um sal diferente por conta", "Fica guardado junto, não é segredo", "Inutiliza tabelas prontas"]
+  - titulo: Comprimento vence
+    fala: Uma frase de quatro palavras aleatórias é mais forte e mais fácil de lembrar que oito símbolos estranhos. E o melhor é não lembrar de nenhuma. Use um gerenciador e a segunda etapa.
+    pontos: ["Frases longas", "Uma senha para cada lugar", "Gerenciador de senhas", "Segunda etapa sempre"]
+  - titulo: Agora é com você
+    fala: No laboratório, você audita as senhas fictícias de uma empresa e corrige a forma de guardar.
+    pontos: ["Identifique o tipo de hash", "Encontre as senhas fracas", "Guarde do jeito certo"]

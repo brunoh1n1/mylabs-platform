@@ -1,0 +1,21 @@
+perguntas:
+  - pergunta: Você trocou a senha da conta invadida. O que ainda pode dar acesso ao invasor?
+    opcoes: ["Nada", "Sessões abertas, chaves de SSH e tokens", "Só o e-mail", "O antivírus"]
+    certa: 1
+    explicacao: Encerre as sessões e revogue as chaves e os tokens também.
+  - pergunta: Houve acesso como root. Qual é a recuperação mais segura?
+    opcoes: ["Rodar um antivírus", "Apagar os arquivos suspeitos", "Reconstruir a máquina e restaurar só os dados", "Reiniciar"]
+    certa: 2
+    explicacao: Você nunca consegue provar que encontrou todas as formas de retorno.
+  - pergunta: Por que a data de início da invasão importa para a recuperação?
+    opcoes: ["Para escolher um backup anterior a ela", "Para o relatório ficar completo", "Para calcular a multa", "Não importa"]
+    certa: 0
+    explicacao: Um backup posterior pode trazer o invasor de volta.
+  - pergunta: O que protege melhor contra sequestro de dados?
+    opcoes: ["Pagar rápido", "Um segundo disco na mesma máquina", "Esconder os arquivos", "Backup imutável ou desconectado, com restauração testada"]
+    certa: 3
+    explicacao: O invasor procura e apaga as cópias que consegue alcançar.
+  - pergunta: "Qual destas linhas de cron merece investigação imediata?"
+    opcoes: ["`0 2 * * * root /usr/local/bin/backup.sh`", "`* * * * * root echo aGk= | base64 -d | sh`", "`17 * * * * root logrotate`", "`0 3 * * 0 root apt-get update`"]
+    certa: 1
+    explicacao: Um comando codificado e enviado ao shell quer esconder o que faz.

@@ -1,0 +1,18 @@
+cenas:
+  - titulo: Resposta à invasão
+    fala: Trocar a senha e seguir em frente quase nunca basta. Neste módulo, você aprende a conter, a limpar e a voltar sem trazer o invasor junto.
+  - titulo: As fases
+    fala: Prepare antes. Identifique o que houve. Contenha, para não se espalhar. Erradique o que ficou. Recupere com cuidado. E aprenda, para a próxima ser menor.
+    fluxo: ["Identificar", "Conter", "Erradicar", "Recuperar", "Aprender"]
+  - titulo: Conter sem avisar
+    fala: Se você fecha uma porta de cada vez, o invasor percebe e usa outra. Descubra primeiro todos os acessos dele. Depois, corte todos juntos.
+    pontos: ["Mapeie tudo antes", "Isole da rede", "Corte de uma vez só"]
+  - titulo: Onde ele se esconde
+    fala: Quem invade quer voltar. Uma chave a mais no SSH. Uma tarefa agendada. Um serviço com nome de coisa séria. Uma linha no arquivo que roda quando alguém entra.
+    tabela: [["Lugar", "O que procurar"], ["`authorized_keys`", "chave desconhecida"], ["cron e timers", "comando estranho"], ["`systemd`", "serviço que ninguém criou"], ["`.bashrc`", "linha a mais"]]
+  - titulo: Reconstrua
+    fala: Depois de um acesso como root, não dá para ter certeza de que a máquina está limpa. Crie outra do zero, a partir de uma fonte confiável, e restaure só os dados.
+    pontos: ["Máquina nova", "Dados de antes da invasão", "Todas as credenciais trocadas"]
+  - titulo: Agora é com você
+    fala: No laboratório, você procura cinco formas de retorno escondidas na cópia de um servidor invadido.
+    pontos: ["Chaves", "Tarefas agendadas", "Serviços e arquivos de perfil"]

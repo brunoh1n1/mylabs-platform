@@ -1,0 +1,21 @@
+perguntas:
+  - pergunta: Qual é a correção certa para injeção de SQL?
+    opcoes: ["Remover as aspas do texto", "Usar parâmetros, com comando e valor separados", "Validar no navegador", "Esconder a mensagem de erro"]
+    certa: 1
+    explicacao: O banco recebe o valor como valor e nunca o interpreta.
+  - pergunta: A pessoa está conectada, troca o número no endereço e vê o pedido de outra. O que faltou?
+    opcoes: ["Autenticação", "Criptografia", "Autorização", "Um firewall"]
+    certa: 2
+    explicacao: O sistema sabe quem ela é, mas não conferiu se o pedido é dela.
+  - pergunta: Por que responder 404, e não 403, para o pedido de outra pessoa?
+    opcoes: ["Para não confirmar que ele existe", "Porque é mais rápido", "O 403 não existe em HTTP", "Para ajudar o cache"]
+    certa: 0
+    explicacao: O 403 conta que há algo ali.
+  - pergunta: Qual atributo do cookie impede que um script na página o leia?
+    opcoes: ["Secure", "SameSite", "Path", "HttpOnly"]
+    certa: 3
+    explicacao: Com ele, o navegador envia o cookie, mas não o entrega ao JavaScript.
+  - pergunta: O conteúdo de um JWT é secreto?
+    opcoes: ["Sim, é cifrado", "Não, qualquer um lê, e só a alteração é detectada", "Só o cabeçalho", "Depende do navegador"]
+    certa: 1
+    explicacao: Ele é assinado, não cifrado. Não coloque segredos ali.

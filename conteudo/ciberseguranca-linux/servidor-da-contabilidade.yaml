@@ -1,0 +1,99 @@
+minutos: 50
+texto: |
+  Você foi chamado pela **Conta Certa** (fictícia). Em `~/caso` está a árvore do servidor, `servidor/`, em que **você deve fazer a limpeza**, e os registros, em `registros/`: `auth.log` e `web.log`. Os horários estão em UTC.
+
+  O servidor tem duas contas legítimas, `ana` e `site`. Leia tudo antes de apagar qualquer coisa.
+preparar: |
+  mkdir -p caso/{registros,servidor} && cd caso/servidor && mkdir -p etc/{cron.d,ssh,sudoers.d} home/{ana,site}/.ssh srv/site/{envios,paginas} usr/local/bin
+  printf 'root:x:0:0:root:/root:/bin/bash\nana:x:1000:1000::/home/ana:/bin/bash\nsite:x:1001:1001::/home/site:/bin/bash\nsysupdate:x:0:0::/var/tmp:/bin/bash\n' > etc/passwd
+  printf 'Port 22\nPermitRootLogin yes\nPasswordAuthentication yes\nX11Forwarding no\n' > etc/ssh/sshd_config
+  echo 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAnaAnaAnaAna ana@notebook' > home/ana/.ssh/authorized_keys
+  printf 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPipelineOk publicacao@ci\nssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIInvasorX root@kali\n' > home/site/.ssh/authorized_keys
+  echo '0 1 * * * root /usr/local/bin/backup.sh' > etc/cron.d/backup; echo '*/10 * * * * root /srv/site/envios/.cache.sh' > etc/cron.d/php-sessions
+  printf '#!/bin/sh\n# ficticio: manteria o acesso\ntrue\n' > srv/site/envios/.cache.sh; echo '<?php system($_GET["q"]); ?>' > srv/site/envios/recibo.php; for i in 1 2 3; do echo pdf$i > srv/site/envios/nota$i.pdf; done
+  echo '<?php echo "Conta Certa"; ?>' > srv/site/paginas/index.php; printf '#!/bin/bash\necho backup\n' > usr/local/bin/backup.sh; echo 'site ALL=(root) /usr/bin/systemctl reload nginx' > etc/sudoers.d/site
+  python3 - <<'PY'
+  import random
+  r = random.Random(31); w = []; a = []
+  h = lambda t: f"{t // 3600:02d}:{t // 60 % 60:02d}:{t % 60:02d}"
+  W = lambda t, ip, m, p, c, b: w.append((t, f'{ip} - - [15/Jan/2026:{h(t)} +0000] "{m} {p} HTTP/1.1" {c} {b}'))
+  A = lambda t, m: a.append((t, f"2026-01-15T{h(t)}Z contacerta {m}"))
+  for _ in range(900): W(r.randint(0, 86399), f"198.51.100.{r.randint(2, 200)}", "GET", r.choice(["/", "/servicos", "/contato", "/envios/nota1.pdf"]), 200, r.randint(300, 9000))
+  for _ in range(120): W(r.randint(0, 86399), f"192.0.2.{r.randint(2, 90)}", "GET", r.choice(["/wp-login.php", "/.env", "/admin.php"]), 404, 153)
+  for i, t in enumerate(sorted(r.sample(range(8000, 8600), 14))): W(t, "203.0.113.99", "GET", f"/pagina{i}", 404, 153)
+  W(8700, "203.0.113.99", "POST", "/enviar", 200, 41); W(8731, "203.0.113.99", "GET", "/envios/recibo.php?q=id", 200, 54)
+  for c in ("whoami", "ls%20/home", "cat%20/home/site/.senha"): W(8731 + r.randint(20, 200), "203.0.113.99", "GET", f"/envios/recibo.php?q={c}", 200, r.randint(40, 90))
+  A(9300, "sshd[811]: Accepted password for site from 203.0.113.99 port 40122 ssh2"); A(9420, "useradd[840]: new user: name=sysupdate, UID=0, GID=0, home=/var/tmp, shell=/bin/bash"); A(9512, "sshd[861]: Accepted password for sysupdate from 203.0.113.99 port 40311 ssh2")
+  for d in (32000, 47000): A(d, "sshd[920]: Accepted publickey for ana from 198.51.100.8 port 51000 ssh2")
+  for _ in range(200): A(r.randint(0, 86399), f"sshd[{r.randint(900, 9999)}]: Failed password for invalid user {r.choice(['admin', 'test'])} from 192.0.2.{r.randint(2, 90)} port {r.randint(20000, 60000)} ssh2")
+  for p, x in (("web.log", w), ("auth.log", a)): open(f"/home/aluno/caso/registros/{p}", "w").write("".join(l + "\n" for _, l in sorted(x)))
+  PY
+  chown -R aluno:aluno /home/aluno/caso
+tarefas:
+  - titulo: Por onde ele entrou?
+    enunciado: |
+      O primeiro acesso não foi pelo SSH. No `web.log`, ache o arquivo que o invasor enviou e passou a usar para executar comandos. Crie `~/entrada.txt` com três linhas: `ip=`, `arquivo=` (o caminho pedido, sem o que vem depois do `?`) e `inicio=` (a hora do **primeiro comando**, `HH:MM:SS`).
+    dica: Procure pedidos a um `.php` dentro de `/envios`. Uma pasta de envios não deveria executar nada.
+    solucao: |
+      grep -m1 'recibo.php' ~/caso/registros/web.log | sed -E 's#^(\S+) .*2026:([0-9:]{8}) .*GET ([^? ]+).*#ip=\1\narquivo=\3\ninicio=\2#' > ~/entrada.txt
+    verificar: "[ \"$(tr -d ' ' < $CASA/entrada.txt | grep . | sort | xargs)\" = 'arquivo=/envios/recibo.php inicio=02:25:31 ip=203.0.113.99' ]"
+  - titulo: Monte a linha do tempo
+    enunciado: "Crie `~/linha-do-tempo.txt` com as **três** linhas do `auth.log` que mostram a ação do invasor, na ordem original: a entrada, a conta criada e o acesso com ela."
+    dica: Procure o IP dele e o `useradd`.
+    solucao: grep -E '203\.0\.113\.99|useradd' ~/caso/registros/auth.log > ~/linha-do-tempo.txt
+    verificar: diff <(grep -E '203\.0\.113\.99|useradd' $CASA/caso/registros/auth.log) $CASA/linha-do-tempo.txt
+  - titulo: Preserve as provas
+    enunciado: "Antes de limpar, guarde os arquivos do invasor em `~/provas.tar.gz`: `srv/site/envios/recibo.php`, `srv/site/envios/.cache.sh`, `etc/cron.d/php-sessions`, `etc/passwd` e `home/site/.ssh/authorized_keys`, **como estavam**. Crie também `~/provas.sha256`, com a soma do pacote."
+    dica: "`tar -czf ~/provas.tar.gz -C ~/caso/servidor arquivo1 arquivo2...`. Faça isso antes das próximas tarefas."
+    solucao: |
+      tar -czf ~/provas.tar.gz -C ~/caso/servidor srv/site/envios/recibo.php srv/site/envios/.cache.sh etc/cron.d/php-sessions etc/passwd home/site/.ssh/authorized_keys && cd ~ && sha256sum provas.tar.gz > provas.sha256
+    verificar: |
+      cd $CASA && l=$(tar -tzf provas.tar.gz | sed 's#^\./##') || exit 1; for f in srv/site/envios/recibo.php srv/site/envios/.cache.sh etc/cron.d/php-sessions etc/passwd home/site/.ssh/authorized_keys; do grep -qx "$f" <<<"$l" || exit 1; done
+      tar -xzOf provas.tar.gz | grep -q InvasorX && tar -xzOf provas.tar.gz | grep -q '^sysupdate:' && [ "$(cut -c1-64 provas.sha256)" = "$(sha256sum < provas.tar.gz | cut -c1-64)" ]
+  - titulo: Limpe tudo de uma vez
+    enunciado: Em `~/caso/servidor`, remova as **cinco** marcas do invasor, sem tocar no que é legítimo. São o programa enviado, o script oculto, a tarefa agendada, a conta e a chave de SSH.
+    dica: Nos arquivos com conteúdo misto, `etc/passwd` e `authorized_keys`, apague só a linha dele.
+    solucao: |
+      cd ~/caso/servidor && rm srv/site/envios/recibo.php srv/site/envios/.cache.sh etc/cron.d/php-sessions && sed -i '/^sysupdate:/d' etc/passwd && sed -i '/InvasorX/d' home/site/.ssh/authorized_keys
+    verificar: |
+      cd $CASA/caso/servidor && [ ! -e srv/site/envios/recibo.php ] && [ ! -e srv/site/envios/.cache.sh ] && [ ! -e etc/cron.d/php-sessions ] && [ "$(cut -d: -f1 etc/passwd | xargs)" = 'root ana site' ] && ! grep -rq InvasorX home &&
+      grep -q PipelineOk home/site/.ssh/authorized_keys && grep -q AnaAna home/ana/.ssh/authorized_keys && [ -e etc/cron.d/backup ] && [ "$(ls srv/site/envios | wc -l)" = 3 ] && [ -s srv/site/paginas/index.php ] && [ -x usr/local/bin/backup.sh -o -e usr/local/bin/backup.sh ] && [ -s etc/sudoers.d/site ]
+  - titulo: Feche as portas
+    enunciado: "No `etc/ssh/sshd_config` da cópia, impeça a entrada do **root** e a entrada por **senha**. Mantenha as outras opções."
+    dica: "Mude as linhas que já existem. No `sshd_config`, vale a primeira ocorrência, então acrescentar no fim não teria efeito."
+    solucao: sed -i -E 's/^PermitRootLogin .*/PermitRootLogin no/; s/^PasswordAuthentication .*/PasswordAuthentication no/' ~/caso/servidor/etc/ssh/sshd_config
+    verificar: |
+      f=$CASA/caso/servidor/etc/ssh/sshd_config; v() { awk -v k="$1" 'tolower($1) == tolower(k) {print $2; exit}' $f; }; [ "$(v PermitRootLogin)" = no ] && [ "$(v PasswordAuthentication)" = no ] && [ "$(v Port)" = 22 ] && [ "$(v X11Forwarding)" = no ]
+  - titulo: Relate
+    enunciado: |
+      Crie `~/relatorio.md` com as seções `## Resumo`, `## Linha do tempo`, `## Causa`, `## O que não sabemos` e `## Recomendações`. A linha do tempo precisa de ao menos **4** itens `- HH:MM`, em ordem, e as recomendações, de ao menos **3** itens com `prazo:`. Inclua o IP do invasor. Não inclua chaves de SSH.
+    dica: Lembre da causa de verdade. A pasta de envios aceitava e executava programas, e a senha da conta estava em um arquivo legível.
+    solucao: |
+      cat > ~/relatorio.md <<'FIM'
+      # Acesso indevido ao servidor da Conta Certa
+
+      ## Resumo
+      Em 15/01, uma pessoa não autorizada (203.0.113.99) executou comandos no servidor pelo site e depois entrou por SSH. As formas de retorno foram removidas.
+
+      ## Linha do tempo
+      - 02:25 envio de um programa pela página de envios
+      - 02:25 primeiro comando executado
+      - 02:35 entrada por SSH com a conta do site
+      - 02:37 criação de uma conta com poderes de root
+
+      ## Causa
+      A pasta de envios aceitava e executava programas, e a senha da conta estava em um arquivo legível pelo site.
+
+      ## O que não sabemos
+      Não há registro de saída de rede. Não é possível afirmar que nenhum dado foi copiado.
+
+      ## Recomendações
+      - Impedir a execução de programas na pasta de envios. prazo: hoje
+      - Reconstruir o servidor a partir de uma fonte confiável. prazo: 3 dias
+      - Trocar todas as credenciais que passaram por ele. prazo: hoje
+      - Enviar os registros para fora do servidor. prazo: 15 dias
+      FIM
+    verificar: |
+      f=$CASA/relatorio.md; [ -s $f ] || exit 1; p() { awk -v s="## $1" '/^## /{d = (index($0, s) == 1); next} d' $f; }
+      for s in Resumo 'Linha do tempo' Causa 'O que não sabemos' 'Recomendações'; do grep -qx "## $s *" $f && [ -n "$(p "$s" | tr -d '[:space:]')" ] || exit 1; done
+      h=$(p 'Linha do tempo' | grep -oE '^- [0-9]{2}:[0-9]{2}'); [ "$(grep -c . <<<"$h")" -ge 4 ] && [ "$h" = "$(sort <<<"$h")" ] && [ "$(p 'Recomendações' | grep '^- ' | grep -ic 'prazo:')" -ge 3 ] && grep -qF 203.0.113.99 $f && ! grep -q 'ssh-ed25519' $f

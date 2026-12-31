@@ -1,0 +1,52 @@
+texto: |
+  Você vai criar uma autoridade certificadora interna e o certificado do site `loja.interna`. Trabalhe em `~/ca`.
+
+  Em `~/suspeitos` há certificados de outros serviços, e nem todos são confiáveis. Tudo aqui é fictício.
+preparar: |
+  mkdir -p ca suspeitos && cd suspeitos
+  q() { openssl "$@" 2>/dev/null; }
+  q req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -keyout /opt/lab/ca.key -out autoridade.crt -subj '/CN=Autoridade Mar Azul' -days 3650
+  q req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -keyout /opt/lab/falsa.key -out /opt/lab/falsa.crt -subj '/CN=Autoridade Mar Azul' -days 3650
+  e() { q req -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -keyout /opt/lab/x.key -out /opt/lab/x.csr -subj "/CN=$1"; printf 'subjectAltName=DNS:%s\n' "$3" > /opt/lab/x.ext; q x509 -req -in /opt/lab/x.csr -CA $4 -CAkey $5 -CAcreateserial -CAserial /opt/lab/s -out $1.crt -extfile /opt/lab/x.ext $2; }
+  e estoque "-days 300" estoque.interna autoridade.crt /opt/lab/ca.key
+  e pagamentos "-days 300" pagamentos.interna /opt/lab/falsa.crt /opt/lab/falsa.key
+  e busca "-not_before 20240101000000Z -not_after 20250101000000Z" busca.interna autoridade.crt /opt/lab/ca.key
+  e relatorios "-days 300" outro-nome.interna autoridade.crt /opt/lab/ca.key
+  chmod 700 /opt/lab; chown -R aluno:aluno /home/aluno/{ca,suspeitos}
+tarefas:
+  - titulo: Crie a autoridade
+    enunciado: "Em `~/ca`, gere a chave `autoridade.key`, legível **só por você**, e o certificado autoassinado `autoridade.crt`, válido por ao menos 5 anos, com o nome `CN=Autoridade Laboratorio`."
+    dica: "`openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -keyout ... -out ... -subj '/CN=Autoridade Laboratorio' -days 1826`"
+    solucao: |
+      cd ~/ca && openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -keyout autoridade.key -out autoridade.crt -subj '/CN=Autoridade Laboratorio' -days 1830 && chmod 600 autoridade.key
+    verificar: |
+      cd $CASA/ca && [[ "$(stat -c %a autoridade.key)" =~ ^[46]00$ ]] && [ "$(openssl x509 -in autoridade.crt -noout -subject -nameopt RFC2253)" = 'subject=CN=Autoridade Laboratorio' ] && openssl x509 -in autoridade.crt -noout -checkend $((1824 * 86400)) &&
+      openssl verify -CAfile autoridade.crt autoridade.crt && [ "$(openssl pkey -in autoridade.key -pubout)" = "$(openssl x509 -in autoridade.crt -noout -pubkey)" ]
+  - titulo: Emita o certificado do site
+    enunciado: "Gere `~/ca/loja.key` e `~/ca/loja.crt`, assinado pela sua autoridade, válido por **no máximo 90 dias** e com o nome `loja.interna` no `subjectAltName`."
+    dica: Crie um pedido com `openssl req -new`, escreva `subjectAltName=DNS:loja.interna` em um arquivo e use `openssl x509 -req ... -extfile`.
+    solucao: |
+      cd ~/ca && openssl req -new -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -keyout loja.key -out loja.csr -subj '/CN=loja.interna' && chmod 600 loja.key
+      echo 'subjectAltName=DNS:loja.interna' > loja.ext && openssl x509 -req -in loja.csr -CA autoridade.crt -CAkey autoridade.key -CAcreateserial -days 90 -extfile loja.ext -out loja.crt
+    verificar: |
+      cd $CASA/ca && openssl verify -CAfile autoridade.crt -verify_hostname loja.interna loja.crt && ! openssl x509 -in loja.crt -noout -checkend $((91 * 86400)) && openssl x509 -in loja.crt -noout -checkend 3600 &&
+      openssl x509 -in loja.crt -noout -ext subjectAltName | grep -q 'DNS:loja.interna' && [ "$(openssl pkey -in loja.key -pubout)" = "$(openssl x509 -in loja.crt -noout -pubkey)" ]
+  - titulo: Coloque no ar
+    enunciado: "Sirva qualquer conteúdo por HTTPS na porta **8443**, com o seu certificado. O teste é: `curl --cacert ~/ca/autoridade.crt --resolve loja.interna:8443:127.0.0.1 https://loja.interna:8443/`"
+    dica: "`openssl s_server -accept 8443 -cert ... -key ... -www` já responde como um site. Rode em segundo plano, com `nohup` e `&`."
+    solucao: cd ~/ca && (nohup openssl s_server -accept 8443 -cert loja.crt -key loja.key -www > /dev/null 2>&1 < /dev/null &); sleep 0.5
+    verificar: curl -fsS -m 4 -o /dev/null --cacert $CASA/ca/autoridade.crt --resolve loja.interna:8443:127.0.0.1 https://loja.interna:8443/
+  - titulo: Desconfie dos outros
+    enunciado: "Em `~/suspeitos` há quatro certificados de serviço. Cada um deveria valer para `NOME.interna`, em que `NOME` é o do arquivo, e ser assinado por `~/suspeitos/autoridade.crt`. Gere `~/laudo.txt` com uma linha `nome motivo` para cada um: `ok`, `vencido`, `nome` (endereço errado) ou `assinatura`."
+    dica: "`openssl verify -CAfile autoridade.crt -verify_hostname NOME.interna NOME.crt` diz o erro. Repare que o nome do emissor pode ser igual, e a assinatura, falsa."
+    solucao: |
+      cd ~/suspeitos && for n in busca estoque pagamentos relatorios; do o=$(openssl verify -CAfile autoridade.crt -verify_hostname $n.interna $n.crt 2>&1); case $o in *expired*) m=vencido;; *ostname*) m=nome;; *': OK') m=ok;; *) m=assinatura;; esac; echo "$n $m"; done > ~/laudo.txt
+    verificar: '[ "$(sort $CASA/laudo.txt | tr -s " " | sed "s/ *$//" | xargs)" = "busca vencido estoque ok pagamentos assinatura relatorios nome" ]'
+  - titulo: Avise antes de vencer
+    enunciado: "Crie `~/validade.sh ARQUIVO DIAS`, executável: sai com 0 se o certificado ainda vale por **mais** que o número de dias e com 1 se vence antes ou já venceu. Arquivo inexistente sai com 2."
+    dica: "`openssl x509 -checkend SEGUNDOS` faz essa conta. Um dia tem 86400 segundos."
+    solucao: |
+      printf '#!/usr/bin/env bash\n[ -r "$1" ] || { echo "não encontrei: $1" >&2; exit 2; }\nopenssl x509 -in "$1" -noout -checkend $(( $2 * 86400 )) > /dev/null || exit 1\n' > ~/validade.sh; chmod +x ~/validade.sh
+    verificar: |
+      v=$CASA/validade.sh; s=$CASA/suspeitos; [ -x $v ] || exit 1; r() { como_aluno $v "$@" >/dev/null 2>&1; echo $?; }
+      [ "$(r $s/estoque.crt 30) $(r $s/estoque.crt 299) $(r $s/estoque.crt 301) $(r $s/busca.crt 0) $(r $s/nada.crt 5)" = "0 0 1 1 2" ]

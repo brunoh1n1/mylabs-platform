@@ -1,0 +1,18 @@
+cenas:
+  - titulo: Pensar como defesa
+    fala: Boas-vindas ao curso de cibersegurança no Linux. Você vai aprender a reduzir riscos, a proteger acessos e a investigar uma invasão, sempre em um ambiente seguro.
+  - titulo: O que alguém consegue tocar?
+    fala: Superfície de ataque é tudo o que alguém de fora alcança. Portas abertas, contas, arquivos legíveis, programas com privilégio. O que não existe não pode ser explorado.
+    pontos: ["Portas e serviços", "Contas e senhas", "Arquivos e segredos", "Programas com privilégio"]
+  - titulo: Camadas
+    fala: Nenhuma proteção é perfeita. Por isso, use várias. Se a senha vazar, a segunda etapa segura. Se a segunda falhar, a permissão limita. Se tudo falhar, o registro conta a história.
+    fluxo: ["Rede", "Acesso", "Permissão", "Registro"]
+  - titulo: Menor privilégio
+    fala: Cada pessoa e cada programa recebe só o que precisa, pelo tempo que precisa. Assim, quando algo der errado, o estrago tem o tamanho da permissão, e não o do sistema inteiro.
+    tabela: [["Em vez de", "Prefira"], ["todos como root", "cada um com a sua conta"], ["acesso permanente", "acesso com prazo"], ["porta aberta a todos", "só a rede que precisa"]]
+  - titulo: Regra de ouro
+    fala: Teste apenas sistemas seus ou com autorização por escrito. Fora disso, é crime, mesmo com boa intenção. Neste curso, tudo acontece em uma máquina sua, que será descartada no fim.
+    pontos: ["Autorização por escrito", "Alcance combinado", "Dados fictícios"]
+  - titulo: Agora é com você
+    fala: No laboratório, você revisa um sistema antes de ir ao ar e encontra segredos que não deveriam estar ali.
+    pontos: ["Procure pelo conteúdo", "Feche as permissões", "Remova o privilégio indevido"]
