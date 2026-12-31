@@ -1,0 +1,13 @@
+perguntas:
+  - pergunta: O que o `set -u` evita?
+    opcoes: ["Que o script rode como root", "Que uma variável não definida vire texto vazio sem aviso", "Que comandos rodem em paralelo", "Que o script seja editado"]
+    certa: 1
+    explicacao: Sem ele, `rm -rf "$PASTA/"` com a variável vazia aponta para a raiz.
+  - pergunta: Por que usar um link simbólico para a versão no ar?
+    opcoes: ["Economiza memória", "Evita precisar de backup", "É exigência do Linux", "A troca acontece num passo só, e voltar atrás é apontar para a pasta anterior"]
+    certa: 3
+    explicacao: Quem acessa vê a versão antiga ou a nova, nunca uma mistura das duas.
+  - pergunta: No Dockerfile, por que copiar o arquivo de dependências antes do código?
+    opcoes: ["Mudanças no código não invalidam o cache da instalação", "O Docker exige essa ordem", "A imagem fica mais segura", "O código é compilado antes"]
+    certa: 0
+    explicacao: Cada instrução é uma camada, refeita só quando ela ou uma anterior muda.

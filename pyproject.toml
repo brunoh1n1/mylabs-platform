@@ -1,0 +1,15 @@
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "S", "ASYNC"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/testes/*" = ["S"]
+"scripts/*" = ["S"]
+"executor/executor.py" = ["S108"]
+
+[tool.pytest.ini_options]
+testpaths = ["api/testes"]
+pythonpath = ["api", "executor"]

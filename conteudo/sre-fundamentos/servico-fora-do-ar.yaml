@@ -1,0 +1,65 @@
+texto: |
+  Alerta: a API de estoque não responde. Ela fica em `~/estoque` e deveria atender em `http://localhost:8080/saude`.
+
+  Siga a ordem de um plantão: confirme o sintoma, leia o log, ache a causa, corrija e verifique.
+
+  - iniciar: `~/estoque/iniciar.sh`
+  - log: `~/estoque/estoque.log`
+preparar: |
+  mkdir -p estoque/dados && cd estoque
+  cat > servidor.py <<'FIM'
+  import json, pathlib, sys
+  from http.server import BaseHTTPRequestHandler, HTTPServer
+
+  pasta = pathlib.Path(__file__).parent
+  conf = dict(l.strip().split("=", 1) for l in open(pasta / "estoque.conf") if "=" in l)
+  try:
+      itens = json.loads((pasta / conf["dados"]).read_text())
+  except Exception as erro:
+      sys.exit(f"ERRO ao abrir os dados em {conf['dados']}: {erro}")
+
+  class Api(BaseHTTPRequestHandler):
+      def do_GET(self):
+          corpo = {"/saude": {"ok": True}, "/itens": itens}.get(self.path)
+          self.send_response(200 if corpo is not None else 404)
+          self.end_headers()
+          self.wfile.write(json.dumps(corpo).encode())
+
+  porta = int(conf["porta"])
+  print(f"ouvindo na porta {porta}", flush=True)
+  HTTPServer(("127.0.0.1", porta), Api).serve_forever()
+  FIM
+  printf 'porta=8008\ndados=dados/estoque.json\n' > estoque.conf
+  printf '{"cafe": 12, "cha": 7,}\n' > dados/estoque.json
+  cat > iniciar.sh <<'FIM'
+  #!/bin/bash
+  cd "$(dirname "$0")" || exit 1
+  pkill -f estoque/servidor.py
+  nohup python3 "$PWD/servidor.py" >> estoque.log 2>&1 &
+  sleep 1; tail -n 1 estoque.log
+  FIM
+  chmod 755 iniciar.sh; chown -R aluno:aluno /home/aluno/estoque
+  setpriv --reuid=1000 --regid=1000 --clear-groups env HOME=/home/aluno ./iniciar.sh || true
+tarefas:
+  - titulo: Corrija os dados
+    enunciado: O log diz por que o serviço não sobe. Corrija o arquivo de dados sem perder nenhum item.
+    dica: JSON não aceita vírgula depois do último item. `jq . arquivo` mostra se ele é válido.
+    solucao: sed -i 's/,}/}/' ~/estoque/dados/estoque.json
+    verificar: jq -e '.cafe == 12 and .cha == 7' $CASA/estoque/dados/estoque.json
+  - titulo: Coloque no ar na porta certa
+    enunciado: O serviço deve responder em `http://localhost:8080/saude`.
+    dica: Depois de iniciar, veja no log em que porta ele está ouvindo. A porta vem do `estoque.conf`.
+    solucao: sed -i 's/porta=.*/porta=8080/' ~/estoque/estoque.conf && ~/estoque/iniciar.sh
+    verificar: curl -fsS -m 3 localhost:8080/saude | jq -e .ok && curl -fsS -m 3 localhost:8080/itens | jq -e '.cafe == 12'
+  - titulo: Evite a próxima
+    enunciado: Crie `~/estoque/verificar.sh`, executável, que termina com sucesso se o arquivo de dados é um JSON válido e com erro se não é.
+    dica: O `jq` já sai com erro quando o arquivo é inválido. Basta repassar esse resultado.
+    solucao: |
+      printf '#!/bin/bash\njq . "$(dirname "$0")/dados/estoque.json" > /dev/null\n' > ~/estoque/verificar.sh
+      chmod +x ~/estoque/verificar.sh
+    verificar: |
+      d=$CASA/estoque/dados/estoque.json; b=$(mktemp); cp $d $b
+      como_aluno $CASA/estoque/verificar.sh; bom=$?
+      echo '{quebrado' > $d; como_aluno $CASA/estoque/verificar.sh; ruim=$?
+      cat $b > $d; rm $b
+      [ $bom = 0 ] && [ $ruim != 0 ] && [ $ruim != 126 ] && [ $ruim != 127 ]

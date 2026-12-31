@@ -1,0 +1,17 @@
+perguntas:
+  - pergunta: Qual permissão corresponde a `rw-r-----`?
+    opcoes: ["600", "640", "644", "750"]
+    certa: 1
+    explicacao: "Dono: 4 + 2 = 6. Grupo: 4. Outros: 0."
+  - pergunta: Você quer apagar um arquivo, mas ele é só leitura para você. O que decide se consegue?
+    opcoes: ["A permissão de escrita no arquivo", "O tamanho do arquivo", "Ser do mesmo grupo do arquivo", "A permissão de escrita na pasta onde ele está"]
+    certa: 3
+    explicacao: Apagar altera a pasta, que é a lista de nomes, e não o conteúdo do arquivo.
+  - pergunta: Qual é a forma mais segura de conferir o que `rm *.log` vai apagar?
+    opcoes: ["Rodar `ls *.log` na mesma pasta", "Rodar `rm -f *.log`", "Rodar `rm *.log` com calma", "Reiniciar o terminal"]
+    certa: 0
+    explicacao: O shell expande o curinga da mesma forma nos dois comandos.
+  - pergunta: O que faz `sort | uniq -c | sort -rn`?
+    opcoes: ["Remove linhas repetidas para sempre", "Ordena por data", "Conta as linhas repetidas e mostra as mais frequentes primeiro", "Mostra só as linhas únicas"]
+    certa: 2
+    explicacao: O `uniq -c` só conta repetições vizinhas, por isso o primeiro `sort` é necessário.

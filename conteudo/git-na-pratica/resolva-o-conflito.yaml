@@ -1,0 +1,34 @@
+texto: |
+  Duas pessoas mudaram a mesma linha de `~/loja/precos.txt`. O branch `promocao` baixou o preço do café e a `main` mudou o nome do produto. As duas mudanças devem valer.
+preparar: |
+  mkdir loja && cd loja && git init -q -b main
+  git config user.name "Aluno" && git config user.email aluno@example.com
+  printf 'cafe=20\ncha=12\n' > precos.txt
+  git add . && git commit -qm "Tabela inicial"
+  git switch -qc promocao && sed -i 's/cafe=20/cafe=15/' precos.txt && git commit -qam "Café em promoção"
+  git switch -q main && sed -i 's/cafe=20/cafe-especial=20/' precos.txt && git commit -qam "Renomeia o café"
+  chown -R aluno:aluno /home/aluno/loja
+tarefas:
+  - titulo: Junte e resolva
+    enunciado: Na `main`, faça o merge de `promocao`. Resolva o conflito para a linha ficar exatamente `cafe-especial=15` e mantenha `cha=12`.
+    dica: O Git marca o trecho com `<<<<<<<`, `=======` e `>>>>>>>`. Deixe só a versão final e apague as marcas.
+    solucao: |
+      cd ~/loja && git merge promocao || true
+      printf 'cafe-especial=15\ncha=12\n' > precos.txt
+    verificar: '[ "$(cat $CASA/loja/precos.txt)" = "$(printf "cafe-especial=15\ncha=12")" ]'
+  - titulo: Conclua o merge
+    enunciado: Registre a resolução, de modo que o histórico da `main` contenha os dois lados e não sobre nada pendente.
+    dica: "`git add precos.txt` diz ao Git que o conflito acabou. Depois, `git commit`."
+    solucao: cd ~/loja && git add precos.txt && git commit -m "Junta a promoção com o novo nome"
+    verificar: |
+      g="como_aluno git -C $CASA/loja"
+      $g merge-base --is-ancestor promocao main &&
+      [ "$($g show main:precos.txt | head -1)" = cafe-especial=15 ] &&
+      [ -z "$($g status --porcelain)" ]
+  - titulo: Marque a versão
+    enunciado: Crie a tag `v1.0` no commit atual da `main`.
+    dica: "`git tag nome` marca o commit em que você está."
+    solucao: cd ~/loja && git tag v1.0
+    verificar: |
+      g="como_aluno git -C $CASA/loja"
+      $g merge-base --is-ancestor promocao v1.0 && [ "$($g rev-parse v1.0^{commit})" = "$($g rev-parse main)" ]

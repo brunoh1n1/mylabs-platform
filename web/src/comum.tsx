@@ -1,0 +1,70 @@
+import DOMPurify from 'dompurify';
+import { marked } from 'marked';
+import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { api, type Curso, type Eu, mensagem } from './api';
+
+interface Sessao {
+  eu: Eu | null; carregando: boolean; cursos: Curso[]; falha: string;
+  atualizar: () => Promise<void>;
+}
+export const Contexto = createContext<Sessao>(null!);
+export const useSessao = () => useContext(Contexto);
+
+export function useTitulo(titulo: string) {
+  useEffect(() => { document.title = titulo ? `${titulo} | MyLabs` : 'MyLabs'; }, [titulo]);
+}
+
+export function useBusca<T>(caminho: string) {
+  const [estado, mudar] = useState<{ de: string; dados?: T; erro?: string }>({ de: '' });
+  useEffect(() => {
+    let vivo = true;
+    api<T>(caminho).then(
+      (dados) => vivo && mudar({ de: caminho, dados }),
+      (e) => vivo && mudar({ de: caminho, erro: mensagem(e) }),
+    );
+    return () => { vivo = false; };
+  }, [caminho]);
+  return estado.de === caminho ? estado : { de: caminho };
+}
+
+export function Texto({ md, linha }: { md: string; linha?: boolean }) {
+  const html = useMemo(() => {
+    const bruto = linha ? marked.parseInline(md) : marked.parse(md);
+    return DOMPurify.sanitize(bruto as string);
+  }, [md, linha]);
+  return linha
+    ? <span dangerouslySetInnerHTML={{ __html: html }} />
+    : <div className="texto" dangerouslySetInnerHTML={{ __html: html }} />;
+}
+
+export function Aviso({ children }: { children: React.ReactNode }) {
+  return children ? <p className="aviso" role="alert">{children}</p> : null;
+}
+
+export function Barra({ feitas, total }: { feitas: number; total: number }) {
+  const p = total ? Math.round((feitas / total) * 100) : 0;
+  return (
+    <div className="progresso">
+      <div className="trilho" role="progressbar" aria-label="Progresso" aria-valuenow={p} aria-valuemin={0} aria-valuemax={100}>
+        <span style={{ width: `${p}%` }} />
+      </div>
+      <small>{feitas} de {total} aulas</small>
+    </div>
+  );
+}
+
+export const duracao = (m: number) =>
+  m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`;
+export const contar = (eu: Eu | null, curso: Curso) =>
+  curso.aulas.filter((a) => eu?.feitas.includes(`${curso.slug}/${a.slug}`)).length;
+export const TIPOS = { leitura: 'Leitura', quiz: 'Quiz', lab: 'Laboratório' } as const;
+
+const DESENHOS = {
+  leitura: 'M5 4h10l4 4v12H5zM9 12h6M9 16h6',
+  quiz: 'M9 9a3 3 0 1 1 4.500 2.600c-1 .6-1.500 1.200-1.500 2.400M12 17.500v.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18',
+  lab: 'M3 5h18v14H3zM7 10l3 2.500L7 15M12.500 15H17',
+  feito: 'M5 12.500l4.500 4.500L19 7.500',
+};
+export function Icone({ qual }: { qual: keyof typeof DESENHOS }) {
+  return <svg className={`icone ${qual}`} viewBox="0 0 24 24" aria-hidden="true"><path d={DESENHOS[qual]} /></svg>;
+}

@@ -1,0 +1,13 @@
+perguntas:
+  - pergunta: Uma política permite `s3:GetObject` e outra nega a mesma ação no mesmo objeto. O que acontece?
+    opcoes: ["O acesso é negado", "O acesso é permitido", "Vale a mais recente", "Depende da ordem"]
+    certa: 0
+    explicacao: Um `Deny` explícito sempre vence.
+  - pergunta: Qual recurso combina com `s3:ListBucket`?
+    opcoes: ["`arn:aws:s3:::relatorios/*`", "`arn:aws:s3:::*/relatorios`", "`relatorios`", "`arn:aws:s3:::relatorios`"]
+    certa: 3
+    explicacao: Listar é uma operação sobre o balde, não sobre os objetos.
+  - pergunta: Por que preferir uma função (role) a uma chave fixa?
+    opcoes: ["É mais rápida", "As credenciais expiram sozinhas", "Não precisa de política", "É gratuita"]
+    certa: 1
+    explicacao: Uma credencial temporária que vaza perde o valor em pouco tempo.

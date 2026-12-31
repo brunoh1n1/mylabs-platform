@@ -1,0 +1,46 @@
+texto: |
+  A pasta `~/projeto` ainda não tem controle de versão, e há uma senha lá dentro. Transforme-a num repositório sem versionar o que não deve.
+preparar: |
+  mkdir projeto && cd projeto
+  echo 'print("ola")' > app.py
+  echo 'SENHA=nao-versione-isto' > .env
+  printf '# Projeto\n' > README.md
+  chown -R aluno:aluno /home/aluno/projeto
+tarefas:
+  - titulo: Crie o repositório
+    enunciado: Inicie o Git em `~/projeto`, com o branch principal chamado `main`. Configure também seu nome e e-mail (podem ser fictícios).
+    dica: "`git init -b main` cria o repositório. Depois, `git config user.name` e `git config user.email`."
+    solucao: |
+      cd ~/projeto && git init -b main
+      git config user.name "Aluno" && git config user.email aluno@example.com
+    verificar: |
+      cd $CASA/projeto &&
+      [ "$(como_aluno git -C $CASA/projeto symbolic-ref --short HEAD)" = main ] &&
+      [ -n "$(como_aluno git -C $CASA/projeto config user.name)" ] &&
+      [ -n "$(como_aluno git -C $CASA/projeto config user.email)" ]
+  - titulo: Ignore o segredo
+    enunciado: Faça o Git ignorar o arquivo `.env`.
+    dica: Crie um arquivo `.gitignore` com o nome do que deve ser ignorado.
+    solucao: echo .env > ~/projeto/.gitignore
+    verificar: como_aluno git -C $CASA/projeto check-ignore -q .env
+  - titulo: Faça o primeiro commit
+    enunciado: Registre `app.py`, `README.md` e `.gitignore` num commit na `main`. O `.env` não pode entrar.
+    dica: Confira com `git status` antes do `git commit -m "mensagem"`.
+    solucao: cd ~/projeto && git add app.py README.md .gitignore && git commit -m "Primeira versão"
+    verificar: |
+      f=$(como_aluno git -C $CASA/projeto ls-tree -r --name-only main) &&
+      grep -qx app.py <<<"$f" && grep -qx README.md <<<"$f" && grep -qx .gitignore <<<"$f" &&
+      [ -z "$(como_aluno git -C $CASA/projeto log --all --format=%h -- .env)" ]
+  - titulo: Trabalhe num branch
+    enunciado: Crie o branch `saudacao`, mude a mensagem de `app.py` para `ola, mundo`, faça o commit e traga o trabalho para a `main` com `git merge`.
+    dica: "`git switch -c saudacao`, edite, faça o commit, `git switch main` e `git merge saudacao`."
+    solucao: |
+      cd ~/projeto && git switch -c saudacao
+      echo 'print("ola, mundo")' > app.py
+      git commit -am "Melhora a saudação"
+      git switch main && git merge saudacao
+    verificar: |
+      g="como_aluno git -C $CASA/projeto"
+      $g show main:app.py | grep -q "ola, mundo" &&
+      $g merge-base --is-ancestor saudacao main &&
+      [ "$($g rev-list --count main)" -ge 2 ]

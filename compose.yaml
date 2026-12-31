@@ -1,0 +1,74 @@
+name: mylabs
+
+x-comum: &comum
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    options: {max-size: 10m, max-file: "3"}
+
+services:
+  web:
+    <<: *comum
+    image: ${REGISTRO:-mylabs}/web:${VERSAO:-latest}
+    build: {context: ., dockerfile: web/Dockerfile}
+    environment:
+      ENDERECO: ${ENDERECO:-:8080}
+    ports: ["${PORTA_LOCAL:-127.0.0.1:8080}:8080"]
+    volumes: [certificados:/data]
+    networks: [publica, interna]
+    depends_on:
+      api: {condition: service_healthy}
+    mem_limit: 128m
+
+  api:
+    <<: *comum
+    image: ${REGISTRO:-mylabs}/api:${VERSAO:-latest}
+    build: {context: ., dockerfile: api/Dockerfile}
+    environment:
+      EXECUTOR_TOKEN: ${EXECUTOR_TOKEN:?defina no .env}
+      CADASTRO: ${CADASTRO:-aberto}
+      CODIGO_CONVITE: ${CODIGO_CONVITE:-}
+      COOKIE_SEGURO: ${COOKIE_SEGURO:-nao}
+    volumes: [dados:/dados]
+    networks: [interna, execucao]
+    depends_on:
+      executor: {condition: service_healthy}
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    mem_limit: 256m
+
+  executor:
+    <<: *comum
+    image: ${REGISTRO:-mylabs}/executor:${VERSAO:-latest}
+    build: {context: ., dockerfile: executor/Dockerfile}
+    environment:
+      EXECUTOR_TOKEN: ${EXECUTOR_TOKEN:?defina no .env}
+      LAB_IMAGEM: ${REGISTRO:-mylabs}/laboratorio:${VERSAO:-latest}
+      LAB_RUNTIME: ${LAB_RUNTIME:-}
+      LAB_MAX_SESSOES: ${LAB_MAX_SESSOES:-5}
+      LAB_MEMORIA_MB: ${LAB_MEMORIA_MB:-128}
+      LAB_CPUS: ${LAB_CPUS:-0.5}
+    # Quem controla este socket controla a máquina. Por isso só este serviço o recebe.
+    volumes: ["/var/run/docker.sock:/var/run/docker.sock"]
+    networks: [execucao]
+    read_only: true
+    cap_drop: [ALL]
+    mem_limit: 128m
+
+  # Não fica no ar: existe para a imagem dos labs ser construída ou baixada junto.
+  laboratorio:
+    image: ${REGISTRO:-mylabs}/laboratorio:${VERSAO:-latest}
+    build: laboratorio
+    command: ["true"]
+    network_mode: none
+    restart: "no"
+
+networks:
+  publica:
+  interna: {internal: true}
+  execucao: {internal: true}
+
+volumes:
+  dados:
+  certificados:

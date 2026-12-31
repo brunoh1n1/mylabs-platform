@@ -1,0 +1,13 @@
+perguntas:
+  - pergunta: Com SLO de 99,9% e 2.000.000 de requisições no mês, quantas podem falhar?
+    opcoes: ["200", "2.000", "20.000", "Nenhuma"]
+    certa: 1
+    explicacao: "2.000.000 × 0,001 = 2.000."
+  - pergunta: O orçamento de erro acabou no dia 20. O que faz mais sentido?
+    opcoes: ["Mudar o SLO para caber", "Priorizar estabilidade e reduzir mudanças arriscadas", "Desligar os alertas", "Publicar tudo de uma vez"]
+    certa: 1
+    explicacao: O orçamento existe para orientar essa decisão sem discussão a cada vez.
+  - pergunta: Qual destas é uma boa ação depois de um incidente?
+    opcoes: ["Validar a configuração automaticamente antes de publicar", "Pedir mais atenção à equipe", "Proibir publicações às sextas", "Identificar o culpado"]
+    certa: 0
+    explicacao: Ela muda a condição que permitiu a falha e não depende da memória de ninguém.

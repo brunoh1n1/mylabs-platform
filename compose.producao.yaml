@@ -1,0 +1,10 @@
+# Servidor na internet: HTTPS automático nas portas 80 e 443.
+services:
+  web:
+    ports: !override
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+  api:
+    environment:
+      COOKIE_SEGURO: sim

@@ -1,0 +1,10 @@
+titulo: Automação para DevOps
+resumo: Escreva scripts que falham do jeito certo, publique com volta rápida e monte uma imagem enxuta.
+area: DevOps
+nivel: intermediário
+ordem: 3
+aulas:
+  - {slug: scripts-confiaveis, titulo: Scripts confiáveis, tipo: leitura, minutos: 9}
+  - {slug: publique-e-volte, titulo: "Lab: publique e volte atrás", tipo: lab, minutos: 30}
+  - {slug: dockerfile-enxuto, titulo: "Lab: Dockerfile enxuto", tipo: lab, minutos: 25}
+  - {slug: revisao, titulo: Revisão, tipo: quiz, minutos: 5}

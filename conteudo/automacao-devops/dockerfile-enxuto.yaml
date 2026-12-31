@@ -1,0 +1,55 @@
+texto: |
+  O `~/api/Dockerfile` funciona, mas gera uma imagem grande, que roda como root e reinstala tudo a cada mudança de código. Melhore-o. Aqui não há Docker: a verificação lê o seu arquivo.
+preparar: |
+  mkdir api && cd api
+  cat > Dockerfile <<'FIM'
+  FROM python:latest
+  WORKDIR /app
+  COPY . .
+  RUN pip install -r requirements.txt
+  CMD python app.py
+  FIM
+  echo 'flask==3.1.0' > requirements.txt
+  echo 'print("api")' > app.py
+  echo 'SENHA=exemplo' > .env
+  chown -R aluno:aluno /home/aluno/api
+tarefas:
+  - titulo: Fixe uma base enxuta
+    enunciado: Troque `python:latest` por uma versão fixa e reduzida, como `python:3.13-slim`.
+    dica: A etiqueta deve ter o número da versão e terminar em `-slim` ou `-alpine`.
+    solucao: sed -i 's/^FROM .*/FROM python:3.13-slim/' ~/api/Dockerfile
+    verificar: grep -qE '^FROM python:3\.[0-9]+(\.[0-9]+)?-(slim|alpine)' $CASA/api/Dockerfile
+  - titulo: Aproveite o cache
+    enunciado: Copie o `requirements.txt` e instale as dependências **antes** de copiar o resto do código.
+    dica: O Docker refaz tudo a partir da primeira linha que mudou. O código muda mais que as dependências.
+    solucao: |
+      cat > ~/api/Dockerfile <<'FIM'
+      FROM python:3.13-slim
+      WORKDIR /app
+      COPY requirements.txt .
+      RUN pip install --no-cache-dir -r requirements.txt
+      COPY . .
+      CMD python app.py
+      FIM
+    verificar: |
+      linha() { grep -nE "$1" $CASA/api/Dockerfile | head -1 | cut -d: -f1; }
+      a=$(linha '^COPY .*requirements'); b=$(linha '^RUN .*pip install'); c=$(linha '^COPY (--[^ ]+ )*\. ')
+      [ -n "$a" ] && [ -n "$b" ] && [ -n "$c" ] && [ "$a" -lt "$b" ] && [ "$b" -lt "$c" ]
+  - titulo: Não rode como root
+    enunciado: Crie um usuário comum e use `USER` para que a aplicação rode com ele.
+    dica: "`RUN useradd --create-home app` e, antes do `CMD`, `USER app`."
+    solucao: sed -i 's/^CMD .*/RUN useradd --create-home app\nUSER app\nCMD python app.py/' ~/api/Dockerfile
+    verificar: |
+      u=$(grep -E '^USER ' $CASA/api/Dockerfile | tail -1 | awk '{print $2}' | cut -d: -f1)
+      [ -n "$u" ] && [ "$u" != root ] && [ "$u" != 0 ]
+  - titulo: Receba o sinal de parada
+    enunciado: Escreva o `CMD` no formato de lista, para o Python ser o processo principal e receber o aviso de encerramento.
+    dica: 'O formato é `CMD ["programa", "argumento"]`.'
+    solucao: 'sed -i ''s/^CMD .*/CMD ["python", "app.py"]/'' ~/api/Dockerfile'
+    verificar: |
+      l=$(grep -E '^CMD ' $CASA/api/Dockerfile | tail -1); jq -e 'type == "array" and index("app.py") != null' <<<"${l#CMD }" >/dev/null
+  - titulo: Deixe os segredos de fora
+    enunciado: Impeça que o `.env` vá para dentro da imagem.
+    dica: O arquivo `.dockerignore` funciona como o `.gitignore`.
+    solucao: echo .env > ~/api/.dockerignore
+    verificar: grep -qE '^(\*\*/)?\.env\*?$' $CASA/api/.dockerignore

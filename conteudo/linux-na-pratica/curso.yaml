@@ -1,0 +1,12 @@
+titulo: Linux na prática
+resumo: Navegue, organize arquivos, ajuste permissões e encontre respostas nos logs usando só o terminal.
+area: Linux
+nivel: iniciante
+ordem: 1
+aulas:
+  - {slug: arquivos-e-caminhos, titulo: Arquivos e caminhos, tipo: leitura, minutos: 8}
+  - {slug: organize-o-servidor, titulo: "Lab: organize o servidor", tipo: lab, minutos: 20}
+  - {slug: permissoes, titulo: Permissões sem decoreba, tipo: leitura, minutos: 8}
+  - {slug: permissoes-na-medida, titulo: "Lab: permissões na medida", tipo: lab, minutos: 20}
+  - {slug: respostas-nos-logs, titulo: "Lab: respostas nos logs", tipo: lab, minutos: 25}
+  - {slug: revisao, titulo: Revisão, tipo: quiz, minutos: 6}

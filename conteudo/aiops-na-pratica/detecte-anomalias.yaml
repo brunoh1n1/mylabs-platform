@@ -1,0 +1,58 @@
+texto: |
+  O arquivo `~/latencia.csv` tem a latência de um serviço, com as colunas `minuto,ms`. Escreva `~/detectar.py`, que recebe um CSV e imprime **o minuto de cada anomalia, um por linha**.
+
+  Regra: compare cada ponto com os **20 anteriores**. É anomalia se
+
+  ```text
+  (valor − média) ÷ desvio-padrão > 4
+  ```
+
+  Use desvio-padrão mínimo de 1. Os 20 primeiros pontos não são avaliados. Só a biblioteca padrão do Python está disponível.
+preparar: |
+  python3 - <<'PY'
+  import random
+  r = random.Random(5)
+  v = [round(100 + r.gauss(0, 4)) for _ in range(300)]
+  v[120], v[245] = 190, 240
+  open("/home/aluno/latencia.csv", "w").write("minuto,ms\n" + "".join(f"{i},{x}\n" for i, x in enumerate(v)))
+  PY
+  chown aluno:aluno latencia.csv
+tarefas:
+  - titulo: Encontre os picos
+    enunciado: "`python3 ~/detectar.py ~/latencia.csv` deve imprimir os minutos dos dois picos e mais nada."
+    dica: "O módulo `statistics` tem `mean` e `pstdev`. A janela do ponto `i` é `valores[i-20:i]`, que não inclui o próprio ponto."
+    solucao: |
+      cat > ~/detectar.py <<'FIM'
+      import csv
+      import statistics
+      import sys
+
+      with open(sys.argv[1]) as arquivo:
+          linhas = [(int(l["minuto"]), float(l["ms"])) for l in csv.DictReader(arquivo)]
+
+      for i in range(20, len(linhas)):
+          janela = [ms for _, ms in linhas[i - 20:i]]
+          desvio = max(statistics.pstdev(janela), 1)
+          if (linhas[i][1] - statistics.mean(janela)) / desvio > 4:
+              print(linhas[i][0])
+      FIM
+    verificar: '[ "$(como_aluno timeout 8 python3 $CASA/detectar.py $CASA/latencia.csv | xargs)" = "120 245" ]'
+  - titulo: Aguente uma série constante
+    enunciado: Se todos os valores forem iguais, o programa não imprime nada e termina sem erro. Se um deles saltar, ele é apontado.
+    dica: Com desvio zero, a divisão falha. É para isso que serve o mínimo de 1.
+    solucao: python3 ~/detectar.py ~/latencia.csv
+    verificar: |
+      t=$(mktemp -d); chmod 755 $t
+      { echo minuto,ms; for i in $(seq 0 59); do echo $i,50; done; } > $t/a.csv; sed 's/^40,50/40,80/' $t/a.csv > $t/b.csv; chmod 644 $t/*
+      a=$(como_aluno timeout 5 python3 $CASA/detectar.py $t/a.csv) || exit 1
+      b=$(como_aluno timeout 5 python3 $CASA/detectar.py $t/b.csv) || exit 1
+      rm -r $t; [ -z "$a" ] && [ "$b" = 40 ]
+  - titulo: Funcione com outro serviço
+    enunciado: O programa deve acertar num serviço lento, que sempre leva cerca de 900 ms, sem mudar o código. Um limite fixo erraria aqui.
+    dica: Se você seguiu a regra, já funciona. Confira se não há nenhum número fixo de latência no código.
+    solucao: python3 ~/detectar.py ~/latencia.csv
+    verificar: |
+      t=$(mktemp); python3 -c "
+      print('minuto,ms')
+      for i in range(200): print(f'{i},{1300 if i == 150 else 900 + i % 7 * 5}')" > $t; chmod 644 $t
+      r=$(como_aluno timeout 5 python3 $CASA/detectar.py $t | xargs); rm $t; [ "$r" = 150 ]

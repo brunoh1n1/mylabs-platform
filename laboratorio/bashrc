@@ -1,0 +1,7 @@
+PS1='\[\e[36m\]aluno@lab\[\e[0m\]:\[\e[34m\]\w\[\e[0m\]\$ '
+alias ll='ls -la --color=auto'
+alias ls='ls --color=auto'
+alias grep='grep --color=auto'
+export EDITOR=nano
+HISTCONTROL=ignoredups
+[ -f /usr/share/bash-completion/bash_completion ] && . /usr/share/bash-completion/bash_completion

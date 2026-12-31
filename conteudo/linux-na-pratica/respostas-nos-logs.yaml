@@ -1,0 +1,55 @@
+texto: |
+  O site ficou lento de madrugada e só restou o log de acesso, em `~/acesso.log`. Cada linha tem este formato:
+
+  ```text
+  IP - [data] "MÉTODO CAMINHO" STATUS MILISSEGUNDOS
+  ```
+
+  Responda às perguntas gravando cada resultado no arquivo pedido. Comece com `head ~/acesso.log`
+preparar: |
+  python3 - <<'PY'
+  import random
+  r = random.Random(42)
+  ips = [f"198.51.100.{n}" for n in range(10, 40)]
+  linhas = []
+  for i in range(1800):
+      hora = f"{i // 600 + 2:02d}:{i // 10 % 60:02d}:{i % 60:02d}"
+      ip = "203.0.113.77" if r.random() < .22 else r.choice(ips)
+      caminho = r.choices(["/", "/produtos", "/carrinho", "/api/estoque", "/login"], [5, 5, 2, 3, 1])[0]
+      status, ms = 200, r.randint(20, 180)
+      if caminho == "/api/estoque" and r.random() < .3:
+          status, ms = 500, r.randint(2000, 9000)
+      elif r.random() < .04:
+          status = 404
+      linhas.append(f'{ip} - [10/Jan/2026:{hora}] "GET {caminho}" {status} {ms}')
+  open("/home/aluno/acesso.log", "w").write("\n".join(linhas) + "\n")
+  PY
+  chown aluno:aluno acesso.log
+tarefas:
+  - titulo: Quantos erros 500?
+    enunciado: Grave em `~/erros.txt` a **quantidade** de respostas com status 500.
+    dica: O status é a 6ª coluna separada por espaços. `awk '$6 == 500'` filtra por ela.
+    solucao: awk '$6 == 500' ~/acesso.log | wc -l > ~/erros.txt
+    verificar: |
+      certo=$(awk '$6 == 500' $CASA/acesso.log | wc -l)
+      [ "$(tr -d '[:space:]' < $CASA/erros.txt)" = "$certo" ]
+  - titulo: Qual página falha?
+    enunciado: Grave em `~/pagina.txt` o caminho que mais respondeu com erro 500.
+    dica: Filtre os erros, imprima a 5ª coluna e conte com `sort | uniq -c | sort -rn`. Tire a aspa do final com `tr -d '"'`.
+    solucao: awk '$6 == 500 {print $5}' ~/acesso.log | tr -d '"' | sort | uniq -c | sort -rn | awk 'NR==1{print $2}' > ~/pagina.txt
+    verificar: '[ "$(tr -d "[:space:]" < $CASA/pagina.txt)" = "/api/estoque" ]'
+  - titulo: Quem mais acessou?
+    enunciado: Grave em `~/ips.txt` os **3 IPs** com mais acessos, do maior para o menor, um por linha e sem a contagem.
+    dica: "`sort | uniq -c | sort -rn | head -3` e depois fique só com a segunda coluna."
+    solucao: awk '{print $1}' ~/acesso.log | sort | uniq -c | sort -rn | head -3 | awk '{print $2}' > ~/ips.txt
+    verificar: |
+      conta() { grep -cF "$1 " $CASA/acesso.log; }
+      mapfile -t ip < <(grep -oE '[0-9.]+' $CASA/ips.txt)
+      [ ${#ip[@]} = 3 ] && [ "${ip[0]}" = 203.0.113.77 ] && [ "${ip[1]}" != "${ip[2]}" ] || exit 1
+      top=$(awk '{print $1}' $CASA/acesso.log | sort | uniq -c | sort -rn | awk 'NR==2||NR==3{print $1}' | xargs)
+      [ "$(conta ${ip[1]}) $(conta ${ip[2]})" = "$top" ]
+  - titulo: Isole as requisições lentas
+    enunciado: Copie para `~/lentas.log` as linhas completas que levaram **mais de 1000 ms**, na ordem original.
+    dica: O tempo é a última coluna, que no `awk` se chama `$NF`.
+    solucao: awk '$NF > 1000' ~/acesso.log > ~/lentas.log
+    verificar: '[ -s $CASA/lentas.log ] && diff -q <(awk "\$NF > 1000" $CASA/acesso.log) $CASA/lentas.log'

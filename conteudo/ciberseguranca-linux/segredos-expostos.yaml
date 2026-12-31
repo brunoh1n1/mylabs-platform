@@ -1,0 +1,38 @@
+texto: |
+  Você recebeu a pasta `~/sistema` para uma revisão antes de ir ao ar. Há segredos expostos e um arquivo com privilégio que não deveria existir. Todas as credenciais daqui são fictícias.
+preparar: |
+  mkdir -p sistema/{app/src,backup/antigo,bin,docs} && cd sistema
+  for i in $(seq 1 12); do echo "def f$i(): return $i" > app/src/mod$i.py; done
+  echo 'conexao = "postgres://app:S3nhaFicticia@banco/loja"' >> app/src/mod7.py
+  printf 'API_TOKEN=tok_ficticio_9f31\nDEBUG=0\n' > app/.env && chmod 644 app/.env
+  printf -- '-----BEGIN PRIVATE KEY-----\nficticia\n-----END PRIVATE KEY-----\n' > backup/antigo/servidor.txt
+  echo 'A senha deve ter 12 caracteres ou mais.' > docs/politica.md
+  cp /bin/true bin/relatorio; cp /bin/true bin/.manutencao
+  chown -R aluno:aluno /home/aluno/sistema
+  chmod 755 bin/relatorio; chmod 4755 bin/.manutencao
+tarefas:
+  - titulo: Ache a chave privada
+    enunciado: Há uma chave privada com nome disfarçado. Grave o caminho completo dela em `~/chave.txt`.
+    dica: Procure pelo conteúdo, não pelo nome. `grep -rl "PRIVATE KEY" pasta` lista os arquivos.
+    solucao: grep -rl "PRIVATE KEY" ~/sistema > ~/chave.txt
+    verificar: '[ "$(tr -d "[:space:]" < $CASA/chave.txt)" = $CASA/sistema/backup/antigo/servidor.txt ]'
+  - titulo: Tire a senha do código
+    enunciado: Um dos módulos em `app/src` tem a senha do banco escrita no código. Troque a linha para que `conexao` venha da variável de ambiente `DATABASE_URL`, sem a senha no arquivo.
+    dica: "`grep -rn postgres ~/sistema/app` acha a linha. Em Python, use `os.environ[\"DATABASE_URL\"]` e lembre do `import os`."
+    solucao: |
+      sed -i '/^conexao/d' ~/sistema/app/src/mod7.py
+      printf 'import os\nconexao = os.environ["DATABASE_URL"]\n' >> ~/sistema/app/src/mod7.py
+    verificar: |
+      ! grep -rq S3nhaFicticia $CASA/sistema/app &&
+      como_aluno env DATABASE_URL=teste-123 python3 -c "
+      import runpy; assert runpy.run_path('$CASA/sistema/app/src/mod7.py')['conexao'] == 'teste-123'"
+  - titulo: Feche o arquivo de ambiente
+    enunciado: Só o dono pode ler `~/sistema/app/.env`.
+    dica: Grupo e outros ficam sem nenhuma permissão.
+    solucao: chmod 600 ~/sistema/app/.env
+    verificar: '[[ "$(stat -c %a $CASA/sistema/app/.env)" =~ ^[46]00$ ]]'
+  - titulo: Remova o privilégio indevido
+    enunciado: Existe um programa com *setuid* em `~/sistema`. Apague-o e deixe os outros no lugar.
+    dica: "`find ~/sistema -perm -4000` encontra. O nome começa com ponto, então o `ls` comum não mostra."
+    solucao: find ~/sistema -perm -4000 -type f -delete
+    verificar: '[ -z "$(find $CASA/sistema -perm -4000)" ] && [ ! -e $CASA/sistema/bin/.manutencao ] && [ -x $CASA/sistema/bin/relatorio ]'

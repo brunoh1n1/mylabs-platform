@@ -1,0 +1,13 @@
+perguntas:
+  - pergunta: Você encontrou um token válido num repositório. Qual é o primeiro passo?
+    opcoes: ["Apagar o arquivo", "Avisar no próximo encontro da equipe", "Trocar o token", "Tornar o repositório privado"]
+    certa: 2
+    explicacao: Enquanto o token valer, quem o copiou continua com acesso.
+  - pergunta: O que indica um serviço ouvindo em `0.0.0.0:3306`?
+    opcoes: ["Só a própria máquina acessa", "Aceita conexões por qualquer interface de rede", "O serviço está desligado", "A conexão é cifrada"]
+    certa: 1
+    explicacao: Para limitar à própria máquina, o endereço seria `127.0.0.1`.
+  - pergunta: Por que enviar os logs para fora do servidor?
+    opcoes: ["Porque quem invade pode apagar os registros locais", "Para liberar memória", "Porque o Linux não guarda logs", "Para acelerar o SSH"]
+    certa: 0
+    explicacao: Uma cópia fora do alcance do invasor permite reconstruir o que aconteceu.

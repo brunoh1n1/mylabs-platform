@@ -1,0 +1,38 @@
+texto: |
+  Alguém deixou tudo solto na pasta `entrada`. Sua missão é separar o que é log do que é configuração e guardar uma cópia segura antes de ir embora.
+
+  Comece olhando o que existe: `ls -la ~/entrada`
+preparar: |
+  mkdir -p $PWD/entrada && cd $PWD/entrada
+  for s in web api fila; do
+    for d in 01 02 03; do echo "2026-01-$d $s iniciado" > "$s-$d.log"; done
+    printf 'servico=%s\nporta=80%s\n' "$s" "$((RANDOM % 90 + 10))" > "$s.conf"
+  done
+  echo "trocar o cabo do rack 3" > "notas do plantao.txt"
+  chown -R aluno:aluno /home/aluno
+tarefas:
+  - titulo: Crie a estrutura
+    enunciado: Crie as pastas `~/servidor/logs` e `~/servidor/config`.
+    dica: "`mkdir -p` cria também as pastas do meio do caminho."
+    solucao: mkdir -p ~/servidor/logs ~/servidor/config
+    verificar: '[ -d $CASA/servidor/logs ] && [ -d $CASA/servidor/config ]'
+  - titulo: Separe os arquivos
+    enunciado: Mova todos os `.log` de `~/entrada` para `~/servidor/logs` e todos os `.conf` para `~/servidor/config`.
+    dica: Use um curinga, como `*.log`, para mover todos de uma vez.
+    solucao: |
+      mv ~/entrada/*.log ~/servidor/logs/
+      mv ~/entrada/*.conf ~/servidor/config/
+    verificar: |
+      [ "$(ls $CASA/servidor/logs/*.log | wc -l)" = 9 ] &&
+      [ "$(ls $CASA/servidor/config/*.conf | wc -l)" = 3 ] &&
+      ! ls $CASA/entrada/*.log $CASA/entrada/*.conf 2>/dev/null | grep -q .
+  - titulo: Renomeie o arquivo com espaços
+    enunciado: Renomeie `~/entrada/notas do plantao.txt` para `~/servidor/notas-do-plantao.txt`.
+    dica: Coloque entre aspas o nome que tem espaços.
+    solucao: mv ~/entrada/"notas do plantao.txt" ~/servidor/notas-do-plantao.txt
+    verificar: grep -q "rack 3" $CASA/servidor/notas-do-plantao.txt && [ ! -e "$CASA/entrada/notas do plantao.txt" ]
+  - titulo: Guarde uma cópia
+    enunciado: Gere `~/servidor.tar.gz` com a pasta `servidor` inteira dentro.
+    dica: "`tar czf destino.tar.gz -C ~ pasta` compacta a pasta sem guardar o caminho completo."
+    solucao: tar czf ~/servidor.tar.gz -C ~ servidor
+    verificar: '[ "$(tar tzf $CASA/servidor.tar.gz | grep -cE "servidor/(logs/.*\.log|config/.*\.conf)$")" = 12 ]'

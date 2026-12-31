@@ -1,0 +1,64 @@
+texto: |
+  Um serviço gera relatórios. Ele só precisa:
+
+  - **listar** o balde `relatorios`;
+  - **ler e gravar** objetos nesse balde.
+
+  Hoje a política dele é `~/politica.json`, com acesso total. Reescreva o arquivo. O formato é o da AWS, mas nada aqui acessa a nuvem.
+preparar: |
+  cat > politica.json <<'FIM'
+  {
+    "Version": "2012-10-17",
+    "Statement": [
+      { "Effect": "Allow", "Action": "*", "Resource": "*" }
+    ]
+  }
+  FIM
+  chown aluno:aluno politica.json
+tarefas:
+  - titulo: Acabe com o acesso total
+    enunciado: Nenhuma permissão pode ter `*` sozinho nem `s3:*` em `Action`, nem `*` sozinho em `Resource`. O arquivo deve continuar sendo um JSON válido com ao menos uma permissão.
+    dica: Liste as ações uma a uma. `jq . ~/politica.json` confere se o JSON é válido.
+    solucao: &politica |
+      cat > ~/politica.json <<'FIM'
+      {
+        "Version": "2012-10-17",
+        "Statement": [
+          { "Effect": "Allow", "Action": "s3:ListBucket", "Resource": "arn:aws:s3:::relatorios" },
+          { "Effect": "Allow", "Action": ["s3:GetObject", "s3:PutObject"], "Resource": "arn:aws:s3:::relatorios/*" }
+        ]
+      }
+      FIM
+    verificar: |
+      jq -e 'def l: if type == "array" then . else [.] end;
+        [.Statement | l[] | select(.Effect == "Allow")] | length > 0 and
+        all(.[]; (.Action | l | all(. != "*" and . != "s3:*")) and (.Resource | l | all(. != "*")))' $CASA/politica.json
+  - titulo: Permita listar o balde
+    enunciado: "`s3:ListBucket` deve valer para o balde `relatorios`, e só para ele."
+    dica: O recurso é o balde em si, sem `/*` no fim.
+    solucao: *politica
+    verificar: |
+      jq -e 'def l: if type == "array" then . else [.] end;
+        [.Statement | l[] | select(.Effect == "Allow" and (.Action | l | index("s3:ListBucket"))) | .Resource | l[]]
+        | index("arn:aws:s3:::relatorios") != null and all(.[]; startswith("arn:aws:s3:::relatorios") and test("relatorios(/\\*)?$"))' $CASA/politica.json
+  - titulo: Permita ler e gravar objetos
+    enunciado: "`s3:GetObject` e `s3:PutObject` devem valer para os objetos do balde, e nenhuma outra ação além destas e da listagem pode existir."
+    dica: Objetos usam o recurso com `/*` no fim.
+    solucao: *politica
+    verificar: |
+      jq -e 'def l: if type == "array" then . else [.] end;
+        [.Statement | l[] | select(.Effect == "Allow") | {r: (.Resource | l), a: (.Action | l)[]}] as $p
+        | ($p | map(.a) | unique) == ["s3:GetObject", "s3:ListBucket", "s3:PutObject"]
+        and all($p[] | select(.a != "s3:ListBucket"); .r | index("arn:aws:s3:::relatorios/*") != null)' $CASA/politica.json
+  - titulo: Exija conexão cifrada
+    enunciado: Acrescente uma regra `Deny` para `s3:*` no balde e em seus objetos quando a condição `aws:SecureTransport` for `false`.
+    dica: 'A condição é `"Condition": {"Bool": {"aws:SecureTransport": "false"}}`.'
+    solucao: |
+      jq '.Statement += [{Effect: "Deny", Action: "s3:*",
+        Resource: ["arn:aws:s3:::relatorios", "arn:aws:s3:::relatorios/*"],
+        Condition: {Bool: {"aws:SecureTransport": "false"}}}]' ~/politica.json > ~/nova.json && mv ~/nova.json ~/politica.json
+    verificar: |
+      jq -e 'def l: if type == "array" then . else [.] end;
+        any(.Statement | l[]; .Effect == "Deny" and (.Action | l | any(. == "s3:*" or . == "*"))
+          and ((.Condition.Bool["aws:SecureTransport"] | tostring) == "false")
+          and ((.Resource | l) as $r | ($r | index("arn:aws:s3:::relatorios")) != null and ($r | index("arn:aws:s3:::relatorios/*")) != null))' $CASA/politica.json

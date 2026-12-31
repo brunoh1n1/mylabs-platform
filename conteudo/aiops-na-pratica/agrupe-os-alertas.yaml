@@ -1,0 +1,40 @@
+texto: |
+  O plantão recebeu centenas de alertas em uma hora. Eles estão em `~/alertas.json`, uma lista com `nome`, `servico`, `gravidade` e `minuto`. Transforme o volume em algo que uma pessoa consiga ler.
+
+  Use `jq` ou Python. Veja um exemplo com `jq '.[0]' ~/alertas.json`
+preparar: |
+  python3 - <<'PY'
+  import json, random
+  r = random.Random(3)
+  a = []
+  for m in range(12, 58):
+      for _ in range(5):
+          a.append({"nome": "ErroAlto", "servico": "pagamentos", "gravidade": "critico", "minuto": m})
+  for _ in range(60):
+      a.append({"nome": "LatenciaAlta", "servico": r.choice(["busca", "login"]), "gravidade": "aviso", "minuto": r.randint(10, 59)})
+  for _ in range(25):
+      a.append({"nome": "DiscoCheio", "servico": "relatorios", "gravidade": "aviso", "minuto": r.randint(0, 59)})
+  a.append({"nome": "BancoSemConexao", "servico": "banco", "gravidade": "critico", "minuto": 11})
+  r.shuffle(a)
+  json.dump(a, open("/home/aluno/alertas.json", "w"))
+  PY
+  chown aluno:aluno alertas.json
+tarefas:
+  - titulo: Conte os grupos
+    enunciado: Grave em `~/grupos.txt` quantas combinações **diferentes** de `nome` e `servico` existem.
+    dica: "`jq 'unique_by([.nome, .servico]) | length'`"
+    solucao: jq 'unique_by([.nome, .servico]) | length' ~/alertas.json > ~/grupos.txt
+    verificar: '[ "$(tr -d "[:space:]" < $CASA/grupos.txt)" = "$(jq "unique_by([.nome, .servico]) | length" $CASA/alertas.json)" ]'
+  - titulo: Resuma cada grupo
+    enunciado: 'Gere `~/resumo.json`: uma lista com um objeto por grupo, com `nome`, `servico`, `quantidade` e `primeiro` (o menor minuto).'
+    dica: "`group_by([.nome, .servico])` cria uma lista de grupos. Depois, `map({...})` com `length` e `map(.minuto) | min`."
+    solucao: |
+      jq 'group_by([.nome, .servico]) | map({nome: .[0].nome, servico: .[0].servico, quantidade: length, primeiro: (map(.minuto) | min)})' ~/alertas.json > ~/resumo.json
+    verificar: |
+      certo=$(jq -cS 'group_by([.nome, .servico]) | map({nome: .[0].nome, servico: .[0].servico, quantidade: length, primeiro: (map(.minuto) | min)})' $CASA/alertas.json)
+      [ "$(jq -cS 'map({nome, servico, quantidade, primeiro}) | sort_by([.nome, .servico])' $CASA/resumo.json)" = "$certo" ]
+  - titulo: Aponte o suspeito
+    enunciado: Grave em `~/suspeito.txt` o `servico` do alerta **crítico** que apareceu primeiro. Repare que não é o mais barulhento.
+    dica: Filtre por gravidade e use `min_by(.minuto)`.
+    solucao: jq -r 'map(select(.gravidade == "critico")) | min_by(.minuto).servico' ~/alertas.json > ~/suspeito.txt
+    verificar: '[ "$(tr -d "[:space:]" < $CASA/suspeito.txt)" = banco ]'

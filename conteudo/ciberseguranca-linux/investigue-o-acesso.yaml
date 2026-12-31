@@ -1,0 +1,45 @@
+texto: |
+  Um servidor começou a se comportar de forma estranha. Você tem uma cópia do registro de autenticação em `~/auth.log`. Reconstrua o que aconteceu.
+preparar: |
+  python3 - <<'PY'
+  import random
+  r = random.Random(11)
+  ev = []
+  def add(t, m): ev.append((t, f"Jan 12 {t//3600:02d}:{t//60%60:02d}:{t%60:02d} web01 {m}"))
+  for i in range(260):
+      t = r.randint(0, 80000)
+      u = r.choice(["admin", "root", "test", "oracle", "ubuntu"])
+      add(t, f"sshd[{r.randint(900,9999)}]: Failed password for invalid user {u} from 192.0.2.{r.randint(2,60)} port {r.randint(20000,60000)} ssh2")
+  t = 11000
+  for i in range(140):
+      t += r.randint(1, 4)
+      add(t, f"sshd[{r.randint(900,9999)}]: Failed password for deploy from 203.0.113.45 port {r.randint(20000,60000)} ssh2")
+  add(t + 3, "sshd[7311]: Accepted password for deploy from 203.0.113.45 port 51514 ssh2")
+  add(t + 95, "sudo:   deploy : TTY=pts/0 ; PWD=/home/deploy ; USER=root ; COMMAND=/usr/sbin/useradd -o -u 0 suporte2")
+  add(t + 130, "useradd[7402]: new user: name=suporte2, UID=0, GID=0, home=/home/suporte2, shell=/bin/bash")
+  for h in (8, 9, 13):
+      add(h * 3600 + 120, f"sshd[{r.randint(900,9999)}]: Accepted publickey for ana from 198.51.100.8 port {r.randint(20000,60000)} ssh2")
+  open("/home/aluno/auth.log", "w").write("\n".join(m for _, m in sorted(ev, key=lambda e: e[0])) + "\n")
+  PY
+  chown aluno:aluno auth.log
+tarefas:
+  - titulo: De onde veio o ataque?
+    enunciado: Grave em `~/ip.txt` o IP com mais tentativas de senha erradas.
+    dica: "Filtre `Failed password`, extraia o IP com `grep -oE 'from [0-9.]+'` e conte."
+    solucao: grep "Failed password" ~/auth.log | grep -oE 'from [0-9.]+' | awk '{print $2}' | sort | uniq -c | sort -rn | awk 'NR==1{print $2}' > ~/ip.txt
+    verificar: '[ "$(tr -d "[:space:]" < $CASA/ip.txt)" = 203.0.113.45 ]'
+  - titulo: Qual conta caiu?
+    enunciado: Grave em `~/conta.txt` o usuário com que o atacante conseguiu entrar.
+    dica: Procure `Accepted` vindo do mesmo IP.
+    solucao: grep Accepted ~/auth.log | grep -F "$(cat ~/ip.txt)" | grep -oE 'for [a-z]+' | awk '{print $2}' > ~/conta.txt
+    verificar: '[ "$(tr -d "[:space:]" < $CASA/conta.txt)" = deploy ]'
+  - titulo: Como ele pretende voltar?
+    enunciado: Depois de entrar, o atacante criou uma conta com poderes de root. Grave o nome dela em `~/persistencia.txt`.
+    dica: Uma conta com `UID=0` é root, seja qual for o nome.
+    solucao: grep "new user" ~/auth.log | grep UID=0 | grep -oE 'name=[a-z0-9]+' | cut -d= -f2 > ~/persistencia.txt
+    verificar: '[ "$(tr -d "[:space:]" < $CASA/persistencia.txt)" = suporte2 ]'
+  - titulo: Monte a linha do tempo
+    enunciado: Copie para `~/linha-do-tempo.log`, na ordem original, a linha da entrada do atacante e as **duas** linhas seguintes ligadas à ação dele (`sudo` e `useradd`).
+    dica: "`grep -E 'padrão1|padrão2'` aceita alternativas. Não inclua os acessos legítimos."
+    solucao: grep -E 'Accepted .*203\.0\.113\.45|sudo:|useradd\[' ~/auth.log > ~/linha-do-tempo.log
+    verificar: diff -q <(grep -E 'Accepted .*203\.0\.113\.45|sudo:|useradd\[' $CASA/auth.log) $CASA/linha-do-tempo.log

@@ -1,0 +1,10 @@
+titulo: Cibersegurança no Linux
+resumo: Reduza a superfície de ataque, encontre segredos expostos e reconstrua uma invasão pelos registros.
+area: Cibersegurança
+nivel: intermediário
+ordem: 5
+aulas:
+  - {slug: superficie-de-ataque, titulo: Superfície de ataque, tipo: leitura, minutos: 8}
+  - {slug: segredos-expostos, titulo: "Lab: segredos expostos", tipo: lab, minutos: 25}
+  - {slug: investigue-o-acesso, titulo: "Lab: investigue o acesso", tipo: lab, minutos: 30}
+  - {slug: revisao, titulo: Revisão, tipo: quiz, minutos: 5}

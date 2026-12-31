@@ -1,0 +1,48 @@
+texto: |
+  Os pacotes ficam em `~/pacotes/<versão>`. Escreva o script `~/publicar.sh` que recebe a versão e a coloca no ar em `~/app`:
+
+  ```text
+  ~/app/versoes/<versão>/   cópia do pacote
+  ~/app/atual               link para a versão no ar
+  ```
+
+  Edite com `nano ~/publicar.sh`
+preparar: |
+  for v in 1.0 1.1 2.0; do mkdir -p pacotes/$v; echo "versao $v" > pacotes/$v/index.html; done
+  chown -R aluno:aluno /home/aluno/pacotes
+tarefas:
+  - titulo: Publique uma versão
+    enunciado: "`~/publicar.sh 1.0` deve copiar o pacote e criar o link `~/app/atual`. O script precisa ser executável."
+    dica: Use `cp -r` para copiar e `ln -sfn` para criar ou trocar o link.
+    solucao: |
+      cat > ~/publicar.sh <<'FIM'
+      #!/usr/bin/env bash
+      set -euo pipefail
+      versao=${1:?informe a versão}
+      origem=~/pacotes/$versao
+      [ -d "$origem" ] || { echo "versão não existe: $versao" >&2; exit 1; }
+      mkdir -p ~/app/versoes
+      rm -rf ~/app/versoes/"$versao"
+      cp -r "$origem" ~/app/versoes/"$versao"
+      ln -sfn versoes/"$versao" ~/app/atual
+      FIM
+      chmod +x ~/publicar.sh
+    verificar: |
+      como_aluno $CASA/publicar.sh 1.0 && [ -L $CASA/app/atual ] &&
+      grep -q "versao 1.0" $CASA/app/atual/index.html && [ -d $CASA/app/versoes/1.0 ]
+  - titulo: Atualize e volte atrás
+    enunciado: Publicar `1.1` e depois `1.0` de novo deve funcionar, sempre com as duas versões guardadas em `versoes`.
+    dica: Se o link já existe e aponta para uma pasta, `ln -s` cria outro link dentro dela. O `-n` evita isso.
+    solucao: ~/publicar.sh 1.1 && ~/publicar.sh 1.0
+    verificar: |
+      como_aluno $CASA/publicar.sh 1.1 && grep -q "versao 1.1" $CASA/app/atual/index.html &&
+      como_aluno $CASA/publicar.sh 1.0 && grep -q "versao 1.0" $CASA/app/atual/index.html &&
+      [ -f $CASA/app/versoes/1.1/index.html ] && [ ! -e $CASA/app/versoes/1.1/1.0 ]
+  - titulo: Recuse o que não existe
+    enunciado: Com uma versão inexistente ou sem argumento, o script deve terminar com erro e **não mexer** na versão no ar.
+    dica: Confira a pasta de origem antes de qualquer mudança e use `exit 1`.
+    solucao: ~/publicar.sh 9.9 || true
+    verificar: |
+      como_aluno $CASA/publicar.sh 1.0 || exit 1
+      ! como_aluno $CASA/publicar.sh 9.9 && ! como_aluno $CASA/publicar.sh &&
+      grep -q "versao 1.0" $CASA/app/atual/index.html && [ ! -e $CASA/app/versoes/9.9 ]

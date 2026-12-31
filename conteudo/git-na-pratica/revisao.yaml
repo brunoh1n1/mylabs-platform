@@ -1,0 +1,13 @@
+perguntas:
+  - pergunta: Uma senha entrou num commit já enviado. O que fazer primeiro?
+    opcoes: ["Apagar o arquivo num novo commit", "Adicionar o arquivo ao `.gitignore`", "Renomear o arquivo", "Trocar a senha no sistema em que ela vale"]
+    certa: 3
+    explicacao: Depois de enviada, considere a senha conhecida. Limpar o histórico ajuda, mas não desfaz o vazamento.
+  - pergunta: Para que serve o `git add`?
+    opcoes: ["Enviar arquivos ao servidor", "Criar um branch", "Escolher o que entra no próximo commit", "Desfazer mudanças"]
+    certa: 2
+    explicacao: Ele copia o estado atual do arquivo para a área de preparação.
+  - pergunta: O que acontece ao criar um branch?
+    opcoes: ["O Git copia todos os arquivos", "O histórico é apagado", "O Git cria um nome que aponta para o commit atual", "O repositório é clonado"]
+    certa: 2
+    explicacao: Um branch é um apontador, por isso criá-lo é instantâneo.

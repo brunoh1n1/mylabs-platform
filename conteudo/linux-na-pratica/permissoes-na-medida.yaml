@@ -1,0 +1,39 @@
+texto: |
+  A aplicação em `~/app` funciona, mas alguém "resolveu" os erros com `chmod 777`. Dê a cada arquivo só o acesso necessário.
+
+  Veja a situação com `ls -l ~/app`
+preparar: |
+  mkdir -p app/publico && cd app
+  printf -- '-----BEGIN PRIVATE KEY-----\nexemplo-didatico\n-----END PRIVATE KEY-----\n' > chave.pem
+  echo 'banco=localhost' > app.conf
+  printf '#!/bin/bash\necho "aplicação no ar"\n' > iniciar.sh
+  echo '<h1>Bem-vindo</h1>' > publico/index.html
+  echo 'body{margin:0}' > publico/estilo.css
+  chmod -R 777 . && chmod 666 iniciar.sh
+  chown -R aluno:aluno /home/aluno/app
+tarefas:
+  - titulo: Proteja a chave
+    enunciado: Só o dono pode ler e escrever `~/app/chave.pem`. Ninguém mais.
+    dica: Ler (4) + escrever (2) para o dono, zero para o resto.
+    solucao: chmod 600 ~/app/chave.pem
+    verificar: '[ "$(stat -c %a $CASA/app/chave.pem)" = 600 ]'
+  - titulo: Ajuste a configuração
+    enunciado: Em `~/app/app.conf`, o dono lê e escreve, o grupo só lê e os outros não acessam.
+    dica: É a combinação `rw-r-----`.
+    solucao: chmod 640 ~/app/app.conf
+    verificar: '[ "$(stat -c %a $CASA/app/app.conf)" = 640 ]'
+  - titulo: Faça o script rodar
+    enunciado: "`~/app/iniciar.sh` precisa rodar com `./iniciar.sh`, e só o dono pode alterá-lo. O grupo e os outros podem ler e executar."
+    dica: Falta o `x`. O dono fica com 7 e os demais com 5.
+    solucao: chmod 755 ~/app/iniciar.sh
+    verificar: '[ "$(stat -c %a $CASA/app/iniciar.sh)" = 755 ] && como_aluno $CASA/app/iniciar.sh | grep -q "no ar"'
+  - titulo: Corrija a pasta pública
+    enunciado: Em `~/app/publico`, a pasta deve ficar com `755` e todos os arquivos dentro dela com `644`.
+    dica: "`find pasta -type f -exec chmod 644 {} +` age só nos arquivos."
+    solucao: |
+      chmod 755 ~/app/publico
+      find ~/app/publico -type f -exec chmod 644 {} +
+    verificar: |
+      [ "$(stat -c %a $CASA/app/publico)" = 755 ] &&
+      [ "$(find $CASA/app/publico -type f | wc -l)" -ge 2 ] &&
+      [ -z "$(find $CASA/app/publico -type f ! -perm 644)" ]

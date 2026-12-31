@@ -1,0 +1,36 @@
+texto: |
+  O arquivo `~/requisicoes.csv` traz as requisições do mês, com as colunas `dia,servico,total,falhas`. O SLO de cada serviço é **99,9%** de sucesso.
+
+  Lembrete: falhas permitidas = total × 0,001.
+preparar: |
+  python3 - <<'PY'
+  import random
+  r = random.Random(7)
+  base = {"pagamentos": (40000, .0004), "busca": (90000, .0017), "login": (25000, .0002)}
+  with open("/home/aluno/requisicoes.csv", "w") as f:
+      f.write("dia,servico,total,falhas\n")
+      for dia in range(1, 31):
+          for s, (t, taxa) in base.items():
+              total = t + r.randint(-3000, 3000)
+              f.write(f"{dia},{s},{total},{int(total * taxa * r.uniform(.7, 1.3))}\n")
+  PY
+  chown aluno:aluno requisicoes.csv
+tarefas:
+  - titulo: Some por serviço
+    enunciado: Gere `~/totais.csv` com uma linha por serviço, no formato `servico,total,falhas`, sem cabeçalho e em ordem alfabética.
+    dica: "No `awk`, `-F,` define o separador e `t[$2] += $3` acumula por serviço. Pule o cabeçalho com `NR > 1`."
+    solucao: awk -F, 'NR>1{t[$2]+=$3; f[$2]+=$4} END{for(s in t) print s","t[s]","f[s]}' ~/requisicoes.csv | sort > ~/totais.csv
+    verificar: diff -q <(awk -F, 'NR>1{t[$2]+=$3; f[$2]+=$4} END{for(s in t) print s","t[s]","f[s]}' $CASA/requisicoes.csv | sort) $CASA/totais.csv
+  - titulo: Quem estourou a meta?
+    enunciado: Grave em `~/estourou.txt` o nome do serviço que gastou mais que o orçamento de erro.
+    dica: Compare as falhas com o total × 0,001 de cada serviço.
+    solucao: awk -F, '$3 > $2*0.001{print $1}' ~/totais.csv > ~/estourou.txt
+    verificar: '[ "$(tr -d "[:space:]" < $CASA/estourou.txt)" = busca ]'
+  - titulo: Quanto resta?
+    enunciado: Grave em `~/restante.txt` a porcentagem do orçamento de erro que ainda resta para `pagamentos`, arredondada para um número inteiro (por exemplo, `42`).
+    dica: "Restante = 100 × (1 − falhas ÷ falhas permitidas)."
+    solucao: awk -F, '$1=="pagamentos"{printf "%.0f\n", 100*(1-$3/($2*0.001))}' ~/totais.csv > ~/restante.txt
+    verificar: |
+      certo=$(awk -F, '$2=="pagamentos"{t+=$3; f+=$4} END{printf "%.0f", 100*(1-f/(t*0.001))}' $CASA/requisicoes.csv)
+      dado=$(tr -d '[:space:]%' < $CASA/restante.txt)
+      [[ $dado =~ ^[0-9]+$ ]] && [ $((dado - certo)) -ge -1 ] && [ $((dado - certo)) -le 1 ]

@@ -1,0 +1,9 @@
+titulo: IAM e menor privilégio na nuvem
+resumo: Leia e reescreva políticas de acesso no formato da AWS até sobrar só o necessário.
+area: Cloud
+nivel: intermediário
+ordem: 6
+aulas:
+  - {slug: como-ler-uma-politica, titulo: Como ler uma política, tipo: leitura, minutos: 9}
+  - {slug: reduza-a-politica, titulo: "Lab: reduza a política", tipo: lab, minutos: 25}
+  - {slug: revisao, titulo: Revisão, tipo: quiz, minutos: 5}
