@@ -1,0 +1,22 @@
+cenas:
+  - titulo: Sistemas que se recuperam
+    fala: Reiniciar um processo travado às três da manhã não deveria acordar ninguém. Neste módulo, você constrói um guardião que age sozinho e sabe a hora de pedir ajuda.
+  - titulo: O laço de controle
+    fala: Olhe o estado, compare com o desejado, aja se for diferente e olhe de novo. O termostato da sua casa funciona assim. O Kubernetes também.
+    fluxo: ["Observar", "Comparar", "Agir", "Observar de novo"]
+  - titulo: Processo vivo não basta
+    fala: O processo existe, mas não responde. Para quem olha só a lista de processos, está tudo bem. Pergunte ao serviço, pela porta que as pessoas usam, e com limite de tempo.
+    terminal: |-
+      $ pgrep -f servidor.py
+      4127
+      $ curl -m 2 localhost:8080/saude
+      curl: (28) Operation timed out
+  - titulo: Limite as tentativas
+    fala: Se reiniciou três vezes e não resolveu, a quarta também não vai resolver. Pare, guarde as provas e chame uma pessoa.
+    pontos: ["Até 3 tentativas", "Depois, chama alguém", "Zera quando fica saudável"]
+  - titulo: Guarde as provas
+    fala: O reinício apaga a cena do crime. Antes de agir, salve as últimas linhas do registro e o estado do processo. Sem isso, a causa nunca é descoberta.
+    pontos: ["Registro recente", "Estado do processo", "Hora e motivo"]
+  - titulo: Agora é com você
+    fala: No laboratório, você escreve o guardião de um serviço que morre, trava e às vezes nem volta.
+    pontos: ["Detecte os dois tipos de falha", "Reinicie com limite", "Saiba parar"]

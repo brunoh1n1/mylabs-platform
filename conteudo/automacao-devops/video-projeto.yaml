@@ -1,0 +1,15 @@
+cenas:
+  - titulo: Projeto final
+    fala: Agora as peças se juntam. Neste módulo, você monta uma entrega completa, do código testado até a versão no ar, com volta automática.
+  - titulo: A linha de montagem
+    fala: Cada etapa recebe algo da anterior e só avança se deu certo. Conferir, testar, empacotar uma vez só, publicar o mesmo pacote e verificar.
+    fluxo: ["Conferir", "Testar", "Empacotar", "Publicar", "Verificar"]
+  - titulo: Um pacote, um nome
+    fala: O pacote recebe um nome que não se repete, com a versão dentro. O que foi testado é exatamente o que vai para o ar. Nunca gere de novo para produção.
+    pontos: ["Gerado uma vez", "Identificado pela versão", "Com soma de verificação"]
+  - titulo: Comece pequeno
+    fala: Não tente montar tudo de uma vez. Faça a menor linha possível funcionar de ponta a ponta. Depois, melhore cada etapa. Uma corrente simples completa vale mais que um elo perfeito sozinho.
+    pontos: ["Primeiro, de ponta a ponta", "Depois, melhore o elo mais fraco"]
+  - titulo: Agora é com você
+    fala: São seis tarefas. Você vai usar o Make, os testes, o empacotamento e a publicação com verificação. No fim, a revisão libera o seu certificado.
+    pontos: ["Leia tudo antes de começar", "Faça uma etapa por vez", "Quebre de propósito e confira"]

@@ -1,0 +1,18 @@
+cenas:
+  - titulo: Confiabilidade com números
+    fala: Boas-vindas ao curso de fundamentos de SRE. Você vai aprender a medir a confiabilidade, a responder a incidentes e a fazer com que eles não se repitam.
+  - titulo: Operar é um problema de engenharia
+    fala: SRE é a sigla em inglês para engenharia de confiabilidade. A ideia é tratar a operação como software. Medir, automatizar e melhorar, em vez de apagar o mesmo incêndio toda semana.
+    pontos: ["Metas combinadas, e não opinião", "Automação no lugar de repetição", "Aprender com cada falha"]
+  - titulo: Medida, meta e contrato
+    fala: O SLI é a medida. O SLO é a meta que a equipe combina. O SLA é o contrato com o cliente, com multa. A meta interna deve ser mais exigente que o contrato.
+    tabela: [["Sigla", "O que é", "Exemplo"], ["SLI", "medida", "99,95% com sucesso"], ["SLO", "meta", "99,9% em 30 dias"], ["SLA", "contrato", "99,5%, com multa"]]
+  - titulo: O orçamento de erro
+    fala: Se a meta é noventa e nove vírgula nove por cento, você pode falhar em um a cada mil pedidos. Esse é o seu orçamento. Enquanto sobra, publique. Quando acaba, cuide da estabilidade.
+    fluxo: ["Meta de 99,9%", "0,1% pode falhar", "Sobra: publique", "Acabou: estabilize"]
+  - titulo: Cem por cento é a meta errada
+    fala: Cada nove a mais custa muito mais caro. E quem usa o sistema depende de um celular e de uma rede que falham mais que isso. Escolha a meta que deixa as pessoas satisfeitas.
+    tabela: [["Meta em 30 dias", "Pode ficar fora"], ["99%", "7 horas"], ["99,9%", "43 minutos"], ["99,99%", "4 minutos"]]
+  - titulo: Agora é com você
+    fala: No laboratório, você recebe os números de um mês e descobre qual serviço estourou a meta.
+    pontos: ["Some por serviço", "Calcule o orçamento", "Veja quanto sobrou"]

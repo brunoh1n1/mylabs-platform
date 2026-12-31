@@ -1,13 +1,95 @@
 titulo: Automação para DevOps
-resumo: Escreva scripts que falham do jeito certo, publique com volta rápida e monte uma imagem enxuta.
+resumo: Do primeiro script confiável à entrega completa. Make, APIs, pipelines, testes, contêineres, infraestrutura em texto e publicação com volta automática.
 area: DevOps
 nivel: intermediário
 ordem: 3
 modulos:
-  - slug: base
-    titulo: Base
+  - slug: scripts
+    titulo: Automação confiável
+    resumo: Entenda o que é DevOps e escreva scripts que falham do jeito certo.
     aulas:
+      - {slug: video-scripts, titulo: Automação confiável, tipo: video}
+      - {slug: o-que-e-devops, titulo: O que é DevOps, tipo: leitura}
       - {slug: scripts-confiaveis, titulo: Scripts confiáveis, tipo: leitura}
       - {slug: publique-e-volte, titulo: "Lab: publique e volte atrás", tipo: lab}
+      - {slug: quiz-scripts, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: tarefas
+    titulo: Tarefas padronizadas
+    resumo: Um comando para cada tarefa, igual na sua máquina e na pipeline.
+    aulas:
+      - {slug: video-make, titulo: Um comando para cada tarefa, tipo: video}
+      - {slug: make-na-pratica, titulo: Make na prática, tipo: leitura}
+      - {slug: ambientes-iguais, titulo: Ambientes iguais, tipo: leitura}
+      - {slug: padronize-com-make, titulo: "Lab: padronize com Make", tipo: lab}
+      - {slug: quiz-make, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: apis
+    titulo: Dados e APIs
+    resumo: Trate JSON e YAML e resista às falhas dos outros sistemas.
+    aulas:
+      - {slug: video-apis, titulo: Conversar com APIs, tipo: video}
+      - {slug: json-e-yaml, titulo: JSON e YAML, tipo: leitura}
+      - {slug: apis-que-falham, titulo: APIs que falham, tipo: leitura}
+      - {slug: api-instavel, titulo: "Lab: API instável", tipo: lab}
+      - {slug: quiz-apis, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: pipeline
+    titulo: Pipelines
+    resumo: Descreva a verificação automática e proteja quem tem acesso a tudo.
+    aulas:
+      - {slug: video-pipeline, titulo: Sua primeira pipeline, tipo: video}
+      - {slug: anatomia-da-pipeline, titulo: Anatomia da pipeline, tipo: leitura}
+      - {slug: pipeline-segura, titulo: Pipeline segura, tipo: leitura}
+      - {slug: escreva-a-pipeline, titulo: "Lab: escreva a pipeline", tipo: lab}
+      - {slug: quiz-pipeline, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: testes
+    titulo: Testes
+    resumo: Escreva testes que encontram defeitos de verdade, em código e em scripts.
+    aulas:
+      - {slug: video-testes, titulo: Testes que dão confiança, tipo: video}
+      - {slug: testes-que-protegem, titulo: Testes que protegem, tipo: leitura}
+      - {slug: testar-scripts-e-config, titulo: Testar scripts e configuração, tipo: leitura}
+      - {slug: testes-que-pegam-defeitos, titulo: "Lab: testes que pegam defeitos", tipo: lab}
+      - {slug: quiz-testes, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: conteineres
+    titulo: Contêineres
+    resumo: Monte imagens pequenas, rápidas e seguras e saiba o que muda em produção.
+    aulas:
+      - {slug: video-conteineres, titulo: Contêineres sem mistério, tipo: video}
+      - {slug: imagens-na-pratica, titulo: Imagens na prática, tipo: leitura}
+      - {slug: rodar-em-producao, titulo: Rodar em produção, tipo: leitura}
       - {slug: dockerfile-enxuto, titulo: "Lab: Dockerfile enxuto", tipo: lab}
-      - {slug: revisao, titulo: Revisão, tipo: quiz}
+      - {slug: quiz-conteineres, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: compose
+    titulo: Vários serviços juntos
+    resumo: Descreva o sistema inteiro em um arquivo, com redes, dados e saúde.
+    aulas:
+      - {slug: video-compose, titulo: Vários serviços juntos, tipo: video}
+      - {slug: compose-do-zero, titulo: Compose do zero, tipo: leitura}
+      - {slug: configuracao-por-ambiente, titulo: Configuração por ambiente, tipo: leitura}
+      - {slug: monte-o-compose, titulo: "Lab: monte o Compose", tipo: lab}
+      - {slug: quiz-compose, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: infraestrutura
+    titulo: Infraestrutura em texto
+    resumo: Construa uma miniatura de ferramenta declarativa e entenda todas as outras.
+    aulas:
+      - {slug: video-infra, titulo: Infraestrutura em texto, tipo: video}
+      - {slug: infraestrutura-como-codigo, titulo: Infraestrutura como código, tipo: leitura}
+      - {slug: estado-desejado, titulo: Estado desejado, tipo: leitura}
+      - {slug: estado-desejado-na-pratica, titulo: "Lab: planeje e aplique", tipo: lab}
+      - {slug: quiz-infra, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: publicacao
+    titulo: Publicação segura
+    resumo: Exponha pouca gente ao risco, verifique e volte atrás sozinho.
+    aulas:
+      - {slug: video-publicar, titulo: Publicar sem medo, tipo: video}
+      - {slug: estrategias-de-publicacao, titulo: Estratégias de publicação, tipo: leitura}
+      - {slug: verificar-depois, titulo: Verificar depois, tipo: leitura}
+      - {slug: publicador-azul-e-verde, titulo: "Lab: publicador azul e verde", tipo: lab}
+      - {slug: quiz-publicar, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: projeto
+    titulo: Projeto final
+    resumo: Monte uma entrega completa, da conferência à volta automática.
+    aulas:
+      - {slug: video-projeto, titulo: Projeto final, tipo: video}
+      - {slug: da-ideia-ao-ar, titulo: Da ideia ao ar, tipo: leitura}
+      - {slug: entrega-completa, titulo: "Projeto: entrega completa", tipo: lab}
+      - {slug: revisao, titulo: Revisão final, tipo: quiz}

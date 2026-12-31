@@ -1,0 +1,63 @@
+texto: |
+  O projeto `~/cotacao` só roda se você souber os comandos de cor. Eles estão em `COMO_RODAR.txt`. Transforme-os em um `Makefile`.
+
+  Lembre: a receita começa com **Tab**. No `nano`, a tecla Tab já insere uma tabulação.
+preparar: |
+  mkdir -p cotacao/{src,testes} && cd cotacao
+  printf 'def converter(valor, taxa):\n    return round(valor * taxa, 2)\n' > src/cotacao.py
+  touch src/__init__.py testes/__init__.py
+  printf 'import unittest\nfrom src.cotacao import converter\n\n\nclass Teste(unittest.TestCase):\n    def test_converte(self):\n        self.assertEqual(converter(10, 5.5), 55.0)\n' > testes/test_cotacao.py
+  cat > COMO_RODAR.txt <<'FIM'
+  testar:     python3 -m unittest discover -s testes -t .
+  empacotar:  criar a pasta saida e rodar  tar -czf saida/cotacao.tar.gz src
+              (sempre testar antes!)
+  limpar:     apagar a pasta saida
+  FIM
+  chown -R aluno:aluno /home/aluno/cotacao
+tarefas:
+  - titulo: Crie a tarefa de teste
+    enunciado: "`make teste` deve rodar os testes, **mesmo que exista** um arquivo chamado `teste` na pasta."
+    dica: Declare `.PHONY` com o nome da tarefa.
+    solucao: |
+      cd ~/cotacao && printf '.PHONY: teste\n\nteste:\n\tpython3 -m unittest discover -s testes -t .\n' > Makefile
+    verificar: |
+      t=$(mktemp -d); cp -r $CASA/cotacao $t/c; touch $t/c/teste; chown -R aluno:aluno $t
+      como_aluno make -C $t/c teste; a=$?; echo 'def converter(v, t): return 0' > $t/c/src/cotacao.py; como_aluno make -C $t/c teste; b=$?; rm -rf $t
+      [ $a = 0 ] && [ $b != 0 ]
+  - titulo: Empacote só o que passou
+    enunciado: "`make saida/cotacao.tar.gz` gera o pacote com a pasta `src`. A tarefa `make pacote` roda os testes **antes** e depois gera esse arquivo. Se os testes falharem, o pacote não é gerado."
+    dica: "`pacote: teste saida/cotacao.tar.gz` roda os dois, na ordem. A regra do arquivo precisa criar a pasta `saida`."
+    solucao: |
+      cd ~/cotacao && printf '.PHONY: teste pacote\n\nteste:\n\tpython3 -m unittest discover -s testes -t .\n\npacote: teste saida/cotacao.tar.gz\n\nsaida/cotacao.tar.gz: $(wildcard src/*.py)\n\tmkdir -p saida\n\ttar -czf $@ src\n' > Makefile
+    verificar: |
+      t=$(mktemp -d); cp -r $CASA/cotacao $t/c; rm -rf $t/c/saida; chown -R aluno:aluno $t
+      como_aluno make -C $t/c pacote; a=$?; tar -tzf $t/c/saida/cotacao.tar.gz | grep -q 'src/cotacao.py'; b=$?
+      rm -rf $t/c/saida; echo 'def converter(v, t): return 0' > $t/c/src/cotacao.py; como_aluno make -C $t/c pacote; c=$?; [ -e $t/c/saida/cotacao.tar.gz ]; d=$?; rm -rf $t
+      [ $a = 0 ] && [ $b = 0 ] && [ $c != 0 ] && [ $d != 0 ]
+  - titulo: Não refaça à toa
+    enunciado: Rodar `make saida/cotacao.tar.gz` duas vezes seguidas não pode gerar de novo. Mas, se um arquivo de `src` mudar, deve gerar.
+    dica: Coloque os arquivos de `src` como dependência, com `$(wildcard src/*.py)`.
+    solucao: cd ~/cotacao && make saida/cotacao.tar.gz && make saida/cotacao.tar.gz
+    verificar: |
+      t=$(mktemp -d); cp -r $CASA/cotacao $t/c; rm -rf $t/c/saida; find $t/c -exec touch -d '1 hour ago' {} +; chown -R aluno:aluno $t
+      m="como_aluno make -C $t/c"; $m saida/cotacao.tar.gz || exit 1; $m -q saida/cotacao.tar.gz; a=$?
+      touch -d '1 hour' $t/c/src/cotacao.py; $m -q saida/cotacao.tar.gz; b=$?; rm -rf $t
+      [ $a = 0 ] && [ $b = 1 ]
+  - titulo: Limpe
+    enunciado: "`make limpar` apaga a pasta `saida` e não dá erro se ela já não existir."
+    dica: "`rm -rf` não reclama do que não existe. Acrescente a tarefa ao `.PHONY`."
+    solucao: |
+      cd ~/cotacao && sed -i 's/^\.PHONY:.*/& limpar/' Makefile && printf '\nlimpar:\n\trm -rf saida\n' >> Makefile
+    verificar: |
+      t=$(mktemp -d); cp -r $CASA/cotacao $t/c; mkdir -p $t/c/saida; touch $t/c/limpar; chown -R aluno:aluno $t
+      m="como_aluno make -C $t/c"; $m limpar && [ ! -e $t/c/saida ] && [ -d $t/c/src ] && $m limpar; r=$?; rm -rf $t; [ $r = 0 ]
+  - titulo: Explique-se
+    enunciado: "`make` sem argumentos deve mostrar uma lista com `teste`, `pacote` e `limpar`, cada um com a sua descrição, **sem executar** nenhum deles."
+    dica: "Use `.DEFAULT_GOAL := ajuda` e uma tarefa que imprime a lista. Pode ser com `echo` ou lendo os `##` do próprio arquivo."
+    solucao: |
+      cd ~/cotacao && sed -i '1i .DEFAULT_GOAL := ajuda' Makefile && sed -i 's/^\.PHONY:.*/& ajuda/' Makefile
+      printf '\najuda:\n\t@echo "teste    roda os testes"\n\t@echo "pacote   testa e gera o pacote"\n\t@echo "limpar   apaga a pasta saida"\n' >> Makefile
+    verificar: |
+      t=$(mktemp -d); cp -r $CASA/cotacao $t/c; rm -rf $t/c/saida; chown -R aluno:aluno $t
+      o=$(como_aluno make --no-print-directory -C $t/c); r=$?; [ -e $t/c/saida ]; s=$?; rm -rf $t
+      [ $r = 0 ] && [ $s != 0 ] && for x in teste pacote limpar; do grep -qE "^ *$x\b.+[a-z]{3}" <<<"$o" || exit 1; done

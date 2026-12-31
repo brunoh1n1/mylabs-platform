@@ -1,0 +1,18 @@
+cenas:
+  - titulo: Conduzir um incidente
+    fala: Quando tudo cai, o maior risco é a confusão. Neste módulo, você aprende a organizar a resposta e a transformar o susto em melhoria.
+  - titulo: Três papéis
+    fala: Uma pessoa coordena e decide. Outra mexe no sistema. Outra comunica. Quem coordena não digita comandos. Em equipes pequenas, alguém acumula papéis, mas isso é dito em voz alta.
+    tabela: [["Papel", "Faz"], ["coordenação", "decide e distribui"], ["operação", "investiga e corrige"], ["comunicação", "avisa quem precisa"]]
+  - titulo: Declare cedo
+    fala: Na dúvida, declare o incidente. É fácil encerrar um alarme falso. É difícil recuperar quarenta minutos em que cada um investigava sozinho, sem contar para ninguém.
+    pontos: ["Precisa de mais de uma equipe?", "Clientes percebem?", "Uma hora sem solução?"]
+  - titulo: Comunique com ritmo
+    fala: Diga o que as pessoas estão sentindo, o que está sendo feito e quando sai a próxima atualização. E cumpra o horário, mesmo que não haja novidade.
+    pontos: ["O impacto, sem jargão", "O que está em andamento", "Hora da próxima notícia"]
+  - titulo: Procure a condição, não a pessoa
+    fala: Alguém publicou um arquivo inválido. Por que era possível publicar um arquivo inválido? A segunda pergunta gera uma verificação automática, que protege todo mundo.
+    fluxo: ["O que aconteceu", "Por que foi possível", "O que impede a repetição"]
+  - titulo: Agora é com você
+    fala: No laboratório, você reconstrói um incidente a partir das mensagens e dos números, e mede cada fase.
+    pontos: ["Monte a linha do tempo", "Meça a detecção e a volta", "Calcule o impacto"]

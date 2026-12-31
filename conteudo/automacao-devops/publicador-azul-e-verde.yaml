@@ -1,0 +1,91 @@
+texto: |
+  Cada versão da loja é um programa em `~/versoes/<versão>/servidor.py`, que recebe a **porta** como argumento e responde em `/saude` e `/versao`.
+
+  As portas são **8101** (azul) e **8102** (verde). O arquivo `~/no-ar` guarda a porta que recebe os usuários. Hoje, a versão 1.0 roda na 8101. A versão 1.2 tem um defeito que você vai descobrir.
+preparar: |
+  for v in 1.0 1.1 1.2 1.3; do
+    mkdir -p versoes/$v; cat > versoes/$v/servidor.py <<FIM
+  import sys, time
+  from http.server import BaseHTTPRequestHandler, HTTPServer
+  V = "$v"
+  class S(BaseHTTPRequestHandler):
+      def do_GET(self):
+          ok = not (V == "1.2" and self.path == "/saude")
+          self.send_response(200 if ok else 500); self.end_headers()
+          self.wfile.write((V if self.path == "/versao" else "ok" if ok else "falha").encode())
+      def log_message(self, *a): pass
+  if V == "1.3": sys.exit("nao inicia")
+  time.sleep(1)
+  HTTPServer(("127.0.0.1", int(sys.argv[1])), S).serve_forever()
+  FIM
+  done
+  echo 8101 > no-ar; chown -R aluno:aluno /home/aluno
+  cat > /opt/lab/zera.sh <<'FIM'
+  pkill -f 'versoes/.*/servidor.py'; sleep 0.3
+  setpriv --reuid=1000 --regid=1000 --clear-groups nohup python3 /home/aluno/versoes/1.0/servidor.py 8101 >/dev/null 2>&1 &
+  echo 8101 > /home/aluno/no-ar; chown aluno:aluno /home/aluno/no-ar
+  for _ in $(seq 30); do curl -fsS -m 1 localhost:8101/saude >/dev/null 2>&1 && break; sleep 0.2; done
+  FIM
+  chmod 755 /opt/lab; bash /opt/lab/zera.sh
+tarefas:
+  - titulo: Espere ficar pronto
+    enunciado: "Crie `~/esperar.sh PORTA`, executável: sai com 0 assim que `http://localhost:PORTA/saude` responder com sucesso e com erro se não responder em **até 6 segundos**. Não pode usar um tempo fixo."
+    dica: Um laço com `curl -fsS -m 1` e `sleep 0.5`, com um número limitado de voltas.
+    solucao: |
+      printf '#!/usr/bin/env bash\nfor _ in $(seq 8); do\n  curl -fsS -m 1 "http://localhost:$1/saude" >/dev/null 2>&1 && exit 0\n  sleep 0.5\ndone\nexit 1\n' > ~/esperar.sh; chmod +x ~/esperar.sh
+    verificar: |
+      e=$CASA/esperar.sh; [ -x $e ] || exit 1; bash /opt/lab/zera.sh
+      i=$(date +%s%N); como_aluno $e 8101 || exit 1; m=$(( ($(date +%s%N) - i) / 1000000 )); [ $m -lt 900 ] || exit 1
+      i=$(date +%s); como_aluno timeout 9 $e 8199; r=$?; [ $r != 0 ] && [ $r != 124 ] && [ $(( $(date +%s) - i )) -le 7 ]
+  - titulo: Publique ao lado
+    enunciado: "Crie `~/publicar.sh VERSAO`, executável. Ele sobe a versão na porta **que não está no ar**, espera ficar saudável, grava a porta nova em `~/no-ar` e então encerra a antiga."
+    dica: "Leia a porta atual, calcule a outra, inicie com `nohup python3 ... >/dev/null 2>&1 &` e use o `esperar.sh`. Encerre a antiga com `pkill -f \"servidor.py $antiga\"`."
+    solucao: |
+      cat > ~/publicar.sh <<'FIM'
+      #!/usr/bin/env bash
+      set -euo pipefail
+      versao=${1:?informe a versão}
+      programa="$HOME/versoes/$versao/servidor.py"
+      [ -f "$programa" ] || { echo "versão não existe: $versao" >&2; exit 1; }
+      atual=$(cat "$HOME/no-ar")
+      nova=8101; [ "$atual" = 8101 ] && nova=8102
+      pkill -f "servidor.py $nova" || true
+      nohup python3 "$programa" "$nova" > /dev/null 2>&1 &
+      if ! "$HOME/esperar.sh" "$nova" || [ "$(curl -fsS -m 2 "localhost:$nova/versao")" != "$versao" ]; then
+        pkill -f "servidor.py $nova" || true
+        echo "$(date +%FT%T) $versao falhou" >> "$HOME/publicacoes.log"
+        echo "a versão $versao falhou, nada mudou" >&2; exit 1
+      fi
+      echo "$nova" > "$HOME/no-ar"
+      pkill -f "servidor.py $atual" || true
+      echo "$(date +%FT%T) $versao ok" >> "$HOME/publicacoes.log"
+      FIM
+      chmod +x ~/publicar.sh
+    verificar: |
+      p=$CASA/publicar.sh; [ -x $p ] || exit 1; bash /opt/lab/zera.sh
+      como_aluno timeout 12 $p 1.1 >/dev/null 2>&1 || exit 1; sleep 0.3
+      [ "$(tr -d '[:space:]' < $CASA/no-ar)" = 8102 ] && [ "$(curl -fsS -m 2 localhost:8102/versao)" = 1.1 ] && ! curl -fsS -m 1 localhost:8101/saude
+  - titulo: Desista se estiver ruim
+    enunciado: Publicar a `1.2`, que responde com erro, ou a `1.3`, que nem inicia, deve sair com erro. A versão no ar continua atendendo na **mesma porta**, e o processo que falhou não pode sobrar.
+    dica: Só mexa em `~/no-ar` e na versão antiga **depois** da conferência. Se falhar, encerre a nova.
+    solucao: ~/publicar.sh 1.2 || true
+    verificar: |
+      p=$CASA/publicar.sh; [ -x $p ] || exit 1; bash /opt/lab/zera.sh
+      for v in 1.2 1.3; do como_aluno timeout 9 $p $v >/dev/null 2>&1; r=$?; [ $r != 0 ] && [ $r != 124 ] || exit 1; done; sleep 0.3
+      [ "$(tr -d '[:space:]' < $CASA/no-ar)" = 8101 ] && [ "$(curl -fsS -m 2 localhost:8101/versao)" = 1.0 ] && ! pgrep -f 'servidor.py 8102'
+  - titulo: Nunca fique fora do ar
+    enunciado: Durante uma publicação normal, a porta indicada em `~/no-ar` deve responder o tempo todo. O corretor faz pedidos sem parar enquanto publica.
+    dica: A ordem é subir a nova, conferir, trocar o arquivo e, só no fim, encerrar a antiga.
+    solucao: ~/publicar.sh 1.1
+    verificar: |
+      bash /opt/lab/zera.sh; f=/tmp/.falhas; rm -f $f
+      ( for _ in $(seq 60); do a=$(cat $CASA/no-ar); curl -fsS -m 1 localhost:$a/saude >/dev/null 2>&1 || { b=$(cat $CASA/no-ar); curl -fsS -m 1 localhost:$b/saude >/dev/null 2>&1 || echo x >> $f; }; sleep 0.05; done ) & l=$!
+      como_aluno timeout 9 $CASA/publicar.sh 1.1 >/dev/null 2>&1; r=$?; wait $l; [ $r = 0 ] && [ ! -e $f ]
+  - titulo: Registre cada tentativa
+    enunciado: "Cada execução acrescenta uma linha em `~/publicacoes.log`, com a versão e a palavra `ok` ou `falhou`."
+    dica: "`echo \"$(date +%FT%T) $versao ok\" >> ~/publicacoes.log`, nos dois caminhos do script."
+    solucao: ~/publicar.sh 1.2 || true
+    verificar: |
+      bash /opt/lab/zera.sh; l=$CASA/publicacoes.log; n=$(grep -c . $l) || exit 1
+      como_aluno timeout 9 $CASA/publicar.sh 1.1 >/dev/null 2>&1; como_aluno timeout 9 $CASA/publicar.sh 1.2 >/dev/null 2>&1
+      [ "$(grep -c . $l)" = $((n + 2)) ] && tail -2 $l | head -1 | grep -q '1\.1.*ok' && tail -1 $l | grep -q '1\.2.*falhou'

@@ -1,0 +1,153 @@
+texto: |
+  Você vai escrever `~/resiliencia.py`, um módulo com proteções para chamadas que falham. O corretor importa o seu módulo e simula as falhas, com um **relógio falso**. Por isso, o tempo entra como argumento.
+
+  Experimente com `cd ~ && python3 -c 'import resiliencia'`. Só a biblioteca padrão está disponível.
+preparar: |
+  cat > /opt/lab/t.py <<'FIM'
+  import signal, sys, threading, time
+  signal.alarm(8); sys.dont_write_bytecode = True; sys.path.insert(0, "/home/aluno")
+  import resiliencia as m
+  class Fim(Exception): pass
+  def falha(n, erro=ConnectionError):
+      c = {"n": 0}
+      def f():
+          c["n"] += 1
+          if c["n"] <= n: raise erro("simulado")
+          return "ok"
+      f.c = c; return f
+  def pega(tipo, f, *a, **k):
+      try: f(*a, **k)
+      except Exception as e: assert type(e) is tipo, repr(e); return e
+      raise AssertionError(f"esperava {tipo}")
+  def novo(**k):
+      r = {"t": 1000.0}; d = m.Disjuntor(limite=3, espera=30, relogio=lambda: r["t"], **k); return d, r
+  FIM
+  chmod 755 /opt/lab; chmod 644 /opt/lab/t.py
+tarefas:
+  - titulo: Repita com critério
+    enunciado: |
+      Escreva `repetir(funcao, tentativas=3, dormir=time.sleep)`. Ela chama `funcao()` e devolve o resultado. Se der `ConnectionError` ou `TimeoutError`, tenta de novo, até o total de `tentativas`. Depois da última, o erro original sobe. **Outros erros não são repetidos.**
+    dica: Um laço `for` com `try/except (ConnectionError, TimeoutError)`. Na última volta, use `raise`.
+    solucao: |
+      cat > ~/resiliencia.py <<'FIM'
+      import random
+      import time
+
+
+      def repetir(funcao, tentativas=3, dormir=time.sleep):
+          for n in range(tentativas):
+              try:
+                  return funcao()
+              except (ConnectionError, TimeoutError):
+                  if n == tentativas - 1:
+                      raise
+                  dormir(min(2**n, 10) * random.uniform(1, 1.5))
+
+
+      class Aberto(Exception):
+          pass
+
+
+      class Disjuntor:
+          def __init__(self, limite=5, espera=30, relogio=time.monotonic):
+              self.limite, self.espera, self.relogio = limite, espera, relogio
+              self.falhas = 0
+              self.aberto_em = None
+
+          def chamar(self, funcao):
+              if self.aberto_em is not None and self.relogio() - self.aberto_em < self.espera:
+                  raise Aberto
+              try:
+                  resultado = funcao()
+              except Exception:
+                  self.falhas += 1
+                  if self.aberto_em is not None or self.falhas >= self.limite:
+                      self.aberto_em = self.relogio()
+                  raise
+              self.falhas, self.aberto_em = 0, None
+              return resultado
+
+
+      class UltimoValor:
+          def __init__(self, funcao):
+              self.funcao, self.tem, self.valor = funcao, False, None
+
+          def obter(self):
+              try:
+                  self.valor, self.tem = self.funcao(), True
+                  return self.valor, True
+              except Exception:
+                  if not self.tem:
+                      raise
+                  return self.valor, False
+      FIM
+    verificar: |
+      como_aluno python3 - <<'FIM'
+      exec(open("/opt/lab/t.py").read())
+      z = lambda s: None
+      f = falha(2); assert m.repetir(f, dormir=z) == "ok" and f.c["n"] == 3
+      f = falha(9, TimeoutError); pega(TimeoutError, m.repetir, f, tentativas=4, dormir=z); assert f.c["n"] == 4
+      f = falha(1, ValueError); pega(ValueError, m.repetir, f, dormir=z); assert f.c["n"] == 1
+      FIM
+  - titulo: Espere cada vez mais
+    enunciado: Entre as tentativas, chame `dormir(segundos)` com uma base de 1, 2, 4, 8..., limitada a **10**. Some uma variação **aleatória** de até 50% da base, para mais. Não espere depois da última tentativa.
+    dica: "`min(2 ** n, 10) * random.uniform(1, 1.5)`."
+    solucao: grep -n uniform ~/resiliencia.py
+    verificar: |
+      como_aluno python3 - <<'FIM'
+      exec(open("/opt/lab/t.py").read())
+      T = []
+      for _ in range(20):
+          e = []; pega(ConnectionError, m.repetir, falha(99), tentativas=7, dormir=e.append); assert len(e) == 6, e
+          for x, b in zip(e, (1, 2, 4, 8, 10, 10)): assert b <= x <= b * 1.5, (x, b)
+          T.append(tuple(e))
+      assert len(set(T)) > 10
+      FIM
+  - titulo: Abra o disjuntor
+    enunciado: |
+      Crie a exceção `Aberto` e a classe `Disjuntor(limite=5, espera=30, relogio=time.monotonic)`, com o método `chamar(funcao)`. Ele devolve o resultado ou deixa o erro subir. Depois de `limite` falhas **seguidas**, passa a lançar `Aberto` **sem chamar** a função. Um sucesso zera a contagem.
+    dica: Guarde `self.falhas` e `self.aberto_em`. Use `self.relogio()` para saber a hora, nunca `time` direto.
+    solucao: grep -n Disjuntor ~/resiliencia.py
+    verificar: |
+      como_aluno python3 - <<'FIM'
+      exec(open("/opt/lab/t.py").read())
+      d, r = novo(); f = falha(99)
+      for _ in range(3): pega(ConnectionError, d.chamar, f)
+      r["t"] += 29; pega(m.Aberto, d.chamar, f); assert f.c["n"] == 3
+      d, r = novo(); a, b = falha(2), falha(2)
+      for x in (a, a): pega(ConnectionError, d.chamar, x)
+      assert d.chamar(a) == "ok"
+      for x in (b, b): pega(ConnectionError, d.chamar, x)
+      assert d.chamar(b) == "ok"
+      FIM
+  - titulo: Teste a recuperação
+    enunciado: Depois de `espera` segundos aberto, a próxima chamada passa. Se der certo, o disjuntor fecha e volta ao normal. Se falhar, ele abre de novo **na hora**, por mais `espera` segundos.
+    dica: Ao falhar com `aberto_em` já preenchido, atualize-o com a hora atual, sem esperar o limite.
+    solucao: grep -n aberto_em ~/resiliencia.py
+    verificar: |
+      como_aluno python3 - <<'FIM'
+      exec(open("/opt/lab/t.py").read())
+      d, r = novo(); f = falha(4)
+      for _ in range(3): pega(ConnectionError, d.chamar, f)
+      r["t"] += 31; pega(ConnectionError, d.chamar, f); assert f.c["n"] == 4
+      r["t"] += 5; pega(m.Aberto, d.chamar, f); assert f.c["n"] == 4
+      r["t"] += 26; assert d.chamar(f) == "ok"; g = falha(2)
+      pega(ConnectionError, d.chamar, g); pega(ConnectionError, d.chamar, g); assert d.chamar(g) == "ok"
+      FIM
+  - titulo: Entregue o último valor
+    enunciado: |
+      Escreva a classe `UltimoValor(funcao)`, com o método `obter()`, que devolve um par `(valor, atual)`. Se a função funciona, guarda e devolve `(valor, True)`. Se falha, devolve o último guardado com `False`. Se nunca houve um valor, o erro sobe.
+    dica: Cuidado com valores como `0` e `None`, que também são válidos. Guarde em separado se já existe um valor.
+    solucao: grep -n UltimoValor ~/resiliencia.py
+    verificar: |
+      como_aluno python3 - <<'FIM'
+      exec(open("/opt/lab/t.py").read())
+      for bom in (7, 0, None):
+          fila = [bom, ConnectionError("x"), ValueError("y"), 9]
+          def f():
+              x = fila.pop(0)
+              if isinstance(x, Exception): raise x
+              return x
+          u = m.UltimoValor(f); assert [u.obter() for _ in range(4)] == [(bom, True), (bom, False), (bom, False), (9, True)]
+      pega(ConnectionError, m.UltimoValor(falha(1)).obter)
+      FIM

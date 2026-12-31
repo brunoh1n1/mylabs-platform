@@ -1,0 +1,22 @@
+cenas:
+  - titulo: Testes que dão confiança
+    fala: Sem testes, a automação só leva o erro para produção mais depressa. Neste módulo, você escreve testes que pegam defeitos de verdade.
+  - titulo: A pirâmide
+    fala: Tenha muitos testes pequenos e rápidos, alguns que juntam as peças e poucos que usam o sistema inteiro. Quanto mais alto, mais lento e mais frágil.
+    tabela: [["Tipo", "Quantos", "Tempo de cada"], ["unidade", "muitos", "milissegundos"], ["integração", "alguns", "segundos"], ["ponta a ponta", "poucos", "minutos"]]
+  - titulo: Três partes
+    fala: Todo bom teste tem três partes. Prepara a situação, executa uma ação e confere o resultado. E o nome diz qual comportamento está sendo protegido.
+    codigo: |-
+      def test_frete_gratis_acima_de_200(self):
+          pedido = Pedido(total=250)       # prepara
+          valor = frete(pedido)            # executa
+          self.assertEqual(valor, 0)       # confere
+  - titulo: Teste as beiradas
+    fala: Defeitos moram nas beiradas. Se a regra vale acima de duzentos, teste cento e noventa e nove, duzentos e duzentos e um. E também o vazio, o zero e o negativo.
+    pontos: ["O valor exato do limite", "Vazio, zero e negativo", "O que deve dar erro"]
+  - titulo: O teste do teste
+    fala: Quebre o código de propósito. Se o teste continuar verde, ele não protege nada. Todo teste novo precisa ser visto falhando pelo menos uma vez.
+    fluxo: ["Quebre o código", "O teste fica vermelho?", "Desfaça a quebra"]
+  - titulo: Agora é com você
+    fala: No laboratório, o corretor vai colocar defeitos no código. Os seus testes precisam encontrar todos.
+    pontos: ["Teste os limites", "Teste os erros", "Encontre o defeito escondido"]

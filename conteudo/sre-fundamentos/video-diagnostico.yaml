@@ -1,0 +1,22 @@
+cenas:
+  - titulo: Diagnosticar com método
+    fala: Diante de um sistema parado, a vontade é mexer em tudo. Neste módulo, você troca o palpite por um método e encontra a causa mais rápido.
+  - titulo: O ciclo
+    fala: Observe, levante uma hipótese, pense em um teste que possa derrubá-la e teste. Se caiu, vá para a próxima. Você elimina possibilidades, em vez de se apegar à primeira.
+    fluxo: ["Observar", "Hipótese", "Testar", "Eliminar ou confirmar"]
+  - titulo: O que mudou?
+    fala: Sistemas estáveis não quebram sozinhos. Publicação, configuração, volume, certificado, dependência. Comece pelas mudanças próximas do horário em que tudo começou.
+    pontos: ["Publicações e configurações", "Aumento de movimento", "Algo que expirou", "Serviços de terceiros"]
+  - titulo: Divida ao meio
+    fala: Um pedido passa por vários pontos. Teste no meio do caminho. Se ali está bom, o problema está depois. Se está ruim, está antes. Cada teste descarta metade.
+    terminal: |-
+      $ curl -m 3 localhost:8080/saude     # direto no serviço
+      {"ok": true}
+      $ curl -m 3 https://loja/saude       # pelo balanceador
+      curl: (28) Operation timed out
+  - titulo: Estanque primeiro
+    fala: Durante um incidente, a prioridade é reduzir o impacto. Volte a versão, desligue a funcionalidade, desvie o tráfego. A causa completa pode esperar, desde que você guarde as provas.
+    pontos: ["Reduza o impacto", "Guarde registros e gráficos", "Depois, investigue com calma"]
+  - titulo: Agora é com você
+    fala: São dois laboratórios. No primeiro, um serviço parado. No segundo, um sistema lento, que você resolve seguindo os rastros.
+    pontos: ["Confirme o sintoma", "Siga as provas", "Verifique a correção"]

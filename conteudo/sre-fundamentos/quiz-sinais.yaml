@@ -1,0 +1,21 @@
+perguntas:
+  - pergunta: Qual dos quatro sinais costuma avisar antes de o problema chegar a quem usa?
+    opcoes: ["Latência", "Tráfego", "Erros", "Saturação"]
+    certa: 3
+    explicacao: Um recurso enchendo aos poucos dá tempo de agir.
+  - pergunta: Por que medir a latência dos erros em separado?
+    opcoes: ["Um erro imediato puxa a média para baixo e esconde o problema", "Erros não têm latência", "Para economizar", "O Prometheus exige"]
+    certa: 0
+    explicacao: O sistema pareceria mais rápido justo quando está quebrado.
+  - pergunta: Qual rótulo **não** deve ser usado em uma métrica?
+    opcoes: ["Código da resposta", "Método", "Identificador do usuário", "Rota"]
+    certa: 2
+    explicacao: Cada valor cria uma série nova. Um milhão de usuários derruba o monitoramento.
+  - pergunta: Por que publicar um contador, e não a velocidade já calculada?
+    opcoes: ["É mais bonito", "Nada se perde entre duas leituras", "Usa menos rede", "Porque ele desce"]
+    certa: 1
+    explicacao: A diferença entre duas leituras inclui todos os pedidos do intervalo.
+  - pergunta: O que um rastro mostra que uma métrica não mostra?
+    opcoes: ["O total de pedidos", "O uso de disco", "Em qual etapa do caminho um pedido gastou o tempo", "O preço do servidor"]
+    certa: 2
+    explicacao: Cada trecho traz início, duração e quem o chamou.

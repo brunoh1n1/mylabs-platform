@@ -1,0 +1,21 @@
+perguntas:
+  - pergunta: O processo aparece na lista, mas as pessoas não conseguem acessar. Que verificação teria pego isso?
+    opcoes: ["Conferir se o processo existe", "Pedir `/saude` com limite de tempo", "Ver o uso de disco", "Olhar o horário do servidor"]
+    certa: 1
+    explicacao: Um processo travado continua existindo. Só perguntando a ele você descobre.
+  - pergunta: O que `CrashLoopBackOff` significa?
+    opcoes: ["Defeito na rede", "Falta de disco", "O contêiner morre logo ao iniciar, e o Kubernetes espera para tentar de novo", "A imagem não existe"]
+    certa: 2
+    explicacao: A causa costuma estar no registro da execução anterior, com `--previous`.
+  - pergunta: Três partes obrigatórias têm 99,9% cada. Qual a disponibilidade do conjunto?
+    opcoes: ["Cerca de 99,7%", "99,9%", "99,99%", "100%"]
+    certa: 0
+    explicacao: "Em série, multiplica: 0,999 × 0,999 × 0,999 ≈ 0,997."
+  - pergunta: Duas cópias da aplicação caíram juntas. Qual a explicação mais comum?
+    opcoes: ["Azar", "O balanceador", "Falta de uma terceira", "Algo em comum, como a mesma mudança publicada nas duas"]
+    certa: 3
+    explicacao: A conta da redundância só vale para falhas independentes.
+  - pergunta: Por que salvar o registro antes de reiniciar?
+    opcoes: ["Para liberar espaço", "Porque o reinício pode apagar as pistas da causa", "Para reiniciar mais rápido", "Não é preciso"]
+    certa: 1
+    explicacao: Sem as provas, o problema volta, e ninguém sabe o motivo.

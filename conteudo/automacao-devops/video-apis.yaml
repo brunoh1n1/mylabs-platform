@@ -1,0 +1,22 @@
+cenas:
+  - titulo: Conversar com APIs
+    fala: Boa parte da automação é fazer sistemas conversarem. Neste módulo, você consulta APIs, trata a resposta e lida com o que sempre acontece, que é a falha.
+  - titulo: Pedido e resposta
+    fala: Todo pedido tem um método, um endereço e, às vezes, um corpo. Toda resposta tem um código. A casa dos duzentos é sucesso, a dos quatrocentos é erro seu, e a dos quinhentos é erro do servidor.
+    tabela: [["Código", "Significa", "Tentar de novo?"], ["200", "deu certo", "não precisa"], ["404", "não existe", "não"], ["429", "pedidos demais", "sim, mais devagar"], ["503", "indisponível agora", "sim"]]
+  - titulo: Extraia com o `jq`
+    fala: A resposta costuma vir em JSON. O jq filtra e transforma essa resposta. Aqui, pego de cada servidor com problema apenas o nome.
+    terminal: |-
+      $ curl -fsS localhost:8080/servidores |
+          jq -r '.[] | select(.ok == false) | .nome'
+      web-3
+      fila-1
+  - titulo: Tente de novo, com calma
+    fala: Redes falham por um instante e voltam. Tente mais de uma vez, esperando cada vez mais. E sempre com um limite, tanto de tempo quanto de tentativas.
+    fluxo: ["Falhou", "Espera 1 s", "Falhou", "Espera 2 s", "Falhou", "Espera 4 s"]
+  - titulo: Cuidado ao repetir
+    fala: Consultar duas vezes não faz mal. Cobrar duas vezes faz. Antes de repetir um pedido que altera algo, tenha certeza de que o sistema reconhece a repetição.
+    pontos: ["`GET` pode repetir", "`POST` pode duplicar", "Use uma chave de idempotência"]
+  - titulo: Agora é com você
+    fala: No laboratório, você automatiza um relatório a partir de uma API que falha de vez em quando.
+    pontos: ["Filtre a resposta", "Percorra as páginas", "Resista às falhas"]

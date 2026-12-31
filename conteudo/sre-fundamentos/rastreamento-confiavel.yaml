@@ -1,0 +1,155 @@
+minutos: 50
+texto: |
+  A **Entrega Já** (fictícia) pediu ajuda com o serviço de rastreamento, em `~/rastreio`:
+
+  - `acessos.csv`: um mês de pedidos (`dia,code,ms,erro`);
+  - `servidor.py`: o serviço, que lê os pacotes de `pacotes.json` e usa um sistema externo, a *transportadora*, na porta 8402;
+  - `iniciar.sh`: inicia o serviço na porta 8401.
+
+  Um pedido é **bom** se o código é menor que 500 **e** ele levou menos de 500 ms. A meta combinada é **99%** de pedidos bons.
+preparar: |
+  mkdir -p rastreio && cd rastreio
+  cat > /opt/lab/g.py <<'FIM'
+  import json, random
+  r = random.Random(29); L = []
+  for d in range(1, 31):
+      for _ in range(r.randint(380, 420)):
+          x = r.random(); ruim = .06 if d in (9, 10, 11, 23, 24) else .008
+          if x < ruim: L.append((d, 504, r.randint(9000, 10000), "transportadora sem resposta"))
+          elif x < ruim + .003: L.append((d, 500, r.randint(5, 20), "pacote sem peso"))
+          elif x < ruim + .004: L.append((d, 200, r.randint(520, 900), ""))
+          elif x < ruim + .02: L.append((d, 404, r.randint(3, 9), ""))
+          else: L.append((d, 200, r.randint(15, 140), ""))
+  open("/home/aluno/rastreio/acessos.csv", "w").write("dia,code,ms,erro\n" + "".join(",".join(map(str, x)) + "\n" for x in L))
+  n = len(L); m = sum(not (c < 500 and ms < 500) for _, c, ms, _ in L); json.dump({"sli": f"{100 * (n - m) / n:.2f}", "gasto": round(100 * m / (n * .01))}, open("/opt/lab/certo.json", "w"))
+  FIM
+  python3 /opt/lab/g.py
+  echo '{"A1": {"cidade": "Fortaleza", "peso": 2}, "B2": {"cidade": "Recife"}}' > pacotes.json
+  cat > servidor.py <<'FIM'
+  import json
+  import os
+  import pathlib
+  from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+  from urllib.request import urlopen
+
+  PASTA = pathlib.Path(__file__).parent
+  EXTERNO = os.environ.get("TRANSPORTADORA", "http://localhost:8402")
+  PORTA = int(os.environ.get("PORTA", "8401"))
+
+
+  def previsao(codigo):
+      """Pergunta à transportadora quantos dias faltam."""
+      return json.load(urlopen(f"{EXTERNO}/previsao/{codigo}"))["dias"]
+
+
+  def rastrear(codigo):
+      pacotes = json.loads((PASTA / "pacotes.json").read_text())
+      if codigo not in pacotes:
+          return 404, {"erro": "pacote desconhecido"}
+      p = pacotes[codigo]
+      return 200, {"codigo": codigo, "cidade": p["cidade"], "peso": p["peso"], "dias": previsao(codigo)}
+
+
+  class Api(BaseHTTPRequestHandler):
+      def do_GET(self):
+          if self.path == "/saude":
+              codigo, corpo = 200, {"ok": True}
+          else:
+              try:
+                  codigo, corpo = rastrear(self.path.strip("/"))
+              except Exception as erro:
+                  codigo, corpo = 500, {"erro": repr(erro)}
+          self.send_response(codigo)
+          self.end_headers()
+          self.wfile.write(json.dumps(corpo).encode())
+
+      def log_message(self, *args):
+          pass
+
+
+  ThreadingHTTPServer(("127.0.0.1", PORTA), Api).serve_forever()
+  FIM
+  printf '#!/bin/bash\ncd "$(dirname "$0")" || exit 1\npkill -f rastreio/servidor.py\nsetsid nohup python3 "$PWD/servidor.py" >> servidor.log 2>&1 < /dev/null &\n' > iniciar.sh; chmod 755 iniciar.sh; chown -R aluno:aluno /home/aluno/rastreio
+  cat > /opt/lab/externo.py <<'FIM'
+  import sys, time
+  from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+  modo = sys.argv[2]
+  class S(BaseHTTPRequestHandler):
+      def do_GET(self):
+          if modo == "lento": time.sleep(30)
+          self.send_response(500 if modo == "erro" else 200); self.end_headers(); self.wfile.write(b'{"dias": 3}')
+      def log_message(self, *a): pass
+  ThreadingHTTPServer(("127.0.0.1", int(sys.argv[1])), S).serve_forever()
+  FIM
+  cat > /opt/lab/t.sh <<'FIM'
+  # uso: . t.sh MODO ; sobe a cópia em 8491 com a transportadora em 8492
+  T=$(mktemp -d); cp /home/aluno/rastreio/{servidor.py,pacotes.json} $T/ || exit 1; chmod -R a+rX $T; chmod 755 $T
+  echo '{"A1": {"cidade": "Fortaleza", "peso": 2}, "B2": {"cidade": "Recife"}}' > $T/pacotes.json
+  python3 /opt/lab/externo.py 8492 $1 >/dev/null 2>&1 & X=$!
+  setpriv --reuid=1000 --regid=1000 --clear-groups env -i PATH=/usr/bin:/bin HOME=/tmp LANG=C.UTF-8 PORTA=8491 TRANSPORTADORA=http://localhost:8492 python3 -B $T/servidor.py >/dev/null 2>&1 & S=$!
+  for _ in $(seq 40); do curl -fsS -m 1 -o /dev/null localhost:8491/saude 2>/dev/null && curl -s -m 1 -o /dev/null localhost:8492/x; [ $? != 7 ] && break; sleep 0.1; done
+  p() { curl -s -m 3 -w '\n%{http_code} %{time_total}' localhost:8491/$1; }
+  fim() { kill -9 $X $S 2>/dev/null; wait 2>/dev/null; rm -rf $T; exit $1; }
+  FIM
+  chmod 700 /opt/lab
+  nohup python3 /opt/lab/externo.py 8402 normal >/dev/null 2>&1 &
+  setpriv --reuid=1000 --regid=1000 --clear-groups env HOME=/home/aluno /home/aluno/rastreio/iniciar.sh
+tarefas:
+  - titulo: Meça como as pessoas sentem
+    enunciado: Grave em `~/sli.txt` a porcentagem de pedidos **bons** no mês, com duas casas decimais.
+    dica: "Um 404 rápido conta como bom: o serviço respondeu certo. `awk -F, 'NR > 1 {n++; if ($2 < 500 && $3 < 500) b++}'`"
+    solucao: awk -F, 'NR > 1 {n++; if ($2 < 500 && $3 < 500) b++} END {printf "%.2f\n", 100 * b / n}' ~/rastreio/acessos.csv > ~/sli.txt
+    verificar: '[ "$(tr -d "[:space:]%" < $CASA/sli.txt | tr , .)" = "$(jq -r .sli /opt/lab/certo.json)" ]'
+  - titulo: Quanto do orçamento foi gasto?
+    enunciado: Com a meta de 99%, grave em `~/gasto.txt` a porcentagem do orçamento de erro consumida, arredondada para inteiro. Passar de 100 significa que estourou.
+    dica: "100 × pedidos ruins ÷ (total × 0,01)."
+    solucao: awk -F, 'NR > 1 {n++; if (!($2 < 500 && $3 < 500)) m++} END {printf "%.0f\n", 100 * m / (n * 0.01)}' ~/rastreio/acessos.csv > ~/gasto.txt
+    verificar: 'd=$(tr -d "[:space:]%" < $CASA/gasto.txt); c=$(jq .gasto /opt/lab/certo.json); [[ $d =~ ^[0-9]+$ ]] && [ $((d - c)) -ge -1 ] && [ $((d - c)) -le 1 ]'
+  - titulo: Ache a maior causa
+    enunciado: Grave em `~/causa.txt` o texto da coluna `erro` que mais aparece.
+    dica: Ignore as linhas com a coluna vazia.
+    solucao: awk -F, 'NR > 1 && $4 != "" {print $4}' ~/rastreio/acessos.csv | sort | uniq -c | sort -rn | awk 'NR == 1 {$1 = ""; sub(/^ /, ""); print}' > ~/causa.txt
+    verificar: '[ "$(xargs < $CASA/causa.txt)" = "transportadora sem resposta" ]'
+  - titulo: Não espere para sempre
+    enunciado: Quando a transportadora trava, o cliente espera à toa. Mude o `servidor.py` para responder **200 em menos de 1 segundo**, com a cidade e com `dias` igual a `null`. O mesmo vale se ela responder com erro. Funcionando, `dias` continua vindo.
+    dica: "`urlopen(..., timeout=0.5)` dentro de um `try`. Em caso de `OSError`, devolva `None`. O limite de tempo e os erros HTTP são tipos de `OSError`."
+    solucao: |
+      python3 - <<'FIM'
+      p = "/home/aluno/rastreio/servidor.py"
+      s = open(p).read()
+      s = s.replace('    return json.load(urlopen(f"{EXTERNO}/previsao/{codigo}"))["dias"]', '    try:\n        with urlopen(f"{EXTERNO}/previsao/{codigo}", timeout=0.5) as r:\n            return json.load(r)["dias"]\n    except (OSError, ValueError, KeyError):\n        return None')
+      s = s.replace('p["peso"]', 'p.get("peso")')
+      open(p, "w").write(s)
+      FIM
+    verificar: |
+      for modo in lento erro normal; do ( . /opt/lab/t.sh $modo; o=$(p A1); c=$(tail -1 <<<"$o"); j=$(head -1 <<<"$o"); e=null; [ $modo = normal ] && e=3
+        [ "${c%% *}" = 200 ] && awk -v t="${c##* }" 'BEGIN {exit !(t < 1)}' && jq -e ".cidade == \"Fortaleza\" and .dias == $e" <<<"$j" >/dev/null && fim 0; fim 1 ) || exit 1; done
+  - titulo: Corrija a segunda causa
+    enunciado: O pacote `B2` não tem peso cadastrado e derruba a consulta. Ele deve responder 200, com `peso` igual a `null`. Depois, reinicie o serviço, para que a versão nova atenda na porta **8401**.
+    dica: "`p.get(\"peso\")` devolve `None` quando a chave não existe. Reinicie com `~/rastreio/iniciar.sh`."
+    solucao: ~/rastreio/iniciar.sh; sleep 1
+    verificar: |
+      ( . /opt/lab/t.sh normal; o=$(p B2); [ "$(tail -1 <<<"$o" | cut -d' ' -f1)" = 200 ] && jq -e '.cidade == "Recife" and has("peso") and .peso == null and .dias == 3' <<<"$(head -1 <<<"$o")" >/dev/null && fim 0; fim 1 ) || exit 1
+      for _ in $(seq 20); do curl -fsS -m 2 localhost:8401/B2 2>/dev/null | jq -e '.cidade == "Recife"' && exit 0; sleep 0.1; done; exit 1
+  - titulo: Registre a meta
+    enunciado: "Crie `~/meta.yaml` com as chaves `servico`, `medida`, `meta` (o número 99), `janela_dias` (30), `dono`, `se_estourar` e `alertas`: uma lista com ao menos **dois** itens, cada um com `velocidade` (número), `janela_longa`, `janela_curta` e `acao`. O alerta mais rápido deve ter a ação `chamar`, e o mais lento, `tarefa`."
+    dica: Use as velocidades que você aprendeu, 14.4 para chamar e 1 para abrir uma tarefa.
+    solucao: |
+      cat > ~/meta.yaml <<'FIM'
+      servico: rastreamento de pacotes
+      medida: respostas sem erro 5xx em menos de 500 ms, sobre o total
+      meta: 99
+      janela_dias: 30
+      dono: equipe de logística
+      se_estourar: só correções entram até a janela se recuperar
+      alertas:
+        - {velocidade: 14.4, janela_longa: 1h, janela_curta: 5m, acao: chamar}
+        - {velocidade: 1, janela_longa: 3d, janela_curta: 6h, acao: tarefa}
+      FIM
+    verificar: |
+      python3 - <<'FIM'
+      import yaml
+      d = yaml.safe_load(open("/home/aluno/meta.yaml")); a = sorted(d["alertas"], key=lambda x: x["velocidade"])
+      assert d["meta"] == 99 and d["janela_dias"] == 30 and all(str(d[k]).strip() and d[k] for k in ("servico", "medida", "dono", "se_estourar"))
+      assert len(a) >= 2 and a[-1]["acao"] == "chamar" and a[0]["acao"] == "tarefa" and a[-1]["velocidade"] > a[0]["velocidade"] > 0 and all(x["janela_longa"] and x["janela_curta"] for x in a)
+      FIM

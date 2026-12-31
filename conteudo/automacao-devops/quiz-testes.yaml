@@ -1,0 +1,21 @@
+perguntas:
+  - pergunta: A regra é "grátis a partir de 200". Que valores testar?
+    opcoes: ["Só 500", "0 e 1000", "199.99 e 200", "Qualquer um"]
+    certa: 2
+    explicacao: O defeito mais comum está no limite exato, como trocar `>=` por `>`.
+  - pergunta: Você quebrou o código de propósito, e todos os testes continuaram verdes. O que isso mostra?
+    opcoes: ["O código é robusto", "Os testes não protegem aquele comportamento", "A cobertura é de 100%", "Falta reiniciar"]
+    certa: 1
+    explicacao: Um teste que não falha quando deveria não serve de proteção.
+  - pergunta: Um script de limpeza apaga logs antigos. Que teste é indispensável além de "apagou o antigo"?
+    opcoes: ["Que não apagou o novo", "Que rodou em menos de 1 segundo", "Que o log tem data", "Nenhum"]
+    certa: 0
+    explicacao: Sem ele, um script que apaga tudo passaria no teste.
+  - pergunta: Qual é a melhor hora para escrever o teste de um defeito relatado?
+    opcoes: ["Depois de publicar a correção", "Quando sobrar tempo", "Nunca", "Antes de corrigir, para vê-lo falhar"]
+    certa: 3
+    explicacao: Assim você confirma que reproduziu a causa e que a correção resolve.
+  - pergunta: Uma função chama `date.today()` por dentro. Como facilitar o teste?
+    opcoes: ["Rodar só às segundas", "Receber a data como argumento", "Mudar o relógio do servidor", "Não testar"]
+    certa: 1
+    explicacao: Com a data vinda de fora, dá para testar qualquer dia.

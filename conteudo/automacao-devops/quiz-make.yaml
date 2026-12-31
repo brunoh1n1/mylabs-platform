@@ -1,0 +1,21 @@
+perguntas:
+  - pergunta: O Make mostra `missing separator`. Qual a causa mais provável?
+    opcoes: ["Falta uma vírgula", "A receita começa com espaços, e não com tabulação", "O alvo não existe", "Falta permissão"]
+    certa: 1
+    explicacao: O recuo da receita precisa ser uma tabulação.
+  - pergunta: Existe uma pasta `teste`, e `make teste` diz que já está atualizado. O que falta?
+    opcoes: ["Apagar a pasta", "Usar `make -j`", "Declarar `teste` em `.PHONY`", "Renomear o Makefile"]
+    certa: 2
+    explicacao: Sem isso, o Make acha que o alvo é o arquivo que já existe.
+  - pergunta: Na pipeline, por que usar `npm ci` em vez de `npm install`?
+    opcoes: ["Instala exatamente o que está no arquivo travado", "Não precisa de internet", "Instala só o que falta", "É a versão paga"]
+    certa: 0
+    explicacao: O `npm install` pode alterar versões, e o resultado deixa de ser o que foi testado.
+  - pergunta: Uma variável de ambiente obrigatória não foi definida. O que o programa deve fazer?
+    opcoes: ["Usar um valor qualquer", "Continuar e avisar no log", "Perguntar ao usuário", "Falhar logo ao iniciar, com mensagem clara"]
+    certa: 3
+    explicacao: Um erro na partida aparece durante a publicação. Um erro tardio aparece para o usuário.
+  - pergunta: Por que a pipeline deve chamar os mesmos comandos da sua máquina?
+    opcoes: ["Para economizar disco", "Para que uma falha lá possa ser repetida aqui", "Porque o Make exige", "Para evitar testes"]
+    certa: 1
+    explicacao: Se a lógica só existe na pipeline, investigar vira tentativa e erro.

@@ -1,0 +1,103 @@
+minutos: 55
+texto: |
+  Monte a entrega do serviço de cotações (empresa fictícia **Câmbio Claro**), em `~/cambio`. O código e os testes já existem. Falta todo o resto.
+
+  Tudo é chamado por um `Makefile`. Os servidores são simulados: `~/producao/versoes/<versão>/` guarda cada versão, e `~/producao/atual` é o link para a que está no ar.
+preparar: |
+  mkdir -p cambio/{src,testes} producao/versoes && cd cambio && touch src/__init__.py testes/__init__.py
+  printf 'def converter(valor, taxa):\n    if taxa <= 0:\n        raise ValueError("taxa inválida")\n    return round(valor * taxa, 2)\n' > src/cambio.py
+  printf 'import sys\n\nfrom src.cambio import converter\n\nprint(converter(float(sys.argv[1]), float(sys.argv[2])))\n' > cotar.py
+  printf 'import unittest\n\nfrom src.cambio import converter\n\n\nclass Teste(unittest.TestCase):\n    def test_converte(self):\n        self.assertEqual(converter(10, 5.5), 55.0)\n\n    def test_recusa_taxa_zero(self):\n        with self.assertRaises(ValueError):\n            converter(10, 0)\n' > testes/test_cambio.py
+  printf '#!/bin/bash\n# confere a versão que está em $1 (pasta)\ncd $1\npython3 -B cotar.py 10 5 | grep -q 50\n' > fumaca.sh; chmod 755 fumaca.sh
+  echo 1.0.0 > VERSAO; echo 'SENHA=ficticia' > .env
+  cat > /opt/lab/k.sh <<'FIM'
+  H=$(mktemp -d); cp -r /home/aluno/cambio $H/; mkdir -p $H/producao/versoes; rm -rf $H/cambio/saida; C=$H/cambio; P=$H/producao
+  m() { find $C -name __pycache__ -prune -exec rm -rf {} +; chown -R aluno:aluno $H; setpriv --reuid=1000 --regid=1000 --clear-groups env -i HOME=$H PATH=/usr/bin:/bin LANG=C.UTF-8 make --no-print-directory -C $C "$@" >$H/saida 2>&1; }
+  fim() { rm -rf $H; exit $1; }
+  FIM
+  chmod 755 /opt/lab; chown -R aluno:aluno /home/aluno/{cambio,producao}
+tarefas:
+  - titulo: Confira antes de tudo
+    enunciado: "`make conferir` roda o `shellcheck` no `fumaca.sh` e confere a sintaxe dos arquivos Python. O `fumaca.sh` tem avisos: corrija-os."
+    dica: "O `shellcheck` pede aspas em `\"$1\"` e um tratamento para o `cd` que falha. Para o Python, `python3 -m compileall -qf src cotar.py`."
+    solucao: |
+      cd ~/cambio && printf '#!/bin/bash\n# confere a versão que está em $1 (pasta)\ncd "$1" || exit 1\npython3 -B cotar.py 10 5 | grep -q 50\n' > fumaca.sh
+      cat > Makefile <<'FIM'
+      SHELL := bash
+      .SHELLFLAGS := -euo pipefail -c
+      VERSAO := $(shell cat VERSAO)
+      PACOTE := saida/cambio-$(VERSAO).tar.gz
+      PRODUCAO := $(HOME)/producao
+
+      .PHONY: conferir teste pacote publicar voltar
+
+      conferir:
+      	shellcheck *.sh
+      	python3 -m compileall -qf src cotar.py
+      FIM
+    verificar: |
+      . /opt/lab/k.sh; m conferir || fim 1; echo 'echo $1' >> $C/fumaca.sh; m conferir && fim 1; cp $CASA/cambio/fumaca.sh $C/; echo 'def x(:' >> $C/src/cambio.py; m conferir && fim 1; fim 0
+  - titulo: Teste
+    enunciado: "`make teste` faz a conferência e depois roda os testes."
+    dica: "`teste: conferir` cria a dependência."
+    solucao: |
+      cd ~/cambio && printf '\nteste: conferir\n\tpython3 -B -m unittest discover -s testes -t .\n' >> Makefile
+    verificar: |
+      . /opt/lab/k.sh; m teste && grep -qE 'Ran [1-9]' $H/saida || fim 1; sed -i 's/valor \* taxa/valor + taxa/' $C/src/cambio.py; m teste && fim 1
+      cp $CASA/cambio/src/cambio.py $C/src/; echo 'echo $1' >> $C/fumaca.sh; m teste && fim 1; fim 0
+  - titulo: Empacote uma vez só
+    enunciado: "`make pacote` testa e gera `saida/cambio-VERSAO.tar.gz`, com `src`, `cotar.py` e `VERSAO`, mais `saida/cambio-VERSAO.tar.gz.sha256`. O número vem do arquivo `VERSAO`. O `.env` e os testes ficam **fora**. Se o pacote daquela versão já existe, falha em vez de sobrescrever."
+    dica: "Confira com `[ ! -e arquivo ]` antes. Entre em `saida` para gerar a soma com caminho relativo."
+    solucao: |
+      cd ~/cambio && cat >> Makefile <<'FIM'
+
+      pacote: teste
+      	@[ ! -e $(PACOTE) ] || { echo "$(PACOTE) já existe" >&2; exit 1; }
+      	mkdir -p saida
+      	tar -czf $(PACOTE) --exclude=__pycache__ src cotar.py VERSAO
+      	cd saida && sha256sum cambio-$(VERSAO).tar.gz > cambio-$(VERSAO).tar.gz.sha256
+      FIM
+    verificar: |
+      . /opt/lab/k.sh; echo 3.2.1 > $C/VERSAO; m pacote || fim 1; f=$C/saida/cambio-3.2.1.tar.gz; l=$(tar -tzf $f | sed 's#^\./##')
+      grep -qx src/cambio.py <<<"$l" && grep -qx cotar.py <<<"$l" && grep -qx VERSAO <<<"$l" && ! grep -qE 'env|testes' <<<"$l" || fim 1
+      (cd $C/saida && sha256sum -c cambio-3.2.1.tar.gz.sha256) || fim 1; m pacote && fim 1; fim 0
+  - titulo: Publique o que foi testado
+    enunciado: "`make publicar` confere a soma do pacote **já gerado**, extrai em `~/producao/versoes/VERSAO` e troca o link `~/producao/atual`. Se a soma não bate ou o pacote não existe, falha sem mudar nada. Não gera o pacote de novo."
+    dica: "`cd saida && sha256sum -c ...` falha sozinho. Use `$(HOME)/producao` e `ln -sfn versoes/$(VERSAO)`."
+    solucao: |
+      cd ~/cambio && cat > publicar.sh <<'FIM'
+      #!/usr/bin/env bash
+      set -euo pipefail
+      versao=$1; producao=$HOME/producao
+      (cd saida && sha256sum -c --quiet "cambio-$versao.tar.gz.sha256")
+      anterior=$(readlink "$producao/atual" || true)
+      mkdir -p "$producao/versoes/$versao"
+      tar -xzf "saida/cambio-$versao.tar.gz" -C "$producao/versoes/$versao"
+      ln -sfn "versoes/$versao" "$producao/atual"
+      if ! ./fumaca.sh "$producao/atual"; then
+        if [ -n "$anterior" ]; then ln -sfn "$anterior" "$producao/atual"; else rm "$producao/atual"; fi
+        echo "a versão $versao falhou na verificação" >&2; exit 1
+      fi
+      if [ -n "$anterior" ] && [ "$anterior" != "versoes/$versao" ]; then echo "$anterior" > "$producao/anterior"; fi
+      FIM
+      chmod +x publicar.sh; printf '\npublicar:\n\t./publicar.sh $(VERSAO)\n' >> Makefile
+      make pacote && make publicar
+    verificar: |
+      . /opt/lab/k.sh; echo 2.0.0 > $C/VERSAO; m publicar && fim 1; [ ! -e $P/atual ] || fim 1; m pacote || fim 1; echo '# mudou depois' >> $C/src/cambio.py; m publicar || fim 1
+      [ "$(readlink $P/atual)" = versoes/2.0.0 ] || [ "$(readlink $P/atual)" = $P/versoes/2.0.0 ] || fim 1; grep -q 'mudou depois' $P/atual/src/cambio.py && fim 1
+      echo 2.0.1 > $C/VERSAO; m pacote || fim 1; echo lixo >> $C/saida/cambio-2.0.1.tar.gz; m publicar && fim 1; grep -q 2.0.0 $P/atual/VERSAO && fim 0; fim 1
+  - titulo: Verifique e desista
+    enunciado: Depois de trocar o link, o `publicar` roda `./fumaca.sh` na pasta no ar. Se falhar, o link **volta** para a versão anterior e o comando sai com erro.
+    dica: Guarde o destino do link com `readlink` antes de trocar.
+    solucao: cd ~/cambio && make publicar
+    verificar: |
+      . /opt/lab/k.sh; echo 1.0.0 > $C/VERSAO; m pacote && m publicar || fim 1; echo 1.1.0 > $C/VERSAO; echo 'raise SystemExit(1)' > $C/cotar.py; m pacote || fim 1; m publicar && fim 1
+      grep -q 1.0.0 $P/atual/VERSAO && (cd $P/atual && python3 -B cotar.py 10 5 | grep -q 50) && fim 0; fim 1
+  - titulo: Volte com um comando
+    enunciado: "`make voltar` devolve o link para a versão que estava no ar **antes** da última publicação bem-sucedida. Sem versão anterior, sai com erro."
+    dica: O `publicar` pode anotar a versão anterior em um arquivo, como `~/producao/anterior`.
+    solucao: |
+      cd ~/cambio && printf '\nvoltar:\n\t@[ -s $(PRODUCAO)/anterior ] || { echo "não há versão anterior" >&2; exit 1; }\n\tln -sfn "$$(cat $(PRODUCAO)/anterior)" $(PRODUCAO)/atual\n' >> Makefile
+    verificar: |
+      . /opt/lab/k.sh; echo 1.0.0 > $C/VERSAO; m voltar && fim 1; m pacote && m publicar || fim 1; m voltar && fim 1; echo 1.1.0 > $C/VERSAO; m pacote && m publicar || fim 1
+      grep -q 1.1.0 $P/atual/VERSAO || fim 1; m voltar || fim 1; grep -q 1.0.0 $P/atual/VERSAO && fim 0; fim 1

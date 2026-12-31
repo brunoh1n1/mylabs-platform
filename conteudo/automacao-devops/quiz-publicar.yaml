@@ -1,0 +1,21 @@
+perguntas:
+  - pergunta: Em qual estratégia a menor parte dos usuários é atingida por um defeito novo?
+    opcoes: ["Parar e trocar", "Azul e verde", "Canário", "Gradual"]
+    certa: 2
+    explicacao: Só uma fração do tráfego vai para a versão nova até os números confirmarem que está bem.
+  - pergunta: Por que não renomear direto uma coluna do banco durante uma publicação sem parada?
+    opcoes: ["A versão antiga ainda está no ar e usa o nome antigo", "O banco não permite", "Perde o índice", "É lento"]
+    certa: 0
+    explicacao: Use expandir e contrair, em etapas que podem ser desfeitas.
+  - pergunta: O script voltou para a versão anterior com sucesso. Com que código ele deve sair?
+    opcoes: ["0, porque o sistema está no ar", "Diferente de 0, porque a publicação falhou", "Tanto faz", "137"]
+    certa: 1
+    explicacao: A equipe precisa saber que a versão nova não entrou.
+  - pergunta: Os erros e o tempo de resposta estão normais, mas as compras caíram a zero. O que isso ensina?
+    opcoes: ["A monitoração está quebrada", "É coincidência", "Basta esperar", "É preciso acompanhar também uma medida do negócio"]
+    certa: 3
+    explicacao: Um defeito de tela pode impedir a compra sem gerar nenhum erro técnico.
+  - pergunta: "O que há de errado em usar `sleep 20` antes de conferir a versão nova?"
+    opcoes: ["Nada", "É curto em dias ruins e longo nos outros", "O `sleep` consome processador", "Não funciona em contêiner"]
+    certa: 1
+    explicacao: Consulte a saúde em intervalos curtos, com um limite total.

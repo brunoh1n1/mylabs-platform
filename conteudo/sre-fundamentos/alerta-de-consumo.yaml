@@ -1,0 +1,122 @@
+texto: |
+  Escreva `~/alertar.py`, que lê um CSV com `minuto,total,falhas` (uma linha por minuto, em ordem) e decide se alguém deve ser chamado. A meta é **99,9%**, ou seja, 0,1% pode falhar.
+
+  ```text
+  velocidade = (falhas ÷ total na janela) ÷ 0,001
+  ```
+
+  Há três arquivos de exemplo: `~/calmo.csv`, `~/soluco.csv` e `~/serio.csv`. Só a biblioteca padrão do Python está disponível.
+preparar: |
+  cat > /opt/lab/g.py <<'FIM'
+  import random, sys
+  def gera(caminho, faixas, n=400, semente=1, base=1000, total=None):
+      r = random.Random(semente); f = open(caminho, "w"); f.write("minuto,total,falhas\n")
+      for m in range(n):
+          t = total if total is not None else base + r.randint(-50, 50); taxa = next((x for a, b, x in faixas if a <= m < b), .0002)
+          f.write(f"{m},{t},{round(t * taxa)}\n")
+  def ref(caminho, vel=14.4, longa=60, curta=5):
+      L = [tuple(map(int, l.split(","))) for l in open(caminho).read().split()[1:]]
+      def v(i, j):
+          t = sum(x[1] for x in L[i - j + 1:i + 1]); return sum(x[2] for x in L[i - j + 1:i + 1]) / t / .001 if t else 0
+      return [i for i in range(longa - 1, len(L)) if v(i, longa) > vel and v(i, curta) > vel], v, L
+  FIM
+  cat > /opt/lab/t.py <<'FIM'
+  import os, subprocess, sys, tempfile
+  sys.path.insert(0, "/opt/lab"); sys.dont_write_bytecode = True
+  from g import gera, ref
+  d = tempfile.mkdtemp(); os.chmod(d, 0o755)
+  def roda(*a):
+      p = subprocess.run(["setpriv", "--reuid=1000", "--regid=1000", "--clear-groups", "python3", "-B", "/home/aluno/alertar.py", *a], capture_output=True, text=True, timeout=8)
+      return p.returncode, p.stdout.split()
+  def caso(nome, faixas, **k):
+      c = f"{d}/{nome}.csv"; gera(c, faixas, **k); os.chmod(c, 0o644); return c
+  FIM
+  python3 -B -c "
+  import sys; sys.path.insert(0, '/opt/lab')
+  from g import gera
+  gera('/home/aluno/calmo.csv', []); gera('/home/aluno/soluco.csv', [(200, 203, .12)]); gera('/home/aluno/serio.csv', [(180, 260, .04)])"
+  chmod 700 /opt/lab; chown aluno:aluno *.csv
+tarefas:
+  - titulo: Calcule a velocidade
+    enunciado: "`python3 ~/alertar.py velocidade ARQUIVO N` imprime a velocidade de consumo dos **últimos N minutos** do arquivo, com uma casa decimal."
+    dica: Some as falhas e os totais das últimas N linhas antes de dividir. Não tire a média das proporções.
+    solucao: |
+      cat > ~/alertar.py <<'FIM'
+      import csv
+      import sys
+
+      PERMITIDO = 0.001
+
+
+      def velocidade(linhas):
+          total = sum(t for _, t, _ in linhas)
+          return sum(f for _, _, f in linhas) / total / PERMITIDO if total else 0.0
+
+
+      def disparos(linhas, limite, longa, curta):
+          for i in range(longa, len(linhas) + 1):
+              if velocidade(linhas[i - longa : i]) > limite and velocidade(linhas[i - curta : i]) > limite:
+                  yield linhas[i - 1][0]
+
+
+      comando, caminho = sys.argv[1:3]
+      with open(caminho) as arquivo:
+          dados = [(int(x["minuto"]), int(x["total"]), int(x["falhas"])) for x in csv.DictReader(arquivo)]
+
+      if comando == "velocidade":
+          print(f"{velocidade(dados[-int(sys.argv[3]):]):.1f}")
+      elif comando == "minutos":
+          print(*disparos(dados, 14.4, 60, 5), sep="\n")
+      elif comando == "decidir":
+          if any(disparos(dados, 14.4, 60, 5)):
+              print("chamar")
+          elif velocidade(dados) > 1:
+              print("tarefa")
+          else:
+              print("ok")
+      FIM
+    verificar: |
+      python3 -B - <<'FIM'
+      exec(open("/opt/lab/t.py").read())
+      for c, n in ((caso("a", [(350, 400, .02)]), 60), (caso("b", [(395, 400, .3)], base=300, semente=4), 5)):
+          _, v, L = ref(c); r, o = roda("velocidade", c, str(n)); assert r == 0 and o == [f"{v(len(L) - 1, n):.1f}"], (o, v(len(L) - 1, n))
+      FIM
+  - titulo: Combine as duas janelas
+    enunciado: "`alertar.py minutos ARQUIVO` imprime, um por linha, cada minuto em que a velocidade é **maior que 14,4** na última hora (60 linhas) **e** nos últimos 5 minutos. As janelas terminam no próprio minuto. Os primeiros 59 minutos não são avaliados."
+    dica: Para a linha `i`, contando de zero, a janela longa é `linhas[i-59:i+1]`, e a curta, `linhas[i-4:i+1]`.
+    solucao: python3 ~/alertar.py minutos ~/serio.csv | head -3
+    verificar: |
+      python3 -B - <<'FIM'
+      exec(open("/opt/lab/t.py").read())
+      for c in (caso("a", [(100, 180, .03)]), caso("b", [(20, 90, .05), (300, 330, .2)], semente=9)):
+          e = ref(c)[0]; r, o = roda("minutos", c); assert e and r == 0 and o == [str(x) for x in e]
+      FIM
+  - titulo: Ignore o soluço
+    enunciado: "`minutos` não imprime **nada** para `~/calmo.csv` nem para `~/soluco.csv`, em que os erros foram altos por 3 minutos. O programa termina sem erro."
+    dica: Se você seguiu a regra das duas janelas, já funciona. Uma linha vazia na saída não atrapalha.
+    solucao: python3 ~/alertar.py minutos ~/soluco.csv
+    verificar: |
+      python3 -B - <<'FIM'
+      exec(open("/opt/lab/t.py").read())
+      for c in (caso("a", []), caso("b", [(200, 203, .12)]), "/home/aluno/soluco.csv"):
+          assert roda("minutos", c) == (0, [])
+      assert roda("minutos", caso("c", [(100, 180, .03)]))[1]
+      FIM
+  - titulo: Aguente a madrugada
+    enunciado: Um serviço pode passar horas **sem nenhum pedido**. Com total zero, a velocidade é 0, e o programa não pode falhar.
+    dica: Confira se o total é zero antes de dividir.
+    solucao: python3 ~/alertar.py velocidade ~/calmo.csv 60
+    verificar: |
+      python3 -B - <<'FIM'
+      exec(open("/opt/lab/t.py").read())
+      c = caso("z", [], total=0, n=100); assert roda("velocidade", c, "60") == (0, ["0.0"]) and roda("minutos", c) == (0, [])
+      FIM
+  - titulo: Decida o destino
+    enunciado: "`alertar.py decidir ARQUIVO` imprime **uma** palavra: `chamar`, se `minutos` apontaria ao menos um; senão `tarefa`, se a velocidade do arquivo **inteiro** é maior que 1; senão `ok`."
+    dica: Reaproveite as funções que você já escreveu.
+    solucao: for f in calmo soluco serio; do python3 ~/alertar.py decidir ~/$f.csv; done
+    verificar: |
+      python3 -B - <<'FIM'
+      exec(open("/opt/lab/t.py").read())
+      assert roda("decidir", caso("a", [])) == (0, ["ok"]) and roda("decidir", caso("b", [(0, 400, .003)])) == (0, ["tarefa"]) and roda("decidir", caso("c", [(100, 180, .03)])) == (0, ["chamar"])
+      FIM

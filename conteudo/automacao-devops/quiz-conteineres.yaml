@@ -1,0 +1,21 @@
+perguntas:
+  - pergunta: Um contêiner terminou com o código 137. O que você verifica primeiro?
+    opcoes: ["A rede", "Se ele passou do limite de memória", "O DNS", "A versão do Docker"]
+    certa: 1
+    explicacao: O 137 indica que o processo foi cortado com KILL, quase sempre por falta de memória.
+  - pergunta: O Dockerfile copia `chave.pem` e a apaga na instrução seguinte. A chave está segura?
+    opcoes: ["Sim, foi apagada", "Sim, se a imagem for privada", "Não, ela continua na camada anterior", "Só se usar `alpine`"]
+    certa: 2
+    explicacao: Cada camada é guardada. Qualquer pessoa com a imagem consegue extrair o arquivo.
+  - pergunta: Para que serve o multi-stage build?
+    opcoes: ["Deixar na imagem final só o que é preciso para rodar", "Rodar dois programas juntos", "Construir mais devagar e melhor", "Evitar o uso de `USER`"]
+    certa: 0
+    explicacao: Compiladores e dependências de construção ficam na primeira etapa.
+  - pergunta: Por que não incluir o banco de dados na verificação de vida (liveness)?
+    opcoes: ["O banco não responde a HTTP", "É lento", "Não há motivo", "Uma queda curta do banco reiniciaria todas as cópias da aplicação"]
+    certa: 3
+    explicacao: Dependências externas pertencem, no máximo, à verificação de pronto.
+  - pergunta: "O que `CMD [\"python\", \"app.py\"]` garante em relação a `CMD python app.py`?"
+    opcoes: ["Mais memória", "Que o Python receba o sinal de parada", "Que rode como root", "Cache de camadas"]
+    certa: 1
+    explicacao: Sem um shell no meio, a aplicação consegue encerrar com calma.

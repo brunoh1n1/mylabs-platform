@@ -1,0 +1,21 @@
+perguntas:
+  - pergunta: Qual pergunta costuma eliminar mais hipóteses de uma vez?
+    opcoes: ["Quem fez isso?", "O que continua funcionando?", "Quanto custa?", "Qual o próximo passo?"]
+    certa: 1
+    explicacao: Tudo o que a parte boa e a ruim têm em comum pode ser descartado.
+  - pergunta: Um serviço piora aos poucos e melhora sempre que é reiniciado. O que suspeitar?
+    opcoes: ["DNS", "Certificado vencido", "Vazamento de memória ou de conexões", "Falta de tráfego"]
+    certa: 2
+    explicacao: Algo se acumula com o tempo e é zerado no reinício.
+  - pergunta: Um a cada quatro pedidos falha, sem padrão de horário. Há quatro servidores. Por onde começar?
+    opcoes: ["Testar cada servidor em separado", "Reiniciar o banco", "Trocar o DNS", "Aumentar a memória de todos"]
+    certa: 0
+    explicacao: A proporção sugere que só um dos quatro está doente.
+  - pergunta: Durante o incidente, voltar a versão resolve, mas a causa ainda é desconhecida. O que fazer?
+    opcoes: ["Esperar entender antes de voltar", "Voltar e esquecer", "Publicar outra correção às cegas", "Voltar, guardar as provas e investigar depois"]
+    certa: 3
+    explicacao: Reduzir o impacto vem primeiro, sem perder a chance de entender.
+  - pergunta: O que é o padrão N+1?
+    opcoes: ["Um servidor de reserva", "Uma consulta por item, em vez de uma para todos", "Um tipo de cache", "Um nível de alerta"]
+    certa: 1
+    explicacao: Cada consulta é rápida, mas a soma de dezenas delas deixa o pedido lento.

@@ -1,0 +1,23 @@
+cenas:
+  - titulo: Falhar sem desmoronar
+    fala: Toda dependência vai falhar um dia. Neste módulo, você impede que a queda de um serviço pequeno derrube o sistema inteiro.
+  - titulo: Como uma queda se espalha
+    fala: Um serviço fica lento. Quem o chama espera. As conexões se acumulam até acabar. Agora esse também parou, e o próximo da fila começa a esperar por ele.
+    fluxo: ["Um fica lento", "Quem chama espera", "Conexões se esgotam", "Todos param"]
+  - titulo: Limite de tempo sempre
+    fala: Lento é pior que fora do ar. Um erro imediato libera os recursos. Uma espera sem fim prende todos. Nunca faça uma chamada de rede sem limite de tempo.
+    codigo: |-
+      # sem limite: pode esperar para sempre
+      urlopen(url)
+
+      # com limite: falha em 2 segundos
+      urlopen(url, timeout=2)
+  - titulo: O disjuntor
+    fala: Depois de várias falhas seguidas, pare de tentar por um tempo, como o disjuntor da sua casa. Isso protege você e dá espaço para o outro serviço se recuperar.
+    fluxo: ["Fechado: normal", "Aberto: nem tenta", "Meio aberto: uma tentativa"]
+  - titulo: Entregue algo
+    fala: As recomendações não respondem? Mostre os mais vendidos. O frete não calcula? Use o último valor conhecido e avise. A página com menos recursos é melhor que a página de erro.
+    tabela: [["Falhou", "No lugar"], ["recomendações", "mais vendidos"], ["avaliações", "esconde o bloco"], ["pagamento", "não há substituto: avise"]]
+  - titulo: Agora é com você
+    fala: No laboratório, você programa essas proteções e o corretor simula as falhas.
+    pontos: ["Limite o tempo", "Repita com critério", "Construa o disjuntor"]

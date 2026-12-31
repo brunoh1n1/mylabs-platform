@@ -1,0 +1,84 @@
+texto: |
+  O projeto `~/loja` precisa de uma pipeline. Escreva `~/loja/.github/workflows/ci.yml`. Aqui não há GitHub: o corretor lê o arquivo e confere as suas decisões.
+
+  Para validar o YAML: `python3 -c 'import yaml,sys; yaml.safe_load(sys.stdin)' < ARQUIVO`
+preparar: |
+  mkdir -p loja && cd loja && printf 'teste:\n\tpython3 -m unittest\npublicar:\n\t./publicar.sh\n' > Makefile
+  cat > /opt/lab/p.py <<'FIM'
+  import sys, yaml
+  d = yaml.safe_load(open("/home/aluno/loja/.github/workflows/ci.yml"))
+  on = d.get("on", d.get(True)); jobs = d["jobs"]
+  def runs(j): return "\n".join(str(s.get("run", "")) for s in jobs[j]["steps"])
+  def lista(x): return [x] if isinstance(x, str) else list(x or [])
+  t = sys.argv[1]
+  if t == "eventos":
+      assert isinstance(on, dict) and "pull_request" in on and lista(on["push"]["branches"]) == ["main"]
+  if t == "teste":
+      j = jobs["teste"]; assert "make teste" in runs("teste") and j["runs-on"].startswith("ubuntu")
+      u = [str(s.get("uses", "")) for s in j["steps"]]; assert any(x.startswith("actions/checkout@") for x in u)
+      assert u.index(next(x for x in u if x.startswith("actions/checkout@"))) < next(i for i, s in enumerate(j["steps"]) if "make teste" in str(s.get("run")))
+  if t == "publicar":
+      j = jobs["publicar"]; assert "teste" in lista(j["needs"]) and "refs/heads/main" in str(j["if"]) and "make publicar" in runs("publicar")
+      assert not ({"pull_request"} & set(str(j["if"]).split())) or "==" in str(j["if"])
+  if t == "limites":
+      assert d["permissions"] == {"contents": "read"} and all(0 < int(j["timeout-minutes"]) <= 60 for j in jobs.values())
+  if t == "segredo":
+      import re
+      s = [s for s in jobs["publicar"]["steps"] if "make publicar" in str(s.get("run"))][0]
+      e = {**(d.get("env") or {}), **(jobs["publicar"].get("env") or {}), **(s.get("env") or {})}
+      assert re.fullmatch(r"\$\{\{\s*secrets\.TOKEN_LOJA\s*\}\}", e["TOKEN"]) and "secrets." not in runs("publicar") and "TOKEN_LOJA" not in str(jobs["teste"]) + str(d.get("env"))
+  FIM
+  chmod 700 /opt/lab; chown -R aluno:aluno /home/aluno/loja
+tarefas:
+  - titulo: Dispare no momento certo
+    enunciado: "O fluxo roda em **todo pull request** e nos envios para a **main**, e só nela."
+    dica: "Em `on`, coloque `push` com `branches: [main]` e `pull_request` vazio, com os dois-pontos."
+    solucao: |
+      mkdir -p ~/loja/.github/workflows && cat > ~/loja/.github/workflows/ci.yml <<'FIM'
+      name: ci
+      on:
+        push:
+          branches: [main]
+        pull_request:
+      permissions:
+        contents: read
+      jobs:
+        teste:
+          runs-on: ubuntu-latest
+          timeout-minutes: 10
+          steps:
+            - uses: actions/checkout@v7
+            - run: echo preparar
+      FIM
+    verificar: python3 /opt/lab/p.py eventos
+  - titulo: Rode os testes
+    enunciado: O job `teste`, em Ubuntu, baixa o código com `actions/checkout` e depois roda `make teste`.
+    dica: São dois passos, um com `uses` e outro com `run`, nessa ordem.
+    solucao: "sed -i 's/run: echo preparar/run: make teste/' ~/loja/.github/workflows/ci.yml"
+    verificar: python3 /opt/lab/p.py teste
+  - titulo: Publique só o que passou
+    enunciado: "O job `publicar` roda `make publicar` **depois** do `teste` e **somente** na main."
+    dica: "`needs: teste` e `if: github.ref == 'refs/heads/main'`."
+    solucao: |
+      cat >> ~/loja/.github/workflows/ci.yml <<'FIM'
+        publicar:
+          needs: teste
+          if: github.ref == 'refs/heads/main'
+          runs-on: ubuntu-latest
+          timeout-minutes: 15
+          steps:
+            - uses: actions/checkout@v7
+            - run: make publicar
+      FIM
+    verificar: python3 /opt/lab/p.py publicar
+  - titulo: Entregue o segredo no lugar certo
+    enunciado: O `make publicar` precisa da variável `TOKEN`, com o valor do segredo `TOKEN_LOJA`. O segredo **não pode** aparecer dentro do comando nem chegar ao job de teste.
+    dica: Use `env` no passo ou no job de publicação.
+    solucao: |
+      printf '        env:\n          TOKEN: ${{ secrets.TOKEN_LOJA }}\n' >> ~/loja/.github/workflows/ci.yml
+    verificar: python3 /opt/lab/p.py segredo
+  - titulo: Limite o estrago
+    enunciado: O fluxo inteiro só pode **ler** o conteúdo do repositório, e todo job precisa de um limite de tempo de no máximo 60 minutos. Confira também que os dois jobs continuam lá.
+    dica: "`permissions` no topo, com `contents: read`, e `timeout-minutes` em cada job."
+    solucao: grep -c timeout-minutes ~/loja/.github/workflows/ci.yml
+    verificar: python3 /opt/lab/p.py limites && python3 /opt/lab/p.py publicar

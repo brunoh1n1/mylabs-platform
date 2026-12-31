@@ -1,0 +1,52 @@
+texto: |
+  `~/acessos.csv` tem os pedidos de uma tarde, com as colunas `hora,rota,code,ms`. A média de duração parece ótima. As reclamações dizem o contrário.
+
+  Para percentis, use o **método da posição**: ordene, calcule `n × p ÷ 100`, arredonde para cima e pegue o valor dessa posição.
+preparar: |
+  cat > /opt/lab/gera.py <<'FIM'
+  import json, math, random
+  r = random.Random(23); L = []
+  for i in range(6000):
+      h = r.choice([13, 14, 14, 15, 15, 16, 17]); rota = r.choices(["/inicio", "/busca", "/comprar"], [70, 24, 6])[0]
+      ms = max(3, round(r.gauss(*{"/inicio": (40, 8), "/busca": (110, 25), "/comprar": (180, 40)}[rota])))
+      if rota == "/comprar" and r.random() < (.75 if h == 15 else .2): ms = r.randint(2500, 6000)
+      L.append((f"{h}:{r.randint(0, 59):02d}:{r.randint(0, 59):02d}", rota, 500 if r.random() < .004 else 200, ms))
+  L.sort()
+  open("/home/aluno/acessos.csv", "w").write("hora,rota,code,ms\n" + "".join(",".join(map(str, x)) + "\n" for x in L))
+  def p(v, q): v = sorted(v); return v[math.ceil(len(v) * q / 100) - 1]
+  t = [x[3] for x in L]; R = sorted({x[1] for x in L}); c = [x for x in L if x[1] == "/comprar"]
+  H = sorted({x[0][:2] for x in L})
+  json.dump({"media": round(sum(t) / len(t)), "p": [p(t, q) for q in (50, 95, 99)], "rotas": [f"{x},{p([y[3] for y in L if y[1] == x], 95)}" for x in R],
+    "sli": round(100 * sum(x[3] < 300 for x in c) / len(c), 1), "hora": max(H, key=lambda h: p([x[3] for x in c if x[0][:2] == h], 50))}, open("/opt/lab/certo.json", "w"))
+  FIM
+  python3 /opt/lab/gera.py; chmod 700 /opt/lab; chown aluno:aluno acessos.csv
+tarefas:
+  - titulo: Calcule a média
+    enunciado: Grave em `~/media.txt` a duração média de todos os pedidos, em ms, arredondada para inteiro.
+    dica: "`awk -F, 'NR > 1 {s += $4; n++} END {printf \"%.0f\\n\", s / n}'`"
+    solucao: awk -F, 'NR > 1 {s += $4; n++} END {printf "%.0f\n", s / n}' ~/acessos.csv > ~/media.txt
+    verificar: '[ "$(tr -d "[:space:]" < $CASA/media.txt)" = "$(jq .media /opt/lab/certo.json)" ]'
+  - titulo: Agora, os percentis
+    enunciado: Grave em `~/percentis.txt` três linhas, com o p50, o p95 e o p99 de todos os pedidos. Compare com a média.
+    dica: Separe a coluna com `cut`, ordene com `sort -n` e pegue a linha da posição calculada. São 6.000 pedidos.
+    solucao: |
+      tail -n +2 ~/acessos.csv | cut -d, -f4 | sort -n > /tmp/t; n=$(wc -l < /tmp/t)
+      for p in 50 95 99; do sed -n "$(( (n * p + 99) / 100 ))p" /tmp/t; done > ~/percentis.txt
+    verificar: '[ "$(xargs < $CASA/percentis.txt)" = "$(jq -r ".p | map(tostring) | join(\" \")" /opt/lab/certo.json)" ]'
+  - titulo: Ache a rota que dói
+    enunciado: Gere `~/p95-por-rota.csv` com uma linha `rota,p95` para cada rota, em ordem alfabética e sem cabeçalho.
+    dica: Repita o cálculo anterior dentro de um laço, filtrando uma rota de cada vez.
+    solucao: |
+      for r in $(tail -n +2 ~/acessos.csv | cut -d, -f2 | sort -u); do awk -F, -v r=$r '$2 == r {print $4}' ~/acessos.csv | sort -n > /tmp/t; n=$(wc -l < /tmp/t); echo "$r,$(sed -n "$(( (n * 95 + 99) / 100 ))p" /tmp/t)"; done > ~/p95-por-rota.csv
+    verificar: diff <(jq -r '.rotas[]' /opt/lab/certo.json) $CASA/p95-por-rota.csv
+  - titulo: Meça a meta de latência
+    enunciado: "A meta combinada é: 95% das compras em **menos de 300 ms**. Grave em `~/sli.txt` a porcentagem real de pedidos de `/comprar` abaixo de 300 ms, com uma casa decimal, como `93.4`."
+    dica: "`printf \"%.1f\\n\", 100 * bons / total`"
+    solucao: awk -F, '$2 == "/comprar" {n++; if ($4 < 300) b++} END {printf "%.1f\n", 100 * b / n}' ~/acessos.csv > ~/sli.txt
+    verificar: '[ "$(tr -d "[:space:]%" < $CASA/sli.txt | tr , .)" = "$(jq .sli /opt/lab/certo.json)" ]'
+  - titulo: Quando começou a doer?
+    enunciado: Em qual hora a **mediana** (p50) de `/comprar` é a pior? Grave só a hora, com dois dígitos, em `~/hora.txt`.
+    dica: A hora são os dois primeiros caracteres da linha. Calcule o p50 de cada uma.
+    solucao: |
+      for h in 13 14 15 16 17; do awk -F, -v h=$h '$2 == "/comprar" && substr($1, 1, 2) == h {print $4}' ~/acessos.csv | sort -n > /tmp/t; n=$(wc -l < /tmp/t); echo "$(sed -n "$(( (n * 50 + 99) / 100 ))p" /tmp/t) $h"; done | sort -rn | awk 'NR == 1 {print $2}' > ~/hora.txt
+    verificar: '[ "$(tr -d "[:space:]" < $CASA/hora.txt)" = "$(jq -r .hora /opt/lab/certo.json)" ]'

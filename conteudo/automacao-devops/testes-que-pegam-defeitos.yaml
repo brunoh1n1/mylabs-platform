@@ -1,0 +1,112 @@
+texto: |
+  Em `~/loja/src/frete.py` há três funções e nenhum teste. Escreva-os em `~/loja/testes/test_frete.py`, com `unittest`.
+
+  **Como o corretor funciona:** ele troca o código por versões com defeito e confere se os seus testes percebem. As regras corretas estão descritas no próprio arquivo. Rode com `cd ~/loja && python3 -m unittest discover -s testes -t .`
+preparar: |
+  mkdir -p loja/src loja/testes && cd loja && touch src/__init__.py testes/__init__.py
+  cat > src/frete.py <<'FIM'
+  def frete(total):
+      """Grátis a partir de 200. Abaixo disso, 15. Total negativo é ValueError."""
+      if total < 0:
+          raise ValueError("total negativo")
+      return 0 if total >= 200 else 15
+
+
+  def media(valores):
+      """Média da lista. Lista vazia dá 0."""
+      if not valores:
+          return 0
+      return sum(valores) / len(valores)
+
+
+  def cupom(total, codigo):
+      """VERAO tira 10%. MENOS20 tira 20 reais, sem nunca ficar abaixo de zero. Outro código não muda nada."""
+      if codigo == "VERAO":
+          return round(total * 0.9, 2)
+      if codigo == "MENOS20":
+          return total - 20
+      return total
+  FIM
+  cp src/frete.py /opt/lab/original.py
+  cat > /opt/lab/mutar.sh <<'FIM'
+  # uso: mutar.sh SED... ; sai com 0 se os testes passam no código bom e falham em cada defeito
+  t=$(mktemp -d); cp -r /home/aluno/loja $t/l; cd $t/l
+  bom() { sed 's/return total - 20/return max(total - 20, 0)/' /opt/lab/original.py > src/frete.py; }
+  roda() { chown -R aluno:aluno $t; find . -name __pycache__ -exec rm -rf {} + ; setpriv --reuid=1000 --regid=1000 --clear-groups env -i PATH=/usr/bin:/bin HOME=/tmp timeout 8 python3 -B -m unittest discover -s testes -t . >$t/saida 2>&1; }
+  r=0; bom; roda || r=1; grep -qE '^Ran [1-9]' $t/saida || r=1
+  for m in "$@"; do bom; sed -i "$m" src/frete.py; cmp -s src/frete.py <(sed 's/return total - 20/return max(total - 20, 0)/' /opt/lab/original.py) && r=3; roda && r=2; done
+  cd /; rm -rf $t; exit $r
+  FIM
+  chmod 700 /opt/lab; chown -R aluno:aluno /home/aluno/loja
+tarefas:
+  - titulo: Proteja o limite do frete
+    enunciado: Teste o `frete` de modo a perceber se alguém trocar `>=` por `>`, mudar o valor 200 ou mudar o preço 15.
+    dica: Teste 200, 199.99 e um valor bem abaixo, como 50.
+    solucao: |
+      cat > ~/loja/testes/test_frete.py <<'FIM'
+      import unittest
+      from src.frete import cupom, frete, media
+
+
+      class TesteFrete(unittest.TestCase):
+          def test_gratis_a_partir_de_200(self):
+              self.assertEqual(frete(200), 0)
+
+          def test_cobra_abaixo_de_200(self):
+              self.assertEqual(frete(199.99), 15)
+              self.assertEqual(frete(50), 15)
+      FIM
+    verificar: bash /opt/lab/mutar.sh 's/>= 200/> 200/' 's/>= 200/>= 199/' 's/else 15/else 16/' 's/>= 200/>= 0/'
+  - titulo: Teste o que deve dar erro
+    enunciado: Os testes precisam perceber se o total negativo deixar de ser recusado e se o **zero** passar a ser recusado por engano.
+    dica: "`with self.assertRaises(ValueError): frete(-1)`. E confira que `frete(0)` devolve 15."
+    solucao: |
+      cat >> ~/loja/testes/test_frete.py <<'FIM'
+
+          def test_recusa_negativo(self):
+              with self.assertRaises(ValueError):
+                  frete(-0.01)
+
+          def test_aceita_zero(self):
+              self.assertEqual(frete(0), 15)
+      FIM
+    verificar: bash /opt/lab/mutar.sh 's/if total < 0/if total < -99999/' 's/if total < 0/if total <= 0/'
+  - titulo: Cuide do vazio
+    enunciado: Teste a `media`, inclusive com a lista vazia e com valores cuja média **não** seja um número inteiro.
+    dica: "`media([1, 2])` dá 1.5. Isso pega quem trocar `/` por `//`."
+    solucao: |
+      cat >> ~/loja/testes/test_frete.py <<'FIM'
+
+          def test_media(self):
+              self.assertEqual(media([1, 2]), 1.5)
+              self.assertEqual(media([]), 0)
+      FIM
+    verificar: bash /opt/lab/mutar.sh 's#sum(valores) / len#sum(valores) // len#' 's/if not valores:/if valores is None:/'
+  - titulo: Ache o defeito escondido
+    enunciado: "A função `cupom` **não** cumpre a própria descrição em um caso. Escreva o teste que mostra o defeito e depois corrija `~/loja/src/frete.py`."
+    dica: O que acontece com uma compra de 5 reais e o cupom MENOS20?
+    solucao: |
+      cat >> ~/loja/testes/test_frete.py <<'FIM'
+
+          def test_cupom_nunca_fica_negativo(self):
+              self.assertEqual(cupom(5, "MENOS20"), 0)
+              self.assertEqual(cupom(50, "MENOS20"), 30)
+      FIM
+      sed -i 's/return total - 20/return max(total - 20, 0)/' ~/loja/src/frete.py
+    verificar: |
+      bash /opt/lab/mutar.sh 's/max(total - 20, 0)/total - 20/' 's/total - 20, 0/total - 10, 0/' || exit 1
+      cd $CASA/loja && python3 -B -c 'from src.frete import cupom; assert cupom(5, "MENOS20") == 0 and cupom(50, "MENOS20") == 30 and cupom(100, "VERAO") == 90'
+  - titulo: Complete a proteção
+    enunciado: Acrescente testes para o cupom `VERAO` e para um código desconhecido, que não muda o total.
+    dica: Um valor como 33.33 mostra se o arredondamento continua com duas casas.
+    solucao: |
+      cat >> ~/loja/testes/test_frete.py <<'FIM'
+
+          def test_cupom_verao(self):
+              self.assertEqual(cupom(33.33, "VERAO"), 30.0)
+              self.assertEqual(cupom(99.99, "VERAO"), 89.99)
+
+          def test_codigo_desconhecido(self):
+              self.assertEqual(cupom(80, "OUTRO"), 80)
+      FIM
+    verificar: bash /opt/lab/mutar.sh 's/total \* 0.9/total * 0.8/' 's/\* 0.9, 2)/* 0.9)/' '$ s/return total$/return 0/'

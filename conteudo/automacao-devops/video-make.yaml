@@ -1,0 +1,30 @@
+cenas:
+  - titulo: Um comando para cada tarefa
+    fala: Como se roda este projeto? Se a resposta está na cabeça de alguém, falta um arquivo de tarefas. Neste módulo, você padroniza o trabalho com o Make.
+  - titulo: A porta de entrada
+    fala: Com um Makefile, todo projeto da empresa responde aos mesmos comandos. Quem chega digita make test, sem precisar saber qual ferramenta está por trás.
+    terminal: |-
+      $ make ajuda
+      teste      roda os testes
+      pacote     gera o pacote da versão
+      publicar   coloca a versão no ar
+      $ make teste
+      12 testes, todos aprovados
+  - titulo: Alvo, dependências e receita
+    fala: Cada regra tem três partes. O alvo, que é o que se quer. As dependências, que precisam estar prontas antes. E a receita, com os comandos. A receita começa com uma tabulação, e não com espaços.
+    codigo: |-
+      pacote: teste
+      	tar -czf app.tar.gz src/
+  - titulo: Só refaz o que mudou
+    fala: O Make compara as datas. Se o resultado é mais novo que os arquivos de origem, não há nada a fazer. Em projetos grandes, isso transforma minutos em segundos.
+    terminal: |-
+      $ make app.tar.gz
+      tar -czf app.tar.gz src/
+      $ make app.tar.gz
+      make: 'app.tar.gz' is up to date.
+  - titulo: O mesmo na pipeline
+    fala: A pipeline deve chamar os mesmos comandos que você usa na sua máquina. Assim, se passou aqui, passa lá. E, se falhou lá, você consegue repetir aqui.
+    fluxo: ["Sua máquina", "`make teste`", "Pipeline"]
+  - titulo: Agora é com você
+    fala: No laboratório, você escreve o Makefile de um projeto que hoje depende de um arquivo de anotações.
+    pontos: ["Declare as tarefas", "Encadeie as dependências", "Evite trabalho repetido"]

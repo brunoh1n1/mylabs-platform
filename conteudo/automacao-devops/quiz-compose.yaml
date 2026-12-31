@@ -1,0 +1,21 @@
+perguntas:
+  - pergunta: A API, em um contêiner, tenta acessar o banco em `localhost:5432` e falha. Por quê?
+    opcoes: ["A porta está errada", "Dentro do contêiner, `localhost` é o próprio contêiner", "O banco não aceita IPv4", "Falta `ports` no banco"]
+    certa: 1
+    explicacao: Use o nome do serviço, como `banco:5432`.
+  - pergunta: O que `docker compose down -v` faz além de parar tudo?
+    opcoes: ["Mostra detalhes", "Valida o arquivo", "Apaga os volumes, com os dados", "Guarda a versão"]
+    certa: 2
+    explicacao: Sem o `-v`, os volumes são mantidos.
+  - pergunta: "Para que serve `${SENHA:?defina a senha}`?"
+    opcoes: ["Usar um valor padrão", "Fazer a subida falhar se a variável não existir", "Criptografar a senha", "Gerar uma senha"]
+    certa: 1
+    explicacao: É melhor não subir que subir com senha vazia.
+  - pergunta: O `depends_on` simples não evitou o erro de conexão com o banco na partida. O que falta?
+    opcoes: ["Uma verificação de saúde e a condição `service_healthy`", "Mais memória", "Publicar a porta do banco", "Usar `latest`"]
+    certa: 0
+    explicacao: Sem ela, o Compose espera o contêiner ser criado, não o banco aceitar conexões.
+  - pergunta: Qual situação justifica trocar o Compose por algo como o Kubernetes?
+    opcoes: ["Três serviços em uma máquina", "Usar PostgreSQL", "Ter um arquivo `.env`", "Precisar de várias máquinas com troca automática em caso de falha"]
+    certa: 3
+    explicacao: O Compose administra uma única máquina.

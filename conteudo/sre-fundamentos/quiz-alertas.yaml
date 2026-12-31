@@ -1,0 +1,21 @@
+perguntas:
+  - pergunta: Qual destes merece acordar alguém?
+    opcoes: ["Processador em 85%", "Um servidor de dez reiniciou e voltou", "Compras falhando muito acima da meta", "Um certificado que vence em 40 dias"]
+    certa: 2
+    explicacao: Afeta pessoas agora e exige ação. Os outros são painel, registro ou tarefa.
+  - pergunta: Com a meta de 99,9%, 0,6% dos pedidos estão falhando. Qual é a velocidade de consumo?
+    opcoes: ["0,6", "6", "14,4", "60"]
+    certa: 1
+    explicacao: "0,6% ÷ 0,1% = 6. Nesse ritmo, o orçamento do mês dura 5 dias."
+  - pergunta: Para que serve a janela curta em um alerta de duas janelas?
+    opcoes: ["Para o alerta parar logo que o problema acaba", "Para alertar antes", "Para gastar menos memória", "Para calcular a média"]
+    certa: 0
+    explicacao: Sem ela, a janela de uma hora continuaria acima do limite muito depois da correção.
+  - pergunta: Um alerta tocou 31 vezes e nunca exigiu ação. O que fazer?
+    opcoes: ["Manter, por segurança", "Mandar para mais gente", "Aumentar o volume", "Apagar"]
+    certa: 3
+    explicacao: Ele só treina a equipe a ignorar avisos.
+  - pergunta: Um roteiro é sempre seguido passo a passo, sem nenhuma decisão. O que isso sugere?
+    opcoes: ["Está perfeito", "Deveria ser automatizado", "Falta detalhe", "Deve ser impresso"]
+    certa: 1
+    explicacao: Se não exige julgamento, uma máquina faz melhor e mais rápido.

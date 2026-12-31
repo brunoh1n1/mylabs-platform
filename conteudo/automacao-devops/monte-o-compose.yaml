@@ -1,0 +1,88 @@
+texto: |
+  A loja tem três serviços: `web` (nginx), `api` (construída da pasta `./api`) e `banco` (PostgreSQL). Escreva `~/loja/compose.yaml` como iria para produção.
+
+  Aqui não há Docker. O corretor lê o arquivo e confere as decisões.
+preparar: |
+  mkdir -p loja/api && cd loja && printf 'FROM python:3.13-slim\nCMD ["python", "app.py"]\n' > api/Dockerfile
+  printf 'BANCO_SENHA=\n' > .env.exemplo
+  cat > /opt/lab/c.py <<'FIM'
+  import re, sys, yaml
+  d = yaml.safe_load(open("/home/aluno/loja/compose.yaml")); s = d["services"]
+  def nomes(x): return set(x or [])
+  t = sys.argv[1]
+  if t == "servicos":
+      assert set(s) >= {"web", "api", "banco"}
+      assert re.fullmatch(r"nginx:\d+\.\d+.*", s["web"]["image"]) and re.fullmatch(r"postgres:\d+.*", s["banco"]["image"])
+      b = s["api"]["build"]; assert (b if isinstance(b, str) else b["context"]).strip("./") == "api"
+  if t == "portas":
+      p = [str(x) if not isinstance(x, dict) else f"{x['published']}:{x['target']}" for x in s["web"]["ports"]]
+      assert any(re.fullmatch(r"([\d.]+:)?8080:80", x) for x in p) and not s["api"].get("ports") and not s["banco"].get("ports")
+      w, a, b = (nomes(s[x].get("networks")) for x in ("web", "api", "banco"))
+      assert w and a and b and w & a and a & b and not w & b and (w | a | b) <= set(d["networks"])
+  if t == "senha":
+      a = s["banco"]["environment"]; v = a["POSTGRES_PASSWORD"] if isinstance(a, dict) else next(x.split("=", 1)[1] for x in a if x.startswith("POSTGRES_PASSWORD="))
+      assert re.fullmatch(r"\$\{BANCO_SENHA:\?.*\}", v)
+  if t == "dados":
+      v = s["banco"]["volumes"]; o = [(x["source"], x["target"]) if isinstance(x, dict) else tuple(x.split(":")[:2]) for x in v]
+      assert any(n in (d.get("volumes") or {}) and c.startswith("/var/lib/postgresql") for n, c in o)
+  if t == "saude":
+      h = s["banco"]["healthcheck"]["test"]; assert "pg_isready" in (h if isinstance(h, str) else " ".join(h))
+      assert s["api"]["depends_on"]["banco"]["condition"] == "service_healthy"
+      for x in ("web", "api", "banco"): assert s[x].get("restart") in ("unless-stopped", "always") 
+  FIM
+  chmod 700 /opt/lab; chown -R aluno:aluno /home/aluno/loja
+tarefas:
+  - titulo: Declare os serviços
+    enunciado: "Crie os três serviços: `web` com a imagem do nginx em versão fixa, `api` construída de `./api` e `banco` com o PostgreSQL em versão fixa."
+    dica: "`image: nginx:1.29-alpine`, `build: ./api` e `image: postgres:18`."
+    solucao: |
+      cat > ~/loja/compose.yaml <<'FIM'
+      services:
+        web:
+          image: nginx:1.29-alpine
+        api:
+          build: ./api
+        banco:
+          image: postgres:18
+      FIM
+    verificar: python3 /opt/lab/c.py servicos
+  - titulo: Exponha só o necessário
+    enunciado: Só o `web` publica porta, a **8080** da máquina para a 80 do contêiner. Use duas redes, de modo que o `web` alcance a `api`, a `api` alcance o `banco`, e o `web` **não** alcance o `banco`.
+    dica: Por exemplo, `web` em `[publica]`, `api` em `[publica, interna]` e `banco` em `[interna]`. Declare as duas em `networks`, no fim.
+    solucao: |
+      cat > ~/loja/compose.yaml <<'FIM'
+      services:
+        web:
+          image: nginx:1.29-alpine
+          ports: ["8080:80"]
+          networks: [publica]
+        api:
+          build: ./api
+          networks: [publica, interna]
+        banco:
+          image: postgres:18
+          networks: [interna]
+      networks:
+        publica:
+        interna:
+      FIM
+    verificar: python3 /opt/lab/c.py portas
+  - titulo: Exija a senha
+    enunciado: "O `banco` recebe `POSTGRES_PASSWORD` a partir da variável `BANCO_SENHA`. Se ela não existir, a subida deve **falhar** com uma mensagem."
+    dica: "A forma é `${VARIAVEL:?mensagem}`."
+    solucao: |
+      sed -i 's/^    image: postgres:18/&\n    environment:\n      POSTGRES_PASSWORD: "${BANCO_SENHA:?defina no .env}"/' ~/loja/compose.yaml
+    verificar: python3 /opt/lab/c.py senha
+  - titulo: Guarde os dados
+    enunciado: Os dados do `banco` devem ficar em um volume com nome, montado em `/var/lib/postgresql`.
+    dica: Declare o volume também na seção `volumes`, no fim do arquivo.
+    solucao: |
+      sed -i 's#^    image: postgres:18#&\n    volumes: ["dados:/var/lib/postgresql"]#' ~/loja/compose.yaml && printf 'volumes:\n  dados:\n' >> ~/loja/compose.yaml
+    verificar: python3 /opt/lab/c.py dados
+  - titulo: Espere ficar pronto
+    enunciado: O `banco` tem uma verificação de saúde com `pg_isready`, e a `api` só sobe quando ele está saudável. Os três serviços voltam sozinhos se a máquina reiniciar.
+    dica: "`healthcheck` no banco, `depends_on` com `condition: service_healthy` na api e `restart: unless-stopped` nos três."
+    solucao: |
+      cd ~/loja && sed -i -E 's/^    (image: nginx.*|build: .*|image: postgres.*)$/&\n    restart: unless-stopped/' compose.yaml
+      sed -i 's/^    build: .*/&\n    depends_on:\n      banco:\n        condition: service_healthy/; s/^    image: postgres.*/&\n    healthcheck:\n      test: ["CMD", "pg_isready", "-U", "postgres"]\n      interval: 5s/' compose.yaml
+    verificar: python3 /opt/lab/c.py saude && python3 /opt/lab/c.py portas && python3 /opt/lab/c.py dados

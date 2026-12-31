@@ -1,0 +1,20 @@
+cenas:
+  - titulo: Capacidade sem adivinhação
+    fala: A campanha de fim de ano é daqui a dois meses. O sistema aguenta? Neste módulo, você responde com contas simples, e não com esperança.
+  - titulo: O joelho da curva
+    fala: Até uns setenta por cento de uso, tudo responde bem. Depois, a espera dispara. A oitenta por cento, a fila já é quatro vezes o tempo de atendimento. A noventa, nove vezes.
+    tabela: [["Uso", "Espera na fila"], ["50%", "1 vez o atendimento"], ["80%", "4 vezes"], ["90%", "9 vezes"], ["99%", "99 vezes"]]
+  - titulo: A lei de Little
+    fala: Quantos pedidos estão no sistema ao mesmo tempo? Multiplique quantos chegam por segundo pelo tempo que cada um fica. Cem por segundo, meio segundo cada, dá cinquenta ao mesmo tempo.
+    codigo: |-
+      em andamento = chegada × duração
+      50           = 100/s   × 0,5 s
+  - titulo: Meça até quebrar
+    fala: O teste de carga aumenta o movimento aos poucos. Você procura o ponto em que mais usuários não geram mais respostas, só mais espera. Esse é o seu limite.
+    fluxo: ["Aumente a carga", "Observe a latência", "Ache o limite", "Descubra o gargalo"]
+  - titulo: Sempre com reserva
+    fala: Se o pico precisa de quatro servidores, tenha cinco. Um vai falhar ou estar em manutenção, e o serviço continua. E dimensione pelo pico, nunca pela média.
+    pontos: ["Dimensione pelo pico", "Um servidor a mais que o necessário", "Folga para o crescimento"]
+  - titulo: Agora é com você
+    fala: No laboratório, você analisa um teste de carga e diz quantos servidores a campanha exige.
+    pontos: ["Ache o limite", "Conte os servidores", "Preveja o disco"]

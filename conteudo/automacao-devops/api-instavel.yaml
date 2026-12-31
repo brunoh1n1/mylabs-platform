@@ -1,0 +1,65 @@
+texto: |
+  Em `http://localhost:8070` há uma API de inventário com **páginas** e **instabilidade**: de tempos em tempos, ela responde 503.
+
+  Explore: `curl -s 'localhost:8070/servidores?pagina=1' | jq .`
+preparar: |
+  cat > /opt/lab/api.py <<'FIM'
+  import json, random, sys
+  from http.server import BaseHTTPRequestHandler, HTTPServer
+  from urllib.parse import parse_qs, urlparse
+  r = random.Random(11)
+  S = [{"nome": f"srv-{i:02d}", "regiao": r.choice(["sul", "norte"]), "cpu": r.randint(5, 99)} for i in range(1, 38)]
+  json.dump(S, open("/opt/lab/tudo.json", "w"))
+  n = 0
+  class A(BaseHTTPRequestHandler):
+      def do_GET(self):
+          global n
+          u = urlparse(self.path); n += 1
+          if u.path == "/fora": return self.fim(503, {"erro": "fora do ar"})
+          if u.path != "/servidores": return self.fim(404, {"erro": "caminho desconhecido"})
+          if n % 3 == 0: return self.fim(503, {"erro": "tente de novo"})
+          p = int(parse_qs(u.query).get("pagina", ["1"])[0]); k = S[(p - 1) * 10:p * 10]
+          self.fim(200, {"total": len(S), "proxima": p + 1 if p * 10 < len(S) else None, "itens": k})
+      def fim(self, c, d):
+          self.send_response(c); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(json.dumps(d).encode())
+      def log_message(self, *a): pass
+  HTTPServer(("127.0.0.1", 8070), A).serve_forever()
+  FIM
+  nohup python3 /opt/lab/api.py >/dev/null 2>&1 &
+  sleep 1; chmod 700 /opt/lab
+tarefas:
+  - titulo: Um pedido que insiste
+    enunciado: "Crie `~/pedir.sh URL`, executável. Imprime a resposta e sai com 0. Se falhar, tenta de novo com espera, até **4 vezes** ao todo, e então sai com erro. Uma falha definitiva não pode levar mais de 15 segundos."
+    dica: "`curl -fsS --retry 3 --max-time 5 \"$1\"` já trata o 503 com espera crescente. São 3 repetições depois da primeira."
+    solucao: |
+      printf '#!/usr/bin/env bash\nset -euo pipefail\ncurl -fsS --retry 3 --max-time 5 "$1"\n' > ~/pedir.sh; chmod +x ~/pedir.sh
+    verificar: |
+      p=$CASA/pedir.sh; [ -x $p ] || exit 1
+      for i in 1 2 3 4; do como_aluno $p 'http://localhost:8070/servidores?pagina=1' 2>/dev/null | jq -e '.total == 37' || exit 1; done
+      i=$(date +%s); como_aluno timeout 16 $p http://localhost:8070/fora 2>/dev/null; r=$?; f=$(( $(date +%s) - i )); [ $r != 0 ] && [ $r != 124 ] && [ $f -le 15 ] && [ $f -ge 1 ]
+  - titulo: Todas as páginas
+    enunciado: Grave em `~/servidores.json` uma **lista** JSON com os 37 servidores, na ordem da API.
+    dica: Faça um laço enquanto `.proxima` não for nulo, imprima `.itens[]` e junte tudo com `jq -s .`
+    solucao: |
+      p=1; while [ -n "$p" ] && [ "$p" != null ]; do r=$(~/pedir.sh "http://localhost:8070/servidores?pagina=$p"); jq -c '.itens[]' <<<"$r"; p=$(jq -r .proxima <<<"$r"); done | jq -s . > ~/servidores.json
+    verificar: '[ "$(jq -cS . $CASA/servidores.json)" = "$(jq -cS . /opt/lab/tudo.json)" ]'
+  - titulo: Quem está sobrecarregado?
+    enunciado: Grave em `~/alerta.txt` o nome dos servidores da região `sul` com CPU **acima de 80**, em ordem alfabética.
+    dica: "`jq -r '.[] | select(.regiao == \"sul\" and .cpu > 80) | .nome'`"
+    solucao: jq -r '.[] | select(.regiao == "sul" and .cpu > 80) | .nome' ~/servidores.json | sort > ~/alerta.txt
+    verificar: diff <(jq -r '.[] | select(.regiao == "sul" and .cpu > 80) | .nome' /opt/lab/tudo.json | sort) $CASA/alerta.txt
+  - titulo: Resuma por região
+    enunciado: "Gere `~/resumo.json` com um objeto por região, contendo `quantidade` e `media`, a CPU média arredondada para inteiro. Exemplo: `{\"norte\": {\"quantidade\": 2, \"media\": 40}, ...}`"
+    dica: "`group_by(.regiao) | map({key: .[0].regiao, value: {...}}) | from_entries`. Para a média, `(map(.cpu) | add / length | round)`."
+    solucao: |
+      jq 'group_by(.regiao) | map({key: .[0].regiao, value: {quantidade: length, media: (map(.cpu) | add / length | round)}}) | from_entries' ~/servidores.json > ~/resumo.json
+    verificar: |
+      c=$(jq -cS 'group_by(.regiao) | map({key: .[0].regiao, value: {quantidade: length, media: (map(.cpu) | add / length | round)}}) | from_entries' /opt/lab/tudo.json)
+      [ "$(jq -cS . $CASA/resumo.json)" = "$c" ]
+  - titulo: Monte JSON sem quebrar
+    enunciado: "Crie `~/evento.sh NOME CPU`, executável, que imprime `{\"servidor\": NOME, \"cpu\": CPU}`, com a CPU como **número**. Precisa funcionar com aspas e espaços no nome."
+    dica: "`jq -n --arg` para texto e `--argjson` para número."
+    solucao: |
+      printf '#!/usr/bin/env bash\njq -nc --arg s "$1" --argjson c "$2" '"'"'{servidor: $s, cpu: $c}'"'"'\n' > ~/evento.sh; chmod +x ~/evento.sh
+    verificar: |
+      como_aluno $CASA/evento.sh 'web "novo" 1' 42 | jq -e '.servidor == "web \"novo\" 1" and .cpu == 42'

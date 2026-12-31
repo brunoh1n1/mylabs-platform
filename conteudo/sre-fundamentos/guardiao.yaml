@@ -1,0 +1,107 @@
+texto: |
+  O serviço `~/app/servidor.py` atende na porta **8300** e tem três jeitos de falhar: morrer, travar e não conseguir voltar. Escreva `~/guardiao.sh`, executável, que faz **uma** verificação por execução, como em uma tarefa agendada.
+
+  - iniciar o serviço: `~/app/iniciar.sh` (retorna na hora, e o serviço fica pronto em cerca de 1 segundo)
+  - saúde: `http://localhost:8300/saude`
+
+  O corretor provoca as falhas. Para simular o travamento: `touch ~/app/travar`. Para impedir a volta: `touch ~/app/quebrado`. Apague os arquivos depois.
+preparar: |
+  mkdir -p app && cat > app/servidor.py <<'FIM'
+  import os, sys, time
+  from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+  P = os.path.dirname(os.path.abspath(__file__))
+  if os.path.exists(P + "/quebrado"):
+      print("ERRO: nao consigo iniciar", flush=True); sys.exit(1)
+  time.sleep(0.7)
+  class S(BaseHTTPRequestHandler):
+      def do_GET(self):
+          if os.path.exists(P + "/travar"): time.sleep(60)
+          self.send_response(200); self.end_headers(); self.wfile.write(b"ok")
+      def log_message(self, *a): pass
+  print("no ar", flush=True)
+  ThreadingHTTPServer(("127.0.0.1", 8300), S).serve_forever()
+  FIM
+  printf '#!/bin/bash\n# inicia o serviço em segundo plano\ncd "$(dirname "$0")" || exit 1\necho "inicio $(date +%%T)" >> inicios.log\nsetsid nohup python3 "$PWD/servidor.py" >> app.log 2>&1 < /dev/null &\n' > app/iniciar.sh
+  chmod 755 app/iniciar.sh; chown -R aluno:aluno /home/aluno/app
+  cat > /opt/lab/f.sh <<'FIM'
+  A=/home/aluno/app; G=/home/aluno/guardiao.sh; [ -x $G ] || exit 1
+  u() { setpriv --reuid=1000 --regid=1000 --clear-groups env -i HOME=/home/aluno PATH=/usr/bin:/bin LANG=C.UTF-8 "$@"; }
+  mata() { pkill -9 -f app/servidor.py; sleep 0.1; }
+  sobe() { u $A/iniciar.sh; for _ in $(seq 30); do ok && return 0; sleep 0.1; done; }
+  ok() { curl -fsS -m 1 localhost:8300/saude >/dev/null 2>&1; }
+  n() { cat $A/inicios.log 2>/dev/null | wc -l; }
+  g() { u timeout 9 $G >/dev/null 2>&1; }
+  limpa() { rm -f $A/travar $A/quebrado; mata; sobe; g; }
+  FIM
+  chmod 755 /opt/lab; bash -c '. /opt/lab/f.sh; sobe' || setpriv --reuid=1000 --regid=1000 --clear-groups env HOME=/home/aluno /home/aluno/app/iniciar.sh
+tarefas:
+  - titulo: Não mexa no que funciona
+    enunciado: Com o serviço saudável, o `guardiao.sh` sai com 0 e **não reinicia** nada.
+    dica: "`curl -fsS -m 2 http://localhost:8300/saude > /dev/null 2>&1 && exit 0`"
+    solucao: |
+      cat > ~/guardiao.sh <<'FIM'
+      #!/usr/bin/env bash
+      set -uo pipefail
+      url=http://localhost:8300/saude
+      contador=$HOME/guardiao.falhas
+      registro=$HOME/guardiao.log
+      saudavel() { curl -fsS -m 1 "$url" > /dev/null 2>&1; }
+
+      if saudavel; then
+        rm -f "$contador"
+        exit 0
+      fi
+
+      falhas=$(cat "$contador" 2> /dev/null || echo 0)
+      if (( falhas >= 3 )); then
+        echo "$(date -u +%FT%TZ) chamar uma pessoa: 3 reinícios sem sucesso" >> "$registro"
+        exit 3
+      fi
+
+      motivo=morto
+      pgrep -f app/servidor.py > /dev/null && motivo=travado
+      echo $((falhas + 1)) > "$contador"
+      echo "$(date -u +%FT%TZ) reinício $((falhas + 1)), motivo: $motivo" >> "$registro"
+      tail -n 5 "$HOME/app/app.log" | sed 's/^/    /' >> "$registro"
+
+      pkill -9 -f app/servidor.py
+      sleep 0.2
+      "$HOME/app/iniciar.sh"
+      for _ in 1 2 3 4 5 6; do
+        sleep 0.5
+        if saudavel; then
+          rm -f "$contador"
+          exit 0
+        fi
+      done
+      exit 1
+      FIM
+      chmod +x ~/guardiao.sh
+    verificar: . /opt/lab/f.sh; limpa; a=$(n); g && g && [ "$(n)" = "$a" ] && ok
+  - titulo: Levante o que morreu
+    enunciado: Se o serviço não está rodando, o guardião o inicia, espera ficar saudável e sai com 0.
+    dica: Depois de iniciar, confira a saúde em um laço curto, com limite de uns 3 segundos.
+    solucao: pkill -9 -f app/servidor.py; ~/guardiao.sh
+    verificar: . /opt/lab/f.sh; limpa; mata; a=$(n); g; r=$?; [ $r = 0 ] && ok && [ "$(n)" = $((a + 1)) ]
+  - titulo: Destrave
+    enunciado: Se o processo existe, mas não responde em até 2 segundos, o guardião o **encerra** e inicia outro. Não pode sobrar o processo antigo.
+    dica: "`pkill -9 -f app/servidor.py` antes de iniciar. Um processo travado pode ignorar o TERM."
+    solucao: grep -n pkill ~/guardiao.sh
+    verificar: |
+      . /opt/lab/f.sh; limpa; v=$(pgrep -f app/servidor.py | head -1); touch $A/travar; ( sleep 1.5; rm -f $A/travar ) & g; wait
+      sleep 0.3; ok || g; ok && ! pgrep -f app/servidor.py | grep -qx "$v" && [ "$(pgrep -fc 'python3 .*app/servidor.py')" = 1 ]
+  - titulo: Saiba desistir
+    enunciado: Se três execuções **seguidas** reiniciaram sem sucesso, a quarta não reinicia mais. Ela sai com o código **3** e acrescenta em `~/guardiao.log` uma linha com `chamar uma pessoa`. Quando o serviço fica saudável, a contagem zera.
+    dica: Guarde a contagem em um arquivo, como `~/guardiao.falhas`, e apague-o quando a saúde estiver boa.
+    solucao: cat ~/guardiao.log || true
+    verificar: |
+      . /opt/lab/f.sh; limpa; mata; touch $A/quebrado; a=$(n); for i in 1 2 3; do ( g ) && exit 1; done; [ "$(n)" = $((a + 3)) ] || exit 1
+      k=$(grep -c 'chamar uma pessoa' $CASA/guardiao.log); g; r=$?; [ $r = 3 ] && [ "$(n)" = $((a + 3)) ] && [ "$(grep -c 'chamar uma pessoa' $CASA/guardiao.log)" -gt "${k:-0}" ] || { limpa; exit 1; }
+      limpa; mata; g && ok
+  - titulo: Guarde as provas
+    enunciado: A cada reinício, acrescente em `~/guardiao.log` uma linha com a data, a palavra `reinício` e o motivo, `morto` ou `travado`, seguida das últimas linhas de `~/app/app.log`.
+    dica: "Se o `pgrep` encontra o processo e a saúde falhou, ele está travado. Senão, está morto."
+    solucao: tail ~/guardiao.log
+    verificar: |
+      . /opt/lab/f.sh; L=$CASA/guardiao.log; limpa; a=$(wc -l < $L 2>/dev/null || echo 0); mata; echo marca-$$ >> $A/app.log; g; d=$(tail -n +$((a + 1)) $L); grep -qi 'rein[ií]cio.*morto' <<<"$d" && grep -q "marca-$$" <<<"$d" || exit 1
+      b=$(wc -l < $L); touch $A/travar; ( sleep 1.5; rm -f $A/travar ) & g; wait; tail -n +$((b + 1)) $L | grep -qi 'rein[ií]cio.*travado'

@@ -1,0 +1,23 @@
+cenas:
+  - titulo: Automação confiável
+    fala: Boas-vindas ao curso de automação para DevOps. Você vai sair do script feito às pressas até uma entrega completa, com testes, publicação e volta rápida.
+  - titulo: O que a automação resolve
+    fala: Um processo manual depende da memória de alguém e do dia que essa pessoa teve. Automatizado, ele vira texto. Pode ser revisado, repetido e melhorado.
+    pontos: ["Sempre os mesmos passos", "Qualquer pessoa consegue rodar", "Cada mudança fica registrada"]
+  - titulo: Falhar no meio é o pior
+    fala: Um script que para no primeiro erro incomoda. Um script que ignora o erro e continua destrói. Três opções no começo do arquivo mudam esse comportamento.
+    codigo: |-
+      #!/usr/bin/env bash
+      set -euo pipefail
+      # -e  para no primeiro erro
+      # -u  recusa variável não definida
+      # pipefail  o erro no meio do cano conta
+  - titulo: Rode duas vezes
+    fala: Idempotente é o script que pode rodar de novo sem estragar nada. Ele descreve como as coisas devem ficar, e não só o que fazer. Se já está certo, não mexe.
+    tabela: [["Frágil", "Idempotente"], ["`mkdir app`", "`mkdir -p app`"], ["`ln -s v2 atual`", "`ln -sfn v2 atual`"], ["`echo x >> conf`", "confere antes de acrescentar"]]
+  - titulo: Troque em um passo só
+    fala: Para publicar sem deixar o site pela metade, guarde cada versão em uma pasta e use um link para a versão no ar. Publicar é trocar o link. Voltar atrás também.
+    fluxo: ["Copia a versão nova", "Confere", "Troca o link", "No ar"]
+  - titulo: Agora é com você
+    fala: No laboratório, você escreve um publicador que recusa versões inexistentes e volta atrás em um comando.
+    pontos: ["Publique", "Volte atrás", "Recuse o que não existe"]

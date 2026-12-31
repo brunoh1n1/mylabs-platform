@@ -1,0 +1,25 @@
+cenas:
+  - titulo: Contêineres sem mistério
+    fala: Um contêiner não é uma máquina virtual pequena. Neste módulo, você entende o que ele é de verdade e monta imagens enxutas e seguras.
+  - titulo: Um processo com paredes
+    fala: O contêiner é um processo comum do Linux que enxerga só uma parte do sistema. Tem os próprios arquivos, a própria rede e um limite de memória. Mas o kernel é o mesmo da máquina.
+    tabela: [["", "Máquina virtual", "Contêiner"], ["sistema", "completo, com kernel", "divide o kernel"], ["partida", "minutos", "menos de um segundo"], ["isolamento", "mais forte", "mais leve"]]
+  - titulo: Imagem em camadas
+    fala: A imagem é o molde. Cada instrução do Dockerfile cria uma camada, e o Docker reaproveita as que não mudaram. Por isso, coloque primeiro o que muda pouco.
+    codigo: |-
+      FROM python:3.13-slim
+      WORKDIR /app
+      COPY requirements.txt .
+      RUN pip install --no-cache-dir -r requirements.txt
+      COPY . .
+      USER app
+      CMD ["python", "app.py"]
+  - titulo: Pequena por um motivo
+    fala: Uma imagem menor baixa mais rápido e tem menos programas para dar problema de segurança. O que não está na imagem não precisa ser atualizado nem pode ser usado por um invasor.
+    pontos: ["Base reduzida, com versão fixa", "Construa em uma etapa, entregue em outra", "Nada de segredos dentro"]
+  - titulo: Trate como descartável
+    fala: O contêiner pode morrer a qualquer momento, e outro assume o lugar. Dados importantes ficam fora, em um volume ou em um banco. Se você precisou entrar nele para consertar algo, conserte a imagem.
+    fluxo: ["Defeito", "Corrige a imagem", "Troca o contêiner"]
+  - titulo: Agora é com você
+    fala: No laboratório, há um Dockerfile que funciona, mas é grande, lento e roda como root. Melhore um ponto de cada vez.
+    pontos: ["Fixe a base", "Aproveite o cache", "Tire o root"]

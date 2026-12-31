@@ -1,0 +1,22 @@
+cenas:
+  - titulo: Infraestrutura em texto
+    fala: Quem criou este servidor? Com quais opções? Se a resposta é não sei, falta descrever a infraestrutura em texto. É isso que você vai fazer neste módulo.
+  - titulo: Diga o que quer, não como
+    fala: Um roteiro diz os passos. Uma declaração diz o resultado. Quero três servidores, com estas portas. A ferramenta compara com o que existe e faz só o que falta.
+    tabela: [["Imperativo", "Declarativo"], ["crie mais um servidor", "devem existir 3 servidores"], ["rodar de novo cria outro", "rodar de novo não faz nada"]]
+  - titulo: Desejado, atual, diferença
+    fala: Toda ferramenta desse tipo repete o mesmo ciclo. Lê o que você quer, olha o que existe, mostra a diferença e, se você aprovar, aplica.
+    fluxo: ["Estado desejado", "Estado atual", "Diferença", "Aplicar"]
+  - titulo: Leia o plano
+    fala: O plano mostra o que vai mudar antes de mudar. Leia com atenção o que será destruído. Trocar um simples nome pode significar apagar o recurso e criar outro.
+    terminal: |-
+      $ terraform plan
+      # banco.principal must be replaced
+      -/+ nome = "loja" -> "loja-prod"
+      Plan: 1 to add, 0 to change, 1 to destroy.
+  - titulo: Nada de ajustes à mão
+    fala: Se alguém muda algo pelo painel, o texto deixa de contar a verdade. Na próxima aplicação, a mudança manual some, ou pior, quebra. Toda alteração passa pelo repositório.
+    pontos: ["Mudança por pull request", "Plano revisado por outra pessoa", "Conferência periódica de diferenças"]
+  - titulo: Agora é com você
+    fala: No laboratório, você constrói uma versão em miniatura dessas ferramentas. Depois disso, nenhum plano vai parecer misterioso.
+    pontos: ["Leia o estado desejado", "Mostre o plano", "Aplique só a diferença"]

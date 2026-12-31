@@ -1,0 +1,98 @@
+texto: |
+  Construa uma miniatura de ferramenta de infraestrutura. O estado **desejado** está em `~/infra/desejado.yaml`. O "mundo real" é a pasta `~/nuvem`, com um arquivo JSON por servidor: `~/nuvem/NOME.json`, contendo `cpu` e `memoria`.
+
+  Escreva `~/infra/infra.py`, com dois comandos: `plano` e `aplicar`. Olhe os dois lados antes de começar.
+preparar: |
+  mkdir -p infra nuvem && cat > infra/desejado.yaml <<'FIM'
+  servidores:
+    web-1: {cpu: 2, memoria: 4}
+    web-2: {cpu: 2, memoria: 4}
+    banco: {cpu: 4, memoria: 16}
+  FIM
+  echo '{"memoria": 4, "cpu": 2}' > nuvem/web-1.json; echo '{"cpu": 2, "memoria": 8}' > nuvem/banco.json; echo '{"cpu": 1, "memoria": 1}' > nuvem/teste-antigo.json
+  cat > /opt/lab/t.sh <<'FIM'
+  # prepara uma cópia isolada: $H/infra e $H/nuvem
+  H=$(mktemp -d); mkdir $H/infra $H/nuvem; cp /home/aluno/infra/infra.py $H/infra/ || exit 1
+  des() { echo "$1" > $H/infra/desejado.yaml; }
+  nuv() { echo "$2" > $H/nuvem/$1.json; }
+  roda() { chown -R aluno:aluno $H; setpriv --reuid=1000 --regid=1000 --clear-groups env -i HOME=$H PATH=/usr/bin:/bin LANG=C.UTF-8 python3 -B $H/infra/infra.py "$@"; }
+  fim() { rm -rf $H; exit $1; }
+  FIM
+  chmod 755 /opt/lab; chown -R aluno:aluno /home/aluno/{infra,nuvem}
+tarefas:
+  - titulo: Mostre o plano
+    enunciado: "`python3 ~/infra/infra.py plano` imprime uma linha por diferença, em ordem alfabética de nome: `+ nome` para criar, `~ nome` para alterar e `- nome` para remover. Nada é alterado. Use `Path.home()` para achar as pastas."
+    dica: "Leia o YAML com `yaml.safe_load` e os JSON com `json.loads`. Percorra `sorted(desejado.keys() | atual.keys())`."
+    solucao: |
+      cat > ~/infra/infra.py <<'FIM'
+      import json
+      import sys
+      from pathlib import Path
+
+      import yaml
+
+      NUVEM = Path.home() / "nuvem"
+      desejado = yaml.safe_load((Path.home() / "infra/desejado.yaml").read_text())["servidores"] or {}
+      atual = {p.stem: json.loads(p.read_text()) for p in NUVEM.glob("*.json")}
+
+
+      def planejar():
+          for nome in sorted(desejado.keys() | atual.keys()):
+              if nome not in atual:
+                  yield "+", nome
+              elif nome not in desejado:
+                  yield "-", nome
+              elif desejado[nome] != atual[nome]:
+                  yield "~", nome
+
+
+      plano = list(planejar())
+      for sinal, nome in plano:
+          print(sinal, nome)
+      if sys.argv[1] == "aplicar":
+          remover = [n for s, n in plano if s == "-"]
+          if atual and len(remover) * 2 > len(atual) and "--forcar" not in sys.argv:
+              sys.exit(f"recusado: removeria {len(remover)} de {len(atual)}")
+          for sinal, nome in plano:
+              arquivo = NUVEM / f"{nome}.json"
+              if sinal == "-":
+                  arquivo.unlink()
+              else:
+                  arquivo.write_text(json.dumps(desejado[nome]))
+      if sys.argv[1] == "plano" and plano:
+          sys.exit(2)
+      FIM
+    verificar: |
+      . /opt/lab/t.sh; des 'servidores: {a: {cpu: 1, memoria: 2}, b: {cpu: 1, memoria: 2}, c: {cpu: 9, memoria: 9}}'; nuv b '{"memoria": 2, "cpu": 1}'; nuv c '{"cpu": 1, "memoria": 9}'; nuv z '{"cpu": 1, "memoria": 1}'
+      o=$(roda plano); [ "$o" = "$(printf '+ a\n~ c\n- z')" ] && [ "$(ls $H/nuvem | wc -l)" = 3 ] && fim 0; fim 1
+  - titulo: Aplique a diferença
+    enunciado: "`infra.py aplicar` cria, altera e remove o que for preciso, até `~/nuvem` ficar igual ao desejado. Rode na sua pasta."
+    dica: "Grave com `json.dumps`. Para remover, `arquivo.unlink()`."
+    solucao: python3 ~/infra/infra.py aplicar
+    verificar: |
+      . /opt/lab/t.sh; des 'servidores: {a: {cpu: 1, memoria: 2}, b: {cpu: 3, memoria: 2}, c: {cpu: 1, memoria: 1}}'; nuv b '{"memoria": 2, "cpu": 1}'; nuv c '{"cpu": 1, "memoria": 1}'; nuv z '{"cpu": 1, "memoria": 1}'
+      roda aplicar >/dev/null || fim 1; [ "$(cd $H/nuvem; ls | xargs)" = "a.json b.json c.json" ] && jq -e '.cpu == 3' $H/nuvem/b.json >/dev/null || fim 1
+      [ "$(cd $CASA/nuvem; ls | xargs)" = "banco.json web-1.json web-2.json" ] && jq -e '.memoria == 16' $CASA/nuvem/banco.json && fim 0; fim 1
+  - titulo: Prove que é idempotente
+    enunciado: Aplicar duas vezes não pode mudar nada na segunda. Os arquivos que já estão certos **não podem ser regravados**, e o plano seguinte sai vazio.
+    dica: O corretor compara a data dos arquivos. Só grave o que está no plano.
+    solucao: python3 ~/infra/infra.py aplicar && python3 ~/infra/infra.py plano
+    verificar: |
+      . /opt/lab/t.sh; des 'servidores: {a: {cpu: 1, memoria: 2}, b: {cpu: 3, memoria: 2}}'; nuv a '{"memoria": 2, "cpu": 1}'; touch -d '2 days ago' $H/nuvem/a.json; d=$(stat -c %Y $H/nuvem/a.json)
+      roda aplicar >/dev/null || fim 1; [ "$(stat -c %Y $H/nuvem/a.json)" = $d ] || fim 1; touch -d '1 day ago' $H/nuvem/b.json; e=$(stat -c %Y $H/nuvem/b.json); o=$(roda aplicar) || fim 1
+      [ -z "$o" ] && [ "$(stat -c %Y $H/nuvem/b.json)" = $e ] && fim 0; fim 1
+  - titulo: Avise a pipeline
+    enunciado: "`plano` sai com **0** se não há diferença e com **2** se há. Assim, uma verificação diária detecta mudanças feitas à mão."
+    dica: "`sys.exit(2)` no fim, só no comando `plano` e só se a lista não estiver vazia."
+    solucao: python3 ~/infra/infra.py plano
+    verificar: |
+      . /opt/lab/t.sh; des 'servidores: {a: {cpu: 1, memoria: 2}}'; nuv a '{"memoria": 2, "cpu": 1}'; roda plano >/dev/null; x=$?; nuv a '{"memoria": 3, "cpu": 1}'; roda plano >/dev/null; y=$?
+      [ $x = 0 ] && [ $y = 2 ] && fim 0; fim 1
+  - titulo: Freie o desastre
+    enunciado: Se o `aplicar` fosse remover **mais da metade** dos servidores existentes, ele deve recusar, sair com erro e não alterar **nada**. Com a opção `--forcar`, ele prossegue.
+    dica: Confira a quantidade antes de começar o laço, e não no meio dele.
+    solucao: python3 ~/infra/infra.py plano
+    verificar: |
+      . /opt/lab/t.sh; des 'servidores: {novo: {cpu: 1, memoria: 1}}'; for n in a b c; do nuv $n '{"cpu": 1, "memoria": 1}'; done
+      roda aplicar >/dev/null 2>&1; r=$?; [ $r != 0 ] && [ "$(ls $H/nuvem | wc -l)" = 3 ] && [ ! -e $H/nuvem/novo.json ] || fim 1
+      roda aplicar --forcar >/dev/null 2>&1 || fim 1; [ "$(ls $H/nuvem)" = novo.json ] && fim 0; fim 1

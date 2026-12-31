@@ -1,4 +1,94 @@
 {
+ "automacao-devops/video-apis": {
+  "arquivos": {
+   "jpg": "33fd3808ac354cf9f24a273e01f5dee31484f17ffcdd2ec133f989b49138a9f9",
+   "mp4": "5ea9eddfb35e61788770c5882a3e7f2297ec4d2ee35f3302ff3e286b05eb497a",
+   "vtt": "047c4fc32ae7777fa555f95c5e0e9958049ffe41c02771950b1ebbdf46dfb6fe"
+  },
+  "assinatura": "b0b1da864b12b8a2",
+  "segundos": 57
+ },
+ "automacao-devops/video-compose": {
+  "arquivos": {
+   "jpg": "d3543adc5124a164361b6c8949d978e250e42fbb0bd75e965fb268bdef418449",
+   "mp4": "caff9e0dd1e6a23014030122047a73a27827f467be1b486507a151b2dfb2a9c0",
+   "vtt": "98dd0d500919c2a3fd8ee5c443d7a21e9ceb725ea19a3e7a7e1c70ae4c8ef2f8"
+  },
+  "assinatura": "9c947ea9a3669b2b",
+  "segundos": 55
+ },
+ "automacao-devops/video-conteineres": {
+  "arquivos": {
+   "jpg": "8508c88cd5bbbf33fc4d74bfd11a5d444f4537eb6a76cfdd3a65b9356459b401",
+   "mp4": "2e96508e3a0df11ffefe6313bc203558dd5c39e076afe46539f09aa5ac817e37",
+   "vtt": "c77d8e8d70421a066703cd64eeb76e5a9952be15630fabd7f3676a779af28b13"
+  },
+  "assinatura": "6a033b5a07fa37a6",
+  "segundos": 59
+ },
+ "automacao-devops/video-infra": {
+  "arquivos": {
+   "jpg": "0a769c1bbb8dd030842e6b2ae3ef4f135e69887c2ca72a732e41d0d3140ea18c",
+   "mp4": "c7154cee927ddc5aa1614afc1526fe5c60de7621c221e0604c8f28ca71138cc9",
+   "vtt": "3c57a5bfded83bc3ee4cbfb5796a7841b56dc5466ac9a7c8fb5e1f1622218852"
+  },
+  "assinatura": "40dd9a5bb41c3a3f",
+  "segundos": 59
+ },
+ "automacao-devops/video-make": {
+  "arquivos": {
+   "jpg": "624ff2e54d10da5a9f840b8660c9d8fc0e54ab56b65742202d0cd5117b787dd7",
+   "mp4": "91a11dc6f0de2a11367428fac5bccd113745c9c8d3ad1d48deb58bb62857fd83",
+   "vtt": "e30e385f0afa3a196dd51ee518d3361837b3f9c91f6a9a58780d8418bb47aa90"
+  },
+  "assinatura": "b0a5d58119027ca9",
+  "segundos": 60
+ },
+ "automacao-devops/video-pipeline": {
+  "arquivos": {
+   "jpg": "8b10a0ca259f4c339260b719fddafe42aef4f466773b8fa7c657e72ecfde71df",
+   "mp4": "b8f53f201cae0ece1b92d558315a410854e038f00d57ea95e00f93551f6633f1",
+   "vtt": "e5ac3cc7bdeebdd7f4e9cd63892bc14396d2b411bf58d57fd5745bd1726f0221"
+  },
+  "assinatura": "3d1b96240fca7011",
+  "segundos": 54
+ },
+ "automacao-devops/video-projeto": {
+  "arquivos": {
+   "jpg": "d8cfaf879ae46d4c58558e4dff24512927f6ea901916e553922361b49bc94527",
+   "mp4": "45b2863b7858453956e769953e63643680ab3d973d52f8132681b3eacc5de459",
+   "vtt": "576d3097c77ae7bf2ee8a7c7d7d7e074333421db7731e94b69ec56a42484c7b8"
+  },
+  "assinatura": "efcfb040035de248",
+  "segundos": 49
+ },
+ "automacao-devops/video-publicar": {
+  "arquivos": {
+   "jpg": "8d6ae49e4559b52176f78067b11f23c84cec8d8e3481e0d39dd6538ed56564e9",
+   "mp4": "f6b95a90f458a6bdac8db77debb0206069f491dba9e61f5b845c3357fbbccc05",
+   "vtt": "4e2389bae28d1529f3739e389ff3d2e8a4da8023e73ede641b0c11e09dd7e687"
+  },
+  "assinatura": "ff27a1fefa41934e",
+  "segundos": 58
+ },
+ "automacao-devops/video-scripts": {
+  "arquivos": {
+   "jpg": "10b0358a0ba4bf586619065ae361498282b5b8835bbfc9419e8b86705af7bbaf",
+   "mp4": "ea8e5dde4d8dffda04bf88521f765e878a413a35265af9ce26f37f452bdbb82e",
+   "vtt": "d110d873fdfaa050bf08e41a62dbfe4cc8f5531fb6cb2980b0739cb2f2ef18b4"
+  },
+  "assinatura": "e8a5271222d9d387",
+  "segundos": 56
+ },
+ "automacao-devops/video-testes": {
+  "arquivos": {
+   "jpg": "b5106902f9959acd153b67a8d5b892cbcf7602392988a1ec807689b1044ff712",
+   "mp4": "83f49f77ac28efdbee7f0f38446fc9ec47c262ec68990f9a8d333c854b965c22",
+   "vtt": "465cea8829b5328d47dfe1a37892f0a9d7b1dfb76ee47dbc95f47c4d69b0b037"
+  },
+  "assinatura": "04cbe22db144dca4",
+  "segundos": 55
+ },
  "git-na-pratica/video-branches": {
   "arquivos": {
    "jpg": "e501459ac67496c48e07209720e4851dad7ecac679e53b64d7dd1f526d33c372",
@@ -178,5 +268,95 @@
   },
   "assinatura": "48544e701801eaf4",
   "segundos": 63
+ },
+ "sre-fundamentos/video-alertas": {
+  "arquivos": {
+   "jpg": "5ec1557c515e1e3b5cd823d42301be0f822fe665e99bca1afad4d2aee9d49470",
+   "mp4": "3eba33e21ec4239096cc8311803faa5d410f487bb3cf95f7cdb2cc1dd18817be",
+   "vtt": "afc1b81f902a4b8e8622e70759714208b6d86e9948be2af0222be94088eac7b8"
+  },
+  "assinatura": "6d58f1dfbbf7d83e",
+  "segundos": 59
+ },
+ "sre-fundamentos/video-autocura": {
+  "arquivos": {
+   "jpg": "3c08d33cb408f0b747d592e8cd033ebb7c7f50b149f81124203d53d39cfa4ab8",
+   "mp4": "80c3cc2d4a366395dd900bcaf710208b70d828dbe5c8e8bd280e532a28536156",
+   "vtt": "f689b0ea4cb9e8f624e5e3b94412da8121cbf490db83979acafb767240eb6568"
+  },
+  "assinatura": "916afbf9739c5f1e",
+  "segundos": 53
+ },
+ "sre-fundamentos/video-capacidade": {
+  "arquivos": {
+   "jpg": "c0cd73e537c6097f27d960a1c383fa8a4985c09f4f5a06c18bfd8e4acd2dfe19",
+   "mp4": "e44f4fc9c231a7781a91a3a5ca0a494fb03c02a9e7251651aa3ccd49f5b85e6a",
+   "vtt": "93140c3a354da4ec29d2f459138e3a3b4ca0ac93caf248dd12da365ed74f4d86"
+  },
+  "assinatura": "0bc7e22d679e25e8",
+  "segundos": 57
+ },
+ "sre-fundamentos/video-diagnostico": {
+  "arquivos": {
+   "jpg": "a3bddb83fb0e5cacf2fa03e0922e873a366e1d06913c6f23c325a08923de2f3c",
+   "mp4": "969ed56e30b2857b7aba4eae0869f0de10e7506e0579cdcd3b9ea4d9e2c7c836",
+   "vtt": "8d43d153652b2e85ef3f9a146398c8591a0241c2bcda1398a53addd54f085b50"
+  },
+  "assinatura": "2e82d6eec4e5bd6f",
+  "segundos": 62
+ },
+ "sre-fundamentos/video-incidentes": {
+  "arquivos": {
+   "jpg": "6efd831ac2fd0c14ca7a4849c33c69269c7674b3def0b00d0b3445fd0dbb1dd6",
+   "mp4": "1a81f6ea94f34aab91c63b2fcdcdc213e3c60bd7e1f37936fd920961aeb98d44",
+   "vtt": "40c6a5d954f1b42ff4a2cc3105cea9a09116cc9b1bbfb5d13dce8bf8be8abaef"
+  },
+  "assinatura": "dcfa62e6f77a435d",
+  "segundos": 56
+ },
+ "sre-fundamentos/video-percentis": {
+  "arquivos": {
+   "jpg": "40126f049c9ef290261c6c82a5b950c8d7eb5d0f43622bba019b2e30e11a3659",
+   "mp4": "d1131b1efe7ac0ef6185b956a88f2417e413bd901e149330c01cb717e468bf6f",
+   "vtt": "75282fbffafe4c19cd68ccf049e71fb05d328efc7d2eb5286ed85772e97b7e3e"
+  },
+  "assinatura": "5e27ccb4d7f2cf23",
+  "segundos": 56
+ },
+ "sre-fundamentos/video-projeto": {
+  "arquivos": {
+   "jpg": "d9f0b0f5364edd3d828c3cb039584ed5dd8b3631110178341c37c4d6547258a7",
+   "mp4": "5e07342a460a055b594d26656676be1a85be86e6a0b6c9e63cac72c6732de744",
+   "vtt": "96c3cd079127230ad709fa8e9bd65468abb1e509e1815f3219b86763d09dd638"
+  },
+  "assinatura": "f9fe69659d61d7f2",
+  "segundos": 55
+ },
+ "sre-fundamentos/video-resiliencia": {
+  "arquivos": {
+   "jpg": "cd8f475a1a9fd501f8750a49b572931635f35ef9ed9e826a17c9d7fd17247088",
+   "mp4": "3bded69d08a22de4e46744e962e304eef5be72514f13cbf04f5c072bf6d7d636",
+   "vtt": "265451079087797fefa36b14c269a9109a060abd2507fcae4d21ca9703610468"
+  },
+  "assinatura": "23e35518c594171b",
+  "segundos": 55
+ },
+ "sre-fundamentos/video-sinais": {
+  "arquivos": {
+   "jpg": "8c5e8fbd1a3a130ca830cccf264b50900c8c8c38e61b0814e1e4fcffdf47735d",
+   "mp4": "b6bff42e523f5121091d887b482f9807dc25b0c13572d5008c8e201585788dc7",
+   "vtt": "f7512a8615ae32e76b307541c3ee28a066eba5976e6af4067cbdc57cd66a96b2"
+  },
+  "assinatura": "8382be53b446c888",
+  "segundos": 57
+ },
+ "sre-fundamentos/video-sre": {
+  "arquivos": {
+   "jpg": "89e177fe63697b7bf1b647ade8e7ce22154c3ceb615d73b75fec27f622c581ac",
+   "mp4": "cfa490a1c085c6836da757bd8c5930234d06fa9b9d590ee997477244c39f2c11",
+   "vtt": "3adf1a068ec3fdbce2e792f55ac9599af15d4eba8fdc9dd7906b771ae8971643"
+  },
+  "assinatura": "83ebc2d04802f9a9",
+  "segundos": 60
  }
 }

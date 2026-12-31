@@ -1,0 +1,18 @@
+cenas:
+  - titulo: A média mente
+    fala: Se você está com a cabeça no forno e os pés no gelo, na média está tudo bem. Neste módulo, você aprende a medir a lentidão como ela é sentida.
+  - titulo: Dez pedidos
+    fala: Nove pedidos levam cem milissegundos. Um leva cinco segundos. A média diz quinhentos e noventa. Nenhuma pessoa esperou isso. O número não descreve ninguém.
+    tabela: [["Medida", "Valor"], ["média", "590 ms"], ["mediana", "100 ms"], ["o mais lento", "5.000 ms"]]
+  - titulo: Percentis
+    fala: Ordene as durações da menor para a maior. O percentil noventa e cinco é o ponto em que noventa e cinco por cento ficaram abaixo. Os outros cinco por cento esperaram mais.
+    fluxo: ["p50: o típico", "p95: os azarados", "p99: os muito azarados"]
+  - titulo: Um por cento é muita gente
+    fala: Uma página faz cinquenta pedidos. Se um a cada cem é lento, quase quatro em cada dez visitas encontram pelo menos um. O raro, repetido, vira comum.
+    pontos: ["1 pedido: 1% de chance", "50 pedidos: 39% de chance"]
+  - titulo: Não tire média de percentil
+    fala: O percentil de dois servidores juntos não é a média dos dois percentis. Some as contagens de cada faixa e calcule de novo. Por isso, os histogramas existem.
+    pontos: ["Errado: média dos p95", "Certo: juntar os histogramas"]
+  - titulo: Agora é com você
+    fala: No laboratório, você descobre no registro de acessos quem está sofrendo atrás de uma média bonita.
+    pontos: ["Calcule os percentis", "Ache a rota lenta", "Meça a meta de latência"]

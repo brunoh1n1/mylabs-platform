@@ -1,0 +1,21 @@
+perguntas:
+  - pergunta: O p95 de um serviço é 800 ms. O que isso quer dizer?
+    opcoes: ["A média é 800 ms", "95% dos pedidos levaram até 800 ms", "95% levaram mais de 800 ms", "O máximo é 800 ms"]
+    certa: 1
+    explicacao: Os outros 5% esperaram mais que isso.
+  - pergunta: Dois servidores têm p95 de 100 ms e 500 ms. Qual é o p95 do conjunto?
+    opcoes: ["300 ms", "500 ms", "600 ms", "Não dá para saber só com esses números"]
+    certa: 3
+    explicacao: É preciso juntar as distribuições, com os histogramas, e calcular de novo.
+  - pergunta: O p50 está normal, e o p99 ficou cem vezes pior. O que sugere?
+    opcoes: ["Algo que afeta só alguns pedidos, como um servidor doente", "O sistema inteiro sobrecarregado", "Erro de medição", "Nada de importante"]
+    certa: 0
+    explicacao: Se fosse geral, a mediana também subiria.
+  - pergunta: Um gráfico mostra "sem dados". O que concluir?
+    opcoes: ["Não houve erros", "O serviço está ótimo", "Pode ser ausência de erros ou coleta quebrada, e é preciso distinguir", "O painel é antigo"]
+    certa: 2
+    explicacao: Tenha um alerta próprio para quando um serviço para de enviar métricas.
+  - pergunta: Por que escolher uma faixa do histograma igual ao valor da meta?
+    opcoes: ["Para ocupar menos espaço", "Para calcular a proporção dentro da meta com exatidão", "É obrigatório", "Para o gráfico ficar reto"]
+    certa: 1
+    explicacao: Sem essa faixa, o valor é estimado entre duas vizinhas.

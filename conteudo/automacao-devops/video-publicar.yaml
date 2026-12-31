@@ -1,0 +1,18 @@
+cenas:
+  - titulo: Publicar sem medo
+    fala: Publicar não deveria exigir coragem. Neste módulo, você aprende estratégias para expor pouca gente ao risco e a voltar atrás antes que alguém reclame.
+  - titulo: Publicar não é lançar
+    fala: Colocar o código no servidor é uma coisa. Mostrar para os usuários é outra. Separar as duas permite publicar na terça de manhã e lançar quando o negócio quiser.
+    tabela: [["Publicar", "Lançar"], ["decisão técnica", "decisão de negócio"], ["várias vezes ao dia", "quando fizer sentido"], ["desliga com nova versão", "desliga com uma chave"]]
+  - titulo: Azul e verde
+    fala: Mantenha dois ambientes. O azul está no ar. Você prepara o verde com a versão nova, testa com calma e então vira a chave. Se algo der errado, vire de volta.
+    fluxo: ["Azul no ar", "Verde pronto", "Testa o verde", "Troca o tráfego"]
+  - titulo: Canário
+    fala: Envie primeiro uma parte pequena do tráfego para a versão nova. Compare os erros e a lentidão com a antiga. Se estiver igual ou melhor, aumente. Se piorou, só um por cento percebeu.
+    fluxo: ["1%", "10%", "50%", "100%"]
+  - titulo: O botão de voltar
+    fala: Decida antes o que faz voltar. Mais de um por cento de erro por cinco minutos, por exemplo. E treine a volta em dia calmo. Uma volta nunca testada não é um plano.
+    pontos: ["Critério definido antes", "Volta em um comando", "Treinada de verdade"]
+  - titulo: Agora é com você
+    fala: No laboratório, você escreve um publicador azul e verde que testa a versão nova e desiste sozinho se ela estiver com defeito.
+    pontos: ["Suba ao lado da atual", "Teste antes de trocar", "Nunca derrube a que funciona"]

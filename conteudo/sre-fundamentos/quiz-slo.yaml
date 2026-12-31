@@ -1,0 +1,21 @@
+perguntas:
+  - pergunta: Qual é a relação saudável entre SLO e SLA?
+    opcoes: ["São iguais", "O SLO é mais exigente que o SLA", "O SLA é mais exigente", "Só um deles deve existir"]
+    certa: 1
+    explicacao: A meta interna avisa antes que o contrato seja descumprido.
+  - pergunta: Qual destes é um bom SLI para uma loja?
+    opcoes: ["Uso de CPU", "Quantidade de servidores", "Proporção de pedidos de compra concluídos sem erro", "Linhas de log por minuto"]
+    certa: 2
+    explicacao: Ele mede o que a pessoa do outro lado percebe.
+  - pergunta: Um SLO de 99,9% em 30 dias permite quanto tempo fora do ar?
+    opcoes: ["Cerca de 43 minutos", "Cerca de 7 horas", "Cerca de 4 minutos", "Nenhum"]
+    certa: 0
+    explicacao: "30 dias têm 43.200 minutos. 0,1% disso são 43,2 minutos."
+  - pergunta: Qual destas tarefas é trabalho repetitivo (toil)?
+    opcoes: ["Projetar uma nova arquitetura", "Escrever um teste automatizado", "Conduzir uma análise de incidente", "Reiniciar o mesmo processo toda semana"]
+    certa: 3
+    explicacao: É manual, repetido, automatizável e não deixa nada de duradouro.
+  - pergunta: Quando combinar o que acontece se o orçamento de erro acabar?
+    opcoes: ["Quando acabar", "Antes, por escrito", "Nunca", "No fim do ano"]
+    certa: 1
+    explicacao: No calor do momento, decide quem fala mais alto.

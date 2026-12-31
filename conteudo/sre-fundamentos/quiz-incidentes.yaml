@@ -1,0 +1,21 @@
+perguntas:
+  - pergunta: O que quem coordena um incidente **não** deve fazer?
+    opcoes: ["Decidir o próximo passo", "Investigar um log a fundo", "Distribuir tarefas", "Pedir atualizações"]
+    certa: 1
+    explicacao: Ao mergulhar em um detalhe, a pessoa perde a visão do todo, e ninguém coordena.
+  - pergunta: Você não sabe se a situação é grave o bastante. O que fazer?
+    opcoes: ["Esperar mais uma hora", "Investigar em silêncio", "Declarar o incidente e ajustar depois", "Mandar um e-mail"]
+    certa: 2
+    explicacao: Encerrar um alarme falso custa pouco. Começar tarde custa muito.
+  - pergunta: Qual é a melhor mensagem para os clientes?
+    opcoes: ["Parte das compras falha desde as 14h05. Nova atualização às 14h45", "O pool de conexões esgotou", "Está tudo sob controle", "Voltamos em 5 minutos, com certeza"]
+    certa: 0
+    explicacao: Diz o impacto e quando haverá notícia, sem jargão nem promessa sem base.
+  - pergunta: A análise conclui "erro humano na publicação". O que falta?
+    opcoes: ["O nome da pessoa", "Uma advertência", "Nada", "Perguntar por que o sistema permitiu a publicação com erro"]
+    certa: 3
+    explicacao: A condição que permitiu a falha é o que pode ser corrigido.
+  - pergunta: O alerta disparou 13 minutos depois do início das falhas. Que melhoria isso sugere?
+    opcoes: ["Mais gente no plantão", "Rever a detecção, como a janela e o limite do alerta", "Nenhuma", "Trocar o banco"]
+    certa: 1
+    explicacao: Medir cada fase mostra onde está a maior demora.

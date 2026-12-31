@@ -1,0 +1,21 @@
+perguntas:
+  - pergunta: O que diz a pesquisa sobre velocidade e estabilidade nas entregas?
+    opcoes: ["Quem publica mais, quebra mais", "Andam juntas, com mudanças menores e recuperação treinada", "Não há relação", "A estabilidade depende só do hardware"]
+    certa: 1
+    explicacao: Mudanças pequenas são mais fáceis de entender e de desfazer.
+  - pergunta: Qual destes comandos é idempotente?
+    opcoes: ["`echo 'porta=80' >> app.conf`", "`mkdir dados`", "`mkdir -p dados`", "`ln -s v2 atual`"]
+    certa: 2
+    explicacao: Rodar de novo não altera nada nem dá erro.
+  - pergunta: "Em `gerar | gravar`, o `gerar` falhou, mas o script seguiu. O que faltou?"
+    opcoes: ["`set -x`", "`set -o pipefail`", "`sudo`", "`set +e`"]
+    certa: 1
+    explicacao: Sem o `pipefail`, vale o resultado do último comando do cano.
+  - pergunta: Antes de automatizar um processo confuso, o que fazer?
+    opcoes: ["Simplificar o processo", "Comprar uma ferramenta", "Contratar mais gente", "Automatizar assim mesmo"]
+    certa: 0
+    explicacao: Automatizar um processo ruim só acelera o resultado ruim.
+  - pergunta: Para onde deve ir a mensagem de erro de um script?
+    opcoes: ["Para a saída normal", "Para `/dev/null`", "Para um e-mail", "Para o canal de erros, com `>&2`"]
+    certa: 3
+    explicacao: Assim ela não se mistura com o resultado quando outro programa lê a saída.

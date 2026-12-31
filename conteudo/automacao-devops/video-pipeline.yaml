@@ -1,0 +1,28 @@
+cenas:
+  - titulo: Sua primeira pipeline
+    fala: A pipeline é a colega que nunca esquece de rodar os testes. Neste módulo, você descreve uma do começo ao fim e aprende a deixá-la rápida e segura.
+  - titulo: O caminho de uma mudança
+    fala: A cada envio, a pipeline confere, testa, empacota e publica. Se uma etapa falha, as próximas não rodam. O erro para antes de chegar ao usuário.
+    fluxo: ["Push", "Conferir", "Testar", "Empacotar", "Publicar"]
+  - titulo: Eventos, jobs e passos
+    fala: No GitHub Actions, um evento dispara o fluxo. O fluxo tem jobs, e cada job roda em uma máquina nova. Dentro dele, os passos rodam em ordem.
+    codigo: |-
+      on: [push, pull_request]
+      jobs:
+        teste:
+          runs-on: ubuntu-latest
+          steps:
+            - uses: actions/checkout@v7
+            - run: make teste
+  - titulo: Em paralelo e em ordem
+    fala: Os jobs rodam ao mesmo tempo, a menos que você diga o contrário. A palavra needs cria a ordem. Confira e teste em paralelo, e publique só depois dos dois.
+    codigo: |-
+      publicar:
+        needs: [conferir, teste]
+        if: github.ref == 'refs/heads/main'
+  - titulo: A pipeline é um alvo
+    fala: Ela tem acesso ao código e à produção. Dê o mínimo de permissão, fixe a versão das ações de terceiros e nunca imprima segredos.
+    pontos: ["Permissões mínimas", "Ações com versão fixa", "Segredos fora do log"]
+  - titulo: Agora é com você
+    fala: No laboratório, você escreve o arquivo da pipeline, e o corretor confere cada decisão.
+    pontos: ["Dispare no momento certo", "Encadeie os jobs", "Reduza as permissões"]

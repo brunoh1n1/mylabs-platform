@@ -1,0 +1,26 @@
+cenas:
+  - titulo: Vários serviços juntos
+    fala: Uma aplicação de verdade tem site, API, banco e fila. Neste módulo, você descreve o conjunto inteiro em um arquivo e sobe tudo com um comando.
+  - titulo: Um arquivo, todo o ambiente
+    fala: O Compose lê um arquivo com os serviços, as redes e os volumes. Quem chega à equipe digita um comando e tem o sistema completo rodando.
+    terminal: |-
+      $ docker compose up -d --wait
+      ✔ Container loja-banco-1  Healthy
+      ✔ Container loja-api-1    Healthy
+      ✔ Container loja-web-1    Healthy
+  - titulo: O nome é o endereço
+    fala: Na rede do Compose, cada serviço encontra o outro pelo nome. A API se conecta em banco, e não em localhost. Dentro de um contêiner, localhost é o próprio contêiner.
+    tabela: [["De onde", "Endereço do banco"], ["da API", "`banco:5432`"], ["da sua máquina", "só se a porta for publicada"]]
+  - titulo: Iniciado não é pronto
+    fala: O banco leva alguns segundos até aceitar conexões. Declare uma verificação de saúde e faça a API esperar por ela, em vez de esperar um tempo fixo.
+    codigo: |-
+      api:
+        depends_on:
+          banco:
+            condition: service_healthy
+  - titulo: Publique o mínimo
+    fala: Só o que o usuário acessa precisa de porta publicada. O banco conversa com a API pela rede interna. Uma porta de banco aberta na internet é encontrada em poucas horas.
+    pontos: ["Só o site publica porta", "Banco fica na rede interna", "Dados em um volume"]
+  - titulo: Agora é com você
+    fala: No laboratório, você escreve o arquivo de uma loja com três serviços, do jeito que iria para produção.
+    pontos: ["Separe as redes", "Espere o banco ficar pronto", "Guarde os dados"]

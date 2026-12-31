@@ -1,0 +1,18 @@
+cenas:
+  - titulo: Projeto final
+    fala: Você assumiu a confiabilidade de um serviço que ninguém media. Neste projeto, você define a meta, encontra o problema, corrige e deixa protegido.
+  - titulo: O cenário
+    fala: A empresa fictícia Entrega Já tem um serviço de rastreamento de pacotes. Os clientes reclamam há semanas, e ninguém sabe dizer quanto, quando nem por quê.
+    pontos: ["Registro de um mês de acessos", "Um serviço que trava", "Nenhuma meta definida"]
+  - titulo: A ordem do trabalho
+    fala: Primeiro, meça. Depois, combine a meta. Então ataque a maior causa, e não a mais fácil. E proteja o resultado com um alerta e uma verificação.
+    fluxo: ["Medir", "Meta", "Maior causa", "Corrigir", "Proteger"]
+  - titulo: Deixe os dados escolherem
+    fala: Conte os erros por causa. Quase sempre, uma ou duas explicam a maioria. Resolver a terceira da lista dá trabalho e ninguém percebe.
+    tabela: [["Causa", "Parte dos erros"], ["a primeira", "muitos"], ["a segunda", "alguns"], ["as outras dez", "quase nada"]]
+  - titulo: Escreva para quem não estava lá
+    fala: No fim, resuma em uma página. O que as pessoas sentiam, o que foi encontrado, o que mudou e o que falta. É esse texto que garante o tempo para a próxima melhoria.
+    pontos: ["Impacto em números", "Causa e correção", "Próximos passos"]
+  - titulo: Agora é com você
+    fala: São seis tarefas. Leia tudo antes de começar. Depois, a revisão final libera o seu certificado.
+    pontos: ["Meça antes de mexer", "Uma mudança por vez", "Verifique cada passo"]

@@ -1,0 +1,21 @@
+perguntas:
+  - pergunta: "O plano mostra `-/+` no banco de dados principal. O que isso significa?"
+    opcoes: ["Vai alterar no lugar", "Vai destruir e criar outro", "Não há mudança", "Vai fazer backup"]
+    certa: 1
+    explicacao: Os dados seriam perdidos. Pare e descubra o que está forçando a troca.
+  - pergunta: Como provar que uma automação de estado desejado é idempotente?
+    opcoes: ["Aplicar e conferir que o plano seguinte sai vazio", "Rodar mais rápido", "Ler o código", "Rodar em outra máquina"]
+    certa: 0
+    explicacao: Se ainda há diferença, ou a aplicação falhou ou a comparação tem defeito.
+  - pergunta: Por que o arquivo de estado do Terraform não deve ir para o Git?
+    opcoes: ["É grande demais", "Muda de formato", "Costuma conter segredos e não tem trava contra uso simultâneo", "O Git não aceita JSON"]
+    certa: 2
+    explicacao: Use um armazenamento compartilhado, com versões, trava e acesso restrito.
+  - pergunta: Alguém abriu uma porta pelo painel, fora do código. O que fazer?
+    opcoes: ["Ignorar", "Apagar o repositório", "Proibir o painel e esquecer", "Levar a mudança para o código ou desfazê-la"]
+    certa: 3
+    explicacao: Enquanto os dois lados divergem, o texto não conta a verdade.
+  - pergunta: No GitOps, como se volta uma mudança ruim em produção?
+    opcoes: ["Entrando no servidor", "Com `git revert` no repositório", "Reinstalando o cluster", "Pelo painel"]
+    certa: 1
+    explicacao: O sistema acompanha o repositório, então desfazer o commit desfaz a mudança.

@@ -1,0 +1,18 @@
+cenas:
+  - titulo: Alertas que merecem atenção
+    fala: Um alerta às três da manhã custa caro. Neste módulo, você aprende a criar poucos, bons e ligados ao que as pessoas sentem.
+  - titulo: O teste de todo alerta
+    fala: Faça três perguntas. Alguém está sendo afetado? Precisa ser agora? Existe algo que a pessoa possa fazer? Se uma resposta é não, não é alerta. É gráfico ou tarefa.
+    tabela: [["Situação", "Destino"], ["urgente e com ação", "chama alguém"], ["importante, sem pressa", "tarefa"], ["só curiosidade", "painel"]]
+  - titulo: Sintoma, e não causa
+    fala: Processador em noventa por cento pode ser só um dia movimentado. Compras falhando é problema sempre. Alerte pelo sintoma e use a causa para investigar.
+    pontos: ["Alerta: compras falhando", "Painel: processador, memória, fila"]
+  - titulo: Velocidade de consumo
+    fala: A velocidade um gasta o orçamento exatamente até o fim do mês. A quatorze vírgula quatro gasta dois por cento em uma hora. Nesse ritmo, o mês inteiro acaba em dois dias.
+    tabela: [["Velocidade", "Acaba em"], ["1", "30 dias"], ["6", "5 dias"], ["14,4", "2 dias"]]
+  - titulo: Duas janelas
+    fala: Exija que a velocidade esteja alta na última hora e também nos últimos cinco minutos. A janela longa evita alarme por um soluço. A curta faz o alerta parar logo que o problema acaba.
+    fluxo: ["Alta em 1 hora?", "E em 5 minutos?", "Chama alguém"]
+  - titulo: Agora é com você
+    fala: No laboratório, você programa esse alerta e confere que ele ignora um soluço e pega um problema de verdade.
+    pontos: ["Calcule a velocidade", "Combine as janelas", "Evite o falso alarme"]

@@ -1,14 +1,95 @@
 titulo: Fundamentos de SRE
-resumo: Meça a confiabilidade com SLO, calcule o orçamento de erro e conduza um incidente até a causa.
+resumo: Defina metas, instrumente serviços, crie alertas que importam, conduza incidentes e construa sistemas que se recuperam sozinhos.
 area: SRE
 nivel: intermediário
 ordem: 4
 modulos:
-  - slug: base
-    titulo: Base
+  - slug: metas
+    titulo: Metas e orçamento de erro
+    resumo: Troque a opinião por números combinados entre quem opera e quem usa.
     aulas:
+      - {slug: video-sre, titulo: Confiabilidade com números, tipo: video}
+      - {slug: o-que-e-sre, titulo: O que é SRE, tipo: leitura}
       - {slug: slo-e-orcamento, titulo: SLO e orçamento de erro, tipo: leitura}
       - {slug: calcule-o-orcamento, titulo: "Lab: calcule o orçamento de erro", tipo: lab}
+      - {slug: quiz-slo, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: sinais
+    titulo: Observabilidade
+    resumo: Faça um serviço mudo contar o que está acontecendo com ele.
+    aulas:
+      - {slug: video-sinais, titulo: Enxergar o sistema, tipo: video}
+      - {slug: quatro-sinais, titulo: Os quatro sinais, tipo: leitura}
+      - {slug: registros-e-rastros, titulo: Registros e rastros, tipo: leitura}
+      - {slug: instrumente-o-servico, titulo: "Lab: instrumente o serviço", tipo: lab}
+      - {slug: quiz-sinais, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: latencia
+    titulo: Latência e painéis
+    resumo: Meça a lentidão como ela é sentida e monte painéis que respondem.
+    aulas:
+      - {slug: video-percentis, titulo: A média mente, tipo: video}
+      - {slug: medir-a-lentidao, titulo: Medir a lentidão, tipo: leitura}
+      - {slug: paineis-que-ajudam, titulo: Painéis que ajudam, tipo: leitura}
+      - {slug: quem-esta-sofrendo, titulo: "Lab: quem está sofrendo?", tipo: lab}
+      - {slug: quiz-percentis, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: alertas
+    titulo: Alertas e plantão
+    resumo: Chame alguém só quando vale a pena e cuide de quem atende.
+    aulas:
+      - {slug: video-alertas, titulo: Alertas que merecem atenção, tipo: video}
+      - {slug: alertas-que-importam, titulo: Alertas que importam, tipo: leitura}
+      - {slug: plantao-saudavel, titulo: Plantão saudável, tipo: leitura}
+      - {slug: alerta-de-consumo, titulo: "Lab: alerta de consumo", tipo: lab}
+      - {slug: quiz-alertas, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: diagnostico
+    titulo: Diagnóstico
+    resumo: Encontre a causa com método, em um serviço parado e em um lento.
+    aulas:
+      - {slug: video-diagnostico, titulo: Diagnosticar com método, tipo: video}
+      - {slug: metodo-de-diagnostico, titulo: Método de diagnóstico, tipo: leitura}
       - {slug: servico-fora-do-ar, titulo: "Lab: serviço fora do ar", tipo: lab}
+      - {slug: siga-o-rastro, titulo: "Lab: siga o rastro", tipo: lab}
+      - {slug: quiz-diagnostico, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: incidentes
+    titulo: Incidentes
+    resumo: Organize a resposta, comunique bem e aprenda com a falha.
+    aulas:
+      - {slug: video-incidentes, titulo: Conduzir um incidente, tipo: video}
+      - {slug: durante-o-incidente, titulo: Durante o incidente, tipo: leitura}
       - {slug: depois-do-incidente, titulo: Depois do incidente, tipo: leitura}
-      - {slug: revisao, titulo: Revisão, tipo: quiz}
+      - {slug: reconstrua-o-incidente, titulo: "Lab: reconstrua o incidente", tipo: lab}
+      - {slug: quiz-incidentes, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: resiliencia
+    titulo: Resiliência
+    resumo: Impeça que a falha de uma parte derrube o todo.
+    aulas:
+      - {slug: video-resiliencia, titulo: Falhar sem desmoronar, tipo: video}
+      - {slug: conter-as-falhas, titulo: Conter as falhas, tipo: leitura}
+      - {slug: testar-as-falhas, titulo: Testar as falhas, tipo: leitura}
+      - {slug: disjuntor, titulo: "Lab: construa um disjuntor", tipo: lab}
+      - {slug: quiz-resiliencia, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: capacidade
+    titulo: Capacidade e trabalho repetitivo
+    resumo: Dimensione com contas simples e recupere o tempo da equipe.
+    aulas:
+      - {slug: video-capacidade, titulo: Capacidade sem adivinhação, tipo: video}
+      - {slug: planejar-a-capacidade, titulo: Planejar a capacidade, tipo: leitura}
+      - {slug: trabalho-repetitivo, titulo: Trabalho repetitivo, tipo: leitura}
+      - {slug: capacidade-da-campanha, titulo: "Lab: capacidade da campanha", tipo: lab}
+      - {slug: quiz-capacidade, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: autocura
+    titulo: Autocura
+    resumo: Construa um guardião que age sozinho e sabe pedir ajuda.
+    aulas:
+      - {slug: video-autocura, titulo: Sistemas que se recuperam, tipo: video}
+      - {slug: autocura, titulo: Autocura, tipo: leitura}
+      - {slug: disponibilidade-na-conta, titulo: Disponibilidade na conta, tipo: leitura}
+      - {slug: guardiao, titulo: "Lab: escreva o guardião", tipo: lab}
+      - {slug: quiz-autocura, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: projeto
+    titulo: Projeto final
+    resumo: Meça, corrija e proteja um serviço que ninguém media.
+    aulas:
+      - {slug: video-projeto, titulo: Projeto final, tipo: video}
+      - {slug: do-caos-a-meta, titulo: Do caos à meta, tipo: leitura}
+      - {slug: rastreamento-confiavel, titulo: "Projeto: rastreamento confiável", tipo: lab}
+      - {slug: revisao, titulo: Revisão final, tipo: quiz}

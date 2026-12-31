@@ -1,0 +1,21 @@
+perguntas:
+  - pergunta: Por que planejar para 60% a 70% de uso no pico, e não 95%?
+    opcoes: ["Para gastar mais", "Porque a espera dispara quando o uso se aproxima do total", "Porque o monitor erra", "Por norma"]
+    certa: 1
+    explicacao: "No modelo simples, a 90% de uso a espera é nove vezes o tempo de atendimento."
+  - pergunta: Chegam 200 pedidos por segundo e cada um ocupa uma conexão por 0,25 s. Quantas conexões ficam ocupadas em média?
+    opcoes: ["25", "800", "50", "200"]
+    certa: 2
+    explicacao: "Lei de Little: 200 × 0,25 = 50."
+  - pergunta: O banco é o gargalo. O que acontece ao dobrar os servidores da aplicação?
+    opcoes: ["Pouco ou nada melhora, e pode piorar", "Dobra a capacidade", "A latência cai pela metade", "O banco escala junto"]
+    certa: 0
+    explicacao: Mais servidores abrem mais conexões no recurso que já está no limite.
+  - pergunta: A equipe limpa o disco à mão doze vezes por mês. Qual é a melhor primeira ação?
+    opcoes: ["Contratar alguém", "Um script para limpar mais rápido", "Limpar uma vez por dia", "Descobrir o que enche o disco e corrigir a retenção"]
+    certa: 3
+    explicacao: Eliminar a causa vem antes de automatizar o sintoma.
+  - pergunta: Que proteção é indispensável em um programa que reinicia serviços sozinho?
+    opcoes: ["Rodar a cada segundo", "Um limite de vezes, depois do qual ele chama uma pessoa", "Rodar sem registro", "Reiniciar todos de uma vez"]
+    certa: 1
+    explicacao: Sem limite, ele esconde o problema ou o espalha.

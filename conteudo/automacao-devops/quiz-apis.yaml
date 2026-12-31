@@ -1,0 +1,21 @@
+perguntas:
+  - pergunta: A API respondeu 422. Seu script deve tentar de novo?
+    opcoes: ["Sim, 5 vezes", "Sim, sem parar", "Não, o pedido está errado e continuará errado", "Só depois de 1 hora"]
+    certa: 2
+    explicacao: Erros 4xx, fora o 429, pedem correção do pedido, e não insistência.
+  - pergunta: Por que somar um tempo aleatório à espera entre tentativas?
+    opcoes: ["Para que muitos clientes não voltem todos no mesmo instante", "Para esconder o robô", "Porque o `sleep` exige", "Para o log ficar legível"]
+    certa: 0
+    explicacao: Sem variação, a repetição sincronizada derruba o serviço outra vez.
+  - pergunta: Você enviou uma cobrança e o tempo esgotou. O que torna seguro repetir?
+    opcoes: ["Um limite de tempo maior", "Uma chave de idempotência reconhecida pelo servidor", "Usar HTTPS", "Enviar pelo navegador"]
+    certa: 1
+    explicacao: Com a mesma chave, o servidor devolve o resultado anterior em vez de cobrar de novo.
+  - pergunta: "Em um YAML, `versao: 1.10` foi lida como 1.1. Como corrigir?"
+    opcoes: ["Usar tabulação", "Escrever `1.100`", "Trocar para JSON", "Colocar entre aspas"]
+    certa: 3
+    explicacao: Sem aspas, o valor é um número, e o zero final some.
+  - pergunta: Qual a forma segura de usar uma variável do shell no `jq`?
+    opcoes: ["Colar entre aspas duplas", "`eval`", "`--arg nome \"$valor\"`", "`sed` antes"]
+    certa: 2
+    explicacao: O valor é passado como dado e não pode quebrar o filtro.

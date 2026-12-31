@@ -1,0 +1,83 @@
+texto: |
+  Ontem as compras pararam. Você vai escrever a análise. Tem três fontes em `~/incidente`:
+
+  - `canal.txt`: as mensagens da equipe;
+  - `erros.csv`: `hora,total,falhas`, uma linha por minuto;
+  - `mudancas.csv`: tudo o que foi alterado no dia.
+
+  Atenção: os horários de `mudancas.csv` estão em **UTC**. O resto está no horário de Brasília (UTC−3).
+preparar: |
+  mkdir -p incidente && cd incidente && cat > canal.txt <<'FIM'
+  13:20 Leo: alguém quer café?
+  14:19 alerta: ComprasFalhando acima da meta
+  14:22 Ana: vendo aqui, erro de conexão com o banco
+  14:25 Ana: conexões em 100 de 100
+  14:26 Bia: incidente nível 1, eu coordeno
+  14:31 Caio: vou voltar a última mudança do serviço de compras
+  14:34 Caio: volta aplicada
+  14:38 Bia: erros no nível normal
+  14:55 Bia: estável, encerrado
+  FIM
+  printf 'hora_utc,sistema,versao,descricao\n12:10,site,8.2,cores do rodape\n16:40,busca,3.1,novo indice\n17:04,compras,5.7,abre uma conexao por item do carrinho\n17:21,relatorios,1.9,correcao de texto\n20:15,site,8.3,imagem nova\n' > mudancas.csv
+  python3 - <<'PY'
+  import json, random
+  r = random.Random(17); L = []
+  for m in range(13 * 60 + 30, 15 * 60 + 30):
+      t = r.randint(180, 220); ruim = 14 * 60 + 6 <= m <= 14 * 60 + 36
+      L.append((f"{m // 60}:{m % 60:02d}", t, round(t * r.uniform(.3, .5)) if ruim else r.choice([0, 0, 0, 1])))
+  open("erros.csv", "w").write("hora,total,falhas\n" + "".join(f"{a},{b},{c}\n" for a, b, c in L))
+  json.dump({"falhas": sum(c for a, b, c in L if "14:06" <= a <= "14:36")}, open("/opt/lab/certo.json", "w"))
+  PY
+  chmod 700 /opt/lab; chown -R aluno:aluno /home/aluno/incidente
+tarefas:
+  - titulo: Quando começou de verdade?
+    enunciado: O alerta não é o começo. Grave em `~/inicio.txt` a hora do **primeiro minuto** com mais de 5% de falhas, no formato `HH:MM`.
+    dica: "`awk -F, 'NR > 1 && $3 > $2 * 0.05 {print $1; exit}'`"
+    solucao: awk -F, 'NR > 1 && $3 > $2 * 0.05 {print $1; exit}' ~/incidente/erros.csv > ~/inicio.txt
+    verificar: '[ "$(tr -d "[:space:]" < $CASA/inicio.txt)" = 14:06 ]'
+  - titulo: Meça as fases
+    enunciado: "Crie `~/tempos.txt` com duas linhas: `deteccao=N` (minutos do início até o alerta) e `recuperacao=N` (minutos do início até o **primeiro minuto normal** depois da correção, ou seja, com 5% de falhas ou menos)."
+    dica: Ache no CSV o último minuto ruim. O seguinte é o primeiro normal. São diferenças simples, na mesma hora.
+    solucao: printf 'deteccao=13\nrecuperacao=31\n' > ~/tempos.txt
+    verificar: grep -qxE 'deteccao ?= ?13 *' $CASA/tempos.txt && grep -qxE 'recuperacao ?= ?31 *' $CASA/tempos.txt
+  - titulo: Conte o impacto
+    enunciado: Quantas compras falharam do início ao último minuto ruim? Grave o número em `~/impacto.txt`.
+    dica: "Compare a hora como texto: `$1 >= \"14:06\" && $1 <= \"14:36\"`. Isso funciona porque o formato tem sempre o mesmo tamanho."
+    solucao: awk -F, '$1 >= "14:06" && $1 <= "14:36" {s += $3} END {print s}' ~/incidente/erros.csv > ~/impacto.txt
+    verificar: '[ "$(tr -d "[:space:]." < $CASA/impacto.txt)" = "$(jq .falhas /opt/lab/certo.json)" ]'
+  - titulo: Ache a mudança
+    enunciado: Qual mudança causou o problema? Grave `sistema versao` em `~/mudanca.txt`, como `site 8.2`. Cuidado com o fuso.
+    dica: O início, 14:06 em Brasília, é 17:06 em UTC. O que mudou logo antes e combina com o sintoma?
+    solucao: echo compras 5.7 > ~/mudanca.txt
+    verificar: '[ "$(xargs < $CASA/mudanca.txt)" = "compras 5.7" ]'
+  - titulo: Escreva a análise
+    enunciado: |
+      Crie `~/analise.md` com as seções `## Impacto`, `## Linha do tempo`, `## Causa` e `## Ações`. A linha do tempo precisa de ao menos **5** itens começando com `- HH:MM`, em ordem. As ações precisam de ao menos **2** itens, cada um com `responsável:` e `prazo:`. O texto não pode citar **nomes de pessoas** da equipe.
+    dica: Escreva os papéis, como "plantão" e "coordenação", no lugar dos nomes. O responsável por uma ação pode ser uma equipe.
+    solucao: |
+      cat > ~/analise.md <<'FIM'
+      # Compras indisponíveis
+
+      ## Impacto
+      Entre 14:06 e 14:36, cerca de 40% das compras falharam. Não houve cobrança indevida.
+
+      ## Linha do tempo
+      - 14:04 publicação da versão 5.7 de compras
+      - 14:06 começam as falhas
+      - 14:19 o alerta dispara
+      - 14:26 incidente declarado
+      - 14:34 versão anterior restaurada
+      - 14:37 falhas voltam ao normal
+
+      ## Causa
+      A versão 5.7 abria uma conexão por item do carrinho. O limite do banco se esgotou, e nada na publicação testava o consumo de conexões.
+
+      ## Ações
+      - Testar o consumo de conexões antes de publicar. responsável: equipe de compras, prazo: 15 dias
+      - Alertar pela velocidade de consumo do orçamento. responsável: equipe de plataforma, prazo: 10 dias
+      FIM
+    verificar: |
+      f=$CASA/analise.md; [ -s $f ] || exit 1; for s in Impacto 'Linha do tempo' Causa 'Ações'; do grep -qx "## $s *" $f || exit 1; done
+      p() { awk -v s="## $1" '/^## /{d = (index($0, s) == 1); next} d' $f; }
+      h=$(p 'Linha do tempo' | grep -oE '^- [0-9]{2}:[0-9]{2}'); [ "$(grep -c . <<<"$h")" -ge 5 ] && [ "$h" = "$(sort <<<"$h")" ] || exit 1
+      [ "$(p 'Ações' | grep '^- ' | grep -i 'respons[aá]vel:' | grep -ic 'prazo:')" -ge 2 ] && [ -n "$(p Causa | tr -d '[:space:]')" ] && [ -n "$(p Impacto | tr -d '[:space:]')" ] && ! grep -qwE 'Ana|Bia|Caio|Leo' $f

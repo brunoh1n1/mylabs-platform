@@ -1,0 +1,77 @@
+texto: |
+  A compra ficou lenta desde ontem, e quatro equipes juram que o problema não é delas. Você tem os rastros em `~/rastros.jsonl`, um **trecho** por linha:
+
+  ```json
+  {"rastro": "r001", "id": "a1", "pai": null, "servico": "site", "operacao": "GET /comprar", "inicio": 0, "ms": 820}
+  ```
+
+  O `pai` é o `id` do trecho que o chamou. O trecho raiz tem `pai` nulo. O `inicio` conta em ms a partir do começo do rastro.
+preparar: |
+  cat > /opt/lab/g.py <<'FIM'
+  import json, random
+  r = random.Random(41); T = []; n = 0
+  def t(ra, pai, s, o, i, ms):
+      global n; n += 1; T.append(dict(rastro=ra, id=f"s{n:05d}", pai=pai, servico=s, operacao=o, inicio=i, ms=ms)); return f"s{n:05d}"
+  for k in range(1, 121):
+      ra = f"r{k:03d}"; ruim = r.random() < .4
+      val = r.randint(8, 20); est = r.randint(30, 60); q = r.randint(3, 8)
+      consultas = 22 if ruim else 2; dur = [r.randint(28, 40) for _ in range(consultas)]; frete = sum(dur) + r.randint(5, 10); cob = r.randint(90, 130)
+      total = val + est + frete + cob + 12
+      a = t(ra, None, "site", "GET /comprar", 0, total); t(ra, a, "sessao", "validar", 2, val); b = t(ra, a, "estoque", "reservar", 4 + val, est); t(ra, b, "banco", "UPDATE estoque", 6 + val, est - q)
+      c = t(ra, a, "frete", "calcular", 6 + val + est, frete); x = 8 + val + est
+      for d in dur: t(ra, c, "banco", "SELECT faixa_de_cep", x, d); x += d
+      t(ra, a, "pagamento", "cobrar", 10 + val + est + frete, cob)
+  json.dump(T, open("/opt/lab/t.json", "w")); r.shuffle(T)
+  open("/home/aluno/rastros.jsonl", "w").write("".join(json.dumps(x) + "\n" for x in T))
+  F = {}
+  for x in T: F.setdefault(x["pai"], []).append(x)
+  R = sorted((x for x in T if x["pai"] is None), key=lambda x: -x["ms"]); p = {}
+  for x in T: p[x["servico"]] = p.get(x["servico"], 0) + x["ms"] - sum(f["ms"] for f in F.get(x["id"], []))
+  c = {}
+  for x in T:
+      if x["operacao"] == "SELECT faixa_de_cep": c[x["rastro"]] = c.get(x["rastro"], 0) + 1
+  json.dump(dict(pior=R[0]["rastro"], lentos=sum(x["ms"] > 500 for x in R), proprio=p, max=max(c.values())), open("/opt/lab/certo.json", "w"))
+  FIM
+  python3 /opt/lab/g.py; chmod 700 /opt/lab; chown aluno:aluno rastros.jsonl
+tarefas:
+  - titulo: Ache o pior pedido
+    enunciado: Grave em `~/pior.txt` o nome do rastro cujo trecho **raiz** demorou mais.
+    dica: "`jq -s 'map(select(.pai == null)) | max_by(.ms).rastro' -r`"
+    solucao: jq -rs 'map(select(.pai == null)) | max_by(.ms).rastro' ~/rastros.jsonl > ~/pior.txt
+    verificar: '[ "$(tr -d "[:space:]" < $CASA/pior.txt)" = "$(jq -r .pior /opt/lab/certo.json)" ]'
+  - titulo: Meça o alcance
+    enunciado: Quantos pedidos passaram de **500 ms** no total? Grave o número em `~/lentos.txt`.
+    dica: Conte só os trechos raiz. Os outros são partes dos mesmos pedidos.
+    solucao: jq -s 'map(select(.pai == null and .ms > 500)) | length' ~/rastros.jsonl > ~/lentos.txt
+    verificar: '[ "$(tr -d "[:space:]" < $CASA/lentos.txt)" = "$(jq .lentos /opt/lab/certo.json)" ]'
+  - titulo: Calcule o tempo próprio
+    enunciado: "O tempo **próprio** de um trecho é a duração dele menos a soma dos filhos diretos. Gere `~/proprio.json`, um objeto com o tempo próprio total de cada serviço, somando todos os rastros. Exemplo: `{\"site\": 1200, ...}`"
+    dica: Em Python, some primeiro a duração dos filhos por `pai`. Depois, para cada trecho, acumule `ms - filhos[id]` no serviço dele.
+    solucao: |
+      python3 - <<'FIM'
+      import json
+      from collections import Counter
+      from pathlib import Path
+
+      casa = Path.home()
+      trechos = [json.loads(linha) for linha in (casa / "rastros.jsonl").open()]
+      filhos, proprio = Counter(), Counter()
+      for t in trechos:
+          filhos[t["pai"]] += t["ms"]
+      for t in trechos:
+          proprio[t["servico"]] += t["ms"] - filhos[t["id"]]
+      (casa / "proprio.json").write_text(json.dumps(proprio))
+      FIM
+    verificar: '[ "$(jq -cS . $CASA/proprio.json)" = "$(jq -cS .proprio /opt/lab/certo.json)" ]'
+  - titulo: O banco é o culpado?
+    enunciado: O banco soma mais tempo, mas cada consulta é rápida. Veja no pior rastro quem o chama tantas vezes. Grave em `~/causa.txt` o **serviço que chama** o banco repetidamente.
+    dica: "Filtre os trechos do pior rastro e agrupe por `pai`. É o padrão conhecido como N+1: uma consulta para cada item, em vez de uma só para todos."
+    solucao: |
+      p=$(cat ~/pior.txt); pai=$(jq -r --arg r $p 'select(.rastro == $r and .servico == "banco") | .pai' ~/rastros.jsonl | sort | uniq -c | sort -rn | awk 'NR == 1 {print $2}')
+      jq -r --arg i $pai 'select(.id == $i) | .servico' ~/rastros.jsonl > ~/causa.txt
+    verificar: '[ "$(tr -d "[:space:]" < $CASA/causa.txt)" = frete ]'
+  - titulo: Prove com um número
+    enunciado: Qual é o maior número de consultas `SELECT faixa_de_cep` feitas em **um único** pedido? Grave em `~/consultas.txt`.
+    dica: Conte por `rastro` e pegue o maior.
+    solucao: jq -r 'select(.operacao == "SELECT faixa_de_cep") | .rastro' ~/rastros.jsonl | sort | uniq -c | sort -rn | awk 'NR == 1 {print $1}' > ~/consultas.txt
+    verificar: '[ "$(tr -d "[:space:]" < $CASA/consultas.txt)" = "$(jq .max /opt/lab/certo.json)" ]'

@@ -1,0 +1,21 @@
+perguntas:
+  - pergunta: Dois jobs não têm `needs`. Em que ordem rodam?
+    opcoes: ["Na ordem do arquivo", "Ao mesmo tempo", "Em ordem alfabética", "O segundo não roda"]
+    certa: 1
+    explicacao: Sem dependência declarada, os jobs começam em paralelo.
+  - pergunta: Por que fixar uma ação de terceiros pelo commit completo?
+    opcoes: ["É mais rápido", "Uma etiqueta como `v3` pode ser movida para outro código", "O GitHub exige", "Para usar cache"]
+    certa: 1
+    explicacao: A ação roda com acesso aos seus segredos, e o commit não pode ser trocado.
+  - pergunta: "O que há de errado em `run: echo \"${{ github.event.pull_request.title }}\"`?"
+    opcoes: ["Nada", "O título é muito longo", "O título é escrito por qualquer pessoa e pode virar comando", "Falta `needs`"]
+    certa: 2
+    explicacao: Passe por `env`, para que o valor seja tratado como dado.
+  - pergunta: Por que guardar o pacote como artefato entre os jobs?
+    opcoes: ["Para publicar exatamente o que foi testado", "Para gastar menos memória", "Porque os jobs dividem o disco", "Para gerar o log"]
+    certa: 0
+    explicacao: Gerar de novo pode produzir algo diferente do que passou nos testes.
+  - pergunta: Um teste falha uma vez a cada dez, sem motivo aparente. O que fazer?
+    opcoes: ["Rodar de novo até passar", "Ignorar", "Aumentar a máquina", "Consertar ou remover logo"]
+    certa: 3
+    explicacao: Ele ensina a equipe a desconfiar da pipeline inteira.

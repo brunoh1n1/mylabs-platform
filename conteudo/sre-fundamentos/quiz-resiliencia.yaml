@@ -1,0 +1,21 @@
+perguntas:
+  - pergunta: Por que uma dependência lenta pode ser pior que uma fora do ar?
+    opcoes: ["Gasta mais disco", "Prende conexões e recursos de quem espera", "Não aparece no DNS", "Não é pior"]
+    certa: 1
+    explicacao: Um erro imediato libera os recursos. A espera acumula até esgotá-los.
+  - pergunta: Três camadas tentam 3 vezes cada. Quantos pedidos chegam ao banco no pior caso, por acesso?
+    opcoes: ["3", "9", "27", "6"]
+    certa: 2
+    explicacao: "3 × 3 × 3 = 27. Por isso, repita em uma camada só."
+  - pergunta: O disjuntor está aberto. O que acontece com a próxima chamada, antes do fim da espera?
+    opcoes: ["É recusada na hora, sem chamar a dependência", "É tentada 3 vezes", "Fica em uma fila", "Reinicia o serviço"]
+    certa: 0
+    explicacao: Isso protege quem chama e dá espaço para a dependência se recuperar.
+  - pergunta: O que diferencia engenharia do caos de simplesmente desligar coisas?
+    opcoes: ["O nome", "Fazer de madrugada", "Fazer sem avisar", "Hipótese, medida e alcance controlado"]
+    certa: 3
+    explicacao: Sem isso, é só um incidente provocado.
+  - pergunta: A empresa faz backup todo dia. O que falta para confiar nele?
+    opcoes: ["Um disco maior", "Testar a restauração com frequência", "Fazer duas vezes por dia", "Nada"]
+    certa: 1
+    explicacao: Só a restauração mostra se a cópia serve e quanto tempo leva.

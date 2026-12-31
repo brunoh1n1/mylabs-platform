@@ -1,0 +1,21 @@
+cenas:
+  - titulo: Enxergar o sistema
+    fala: Você não conserta o que não enxerga. Neste módulo, você conhece os sinais que todo serviço deveria emitir e instrumenta um serviço de verdade.
+  - titulo: Os quatro sinais
+    fala: Se você só puder medir quatro coisas, meça estas. Quanto demora, quanto movimento há, quantos pedidos falham e quão cheio está o recurso mais disputado.
+    tabela: [["Sinal", "Pergunta"], ["Latência", "quanto demora?"], ["Tráfego", "quantos pedidos?"], ["Erros", "quantos falham?"], ["Saturação", "quão cheio está?"]]
+  - titulo: Métricas, registros e rastros
+    fala: A métrica diz que há um problema. O rastro mostra em qual parte do caminho. O registro explica o que aconteceu ali. Um leva ao outro.
+    fluxo: ["Métrica: algo piorou", "Rastro: foi aqui", "Registro: por isto"]
+  - titulo: Contadores só sobem
+    fala: No Prometheus, o serviço publica números em texto simples. Um contador só aumenta. A velocidade é calculada depois, na consulta. Assim, perder uma leitura não perde a informação.
+    terminal: |-
+      $ curl -s localhost:8080/metrics
+      http_requests_total{code="200"} 1042
+      http_requests_total{code="500"} 7
+  - titulo: Cuidado com os rótulos
+    fala: Cada combinação de rótulos cria uma série nova. Rota e código, tudo bem. Identificador de usuário, nunca. Um milhão de usuários viram um milhão de séries, e o monitoramento cai junto.
+    pontos: ["Bom: rota, método, código", "Ruim: usuário, pedido, IP"]
+  - titulo: Agora é com você
+    fala: No laboratório, você faz um serviço mudo começar a falar, com métricas e registros estruturados.
+    pontos: ["Conte os pedidos", "Meça a duração", "Registre em JSON"]
