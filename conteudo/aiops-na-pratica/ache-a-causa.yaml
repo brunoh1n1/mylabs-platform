@@ -1,0 +1,133 @@
+texto: |
+  Escreva `~/causa.py`, uma função por tarefa. Os dados de exemplo estão em `~/incidente`:
+
+  - `dependencias.json`: cada serviço e a lista dos que ele usa;
+  - `alertas.json`: lista de `{servico, minuto}`;
+  - `mudancas.json`: lista de `{id, servico, minuto}`.
+preparar: |
+  mkdir -p incidente && cd incidente
+  echo '{"loja": ["pagamentos", "busca"], "pagamentos": ["banco", "fila"], "busca": ["indice"], "relatorios": ["banco"], "fila": ["pagamentos"], "banco": [], "indice": [], "blog": []}' > dependencias.json
+  echo '[{"servico": "loja", "minuto": 72}, {"servico": "pagamentos", "minuto": 70}, {"servico": "banco", "minuto": 69}, {"servico": "loja", "minuto": 75}, {"servico": "relatorios", "minuto": 74}]' > alertas.json
+  echo '[{"id": "m1", "servico": "loja", "minuto": 50}, {"id": "m2", "servico": "banco", "minuto": 62}, {"id": "m3", "servico": "blog", "minuto": 68}, {"id": "m4", "servico": "banco", "minuto": 80}, {"id": "m5", "servico": "indice", "minuto": 66}, {"id": "m6", "servico": "banco", "minuto": 10}]' > mudancas.json
+  chown -R aluno:aluno /home/aluno/incidente
+  cat > /opt/lab/t.py <<'FIM'
+  import json, random, signal, sys
+  signal.alarm(8); sys.dont_write_bytecode = True; sys.path.insert(0, "/home/aluno")
+  import causa as C
+  D = {"loja": ["pagamentos", "busca"], "pagamentos": ["banco", "fila"], "busca": ["indice"], "relatorios": ["banco"], "fila": ["pagamentos"], "banco": [], "indice": [], "blog": []}
+  def alc(i, d):
+      v, p = set(), list(d.get(i, []))
+      while p:
+          a = p.pop()
+          if a not in v: v.add(a); p += d.get(a, [])
+      return v
+  def rz(al, d): return sorted(s for s in al if not (alc(s, d) - {s}) & set(al))
+  def sorteia(x):
+      n = [f"s{i}" for i in range(8)]; return {a: x.sample([b for b in n if b != a], x.randint(0, 2)) for a in n}
+  FIM
+  chmod 755 /opt/lab
+tarefas:
+  - titulo: Tudo de que ele depende
+    enunciado: "`dependencias(servico, deps)` devolve o **conjunto** de tudo de que o serviço depende, direta ou indiretamente. O mapa pode ter ciclos, e o próprio serviço **não** entra no resultado."
+    dica: Guarde os já visitados em um conjunto, para não andar em círculos. No fim, tire o próprio serviço.
+    solucao: |
+      cat > ~/causa.py <<'FIM'
+      import json
+      import sys
+      from pathlib import Path
+
+
+      def dependencias(servico, deps):
+          vistos, pendentes = set(), list(deps.get(servico, []))
+          while pendentes:
+              atual = pendentes.pop()
+              if atual not in vistos:
+                  vistos.add(atual)
+                  pendentes += deps.get(atual, [])
+          return vistos - {servico}
+
+
+      def afetados(servico, deps):
+          return {s for s in deps if servico in dependencias(s, deps)}
+
+
+      def raizes(em_alerta, deps):
+          return sorted(s for s in em_alerta if not dependencias(s, deps) & set(em_alerta))
+
+
+      def suspeitas(alertas, mudancas, deps, janela=30):
+          inicio = min(a["minuto"] for a in alertas)
+          em_alerta = {a["servico"] for a in alertas}
+          raiz = set(raizes(em_alerta, deps))
+          ligados = em_alerta.union(*(dependencias(s, deps) for s in em_alerta))
+          pontos = []
+          for m in mudancas:
+              if inicio - janela <= m["minuto"] < inicio and m["servico"] in ligados:
+                  peso = 3 if m["servico"] in raiz else 1
+                  pontos.append((-peso, -m["minuto"], m["id"]))
+          return [identificador for _, _, identificador in sorted(pontos)]
+
+
+      if __name__ == "__main__":
+          pasta = Path(sys.argv[1])
+          deps, alertas, mudancas = (
+              json.loads((pasta / f"{n}.json").read_text()) for n in ("dependencias", "alertas", "mudancas")
+          )
+          raiz = raizes({a["servico"] for a in alertas}, deps)
+          atingidos = set().union(*(afetados(r, deps) for r in raiz))
+          print(json.dumps({
+              "raizes": raiz,
+              "afetados": sorted(atingidos),
+              "suspeitas": suspeitas(alertas, mudancas, deps),
+          }))
+      FIM
+    verificar: |
+      como_aluno python3 - <<'FIM'
+      exec(open("/opt/lab/t.py").read()); assert set(C.dependencias("loja", D)) == {"pagamentos", "busca", "banco", "fila", "indice"} and set(C.dependencias("fila", D)) == {"pagamentos", "banco"} and not C.dependencias("banco", D) and not C.dependencias("inexistente", D)
+      x = random.Random(1)
+      for _ in range(100): d = sorteia(x); s = x.choice(list(d)); assert set(C.dependencias(s, d)) == alc(s, d) - {s}
+      FIM
+  - titulo: Quem sofre junto
+    enunciado: "`afetados(servico, deps)` devolve o conjunto de todos os serviços que dependem dele, direta ou indiretamente, sem ele mesmo."
+    dica: "Aproveite a função anterior: um serviço é afetado se o alvo está entre as dependências dele."
+    solucao: grep -n -A2 'def afetados' ~/causa.py
+    verificar: |
+      como_aluno python3 - <<'FIM'
+      exec(open("/opt/lab/t.py").read()); assert set(C.afetados("banco", D)) == {"pagamentos", "loja", "relatorios", "fila"} and set(C.afetados("loja", D)) == set() and "fila" not in C.afetados("fila", D)
+      x = random.Random(2)
+      for _ in range(100): d = sorteia(x); s = x.choice(list(d)); assert set(C.afetados(s, d)) == {o for o in d if o != s and s in alc(o, d)}
+      FIM
+  - titulo: A raiz
+    enunciado: "`raizes(em_alerta, deps)` recebe os serviços em alerta e devolve, em **lista ordenada**, os que não têm **nenhuma** dependência, direta ou indireta, também em alerta."
+    dica: "A interseção de conjuntos resolve: `dependencias(...) & set(em_alerta)`."
+    solucao: grep -n -A2 'def raizes' ~/causa.py
+    verificar: |
+      como_aluno python3 - <<'FIM'
+      exec(open("/opt/lab/t.py").read()); assert C.raizes(["loja", "pagamentos", "banco"], D) == ["banco"] and C.raizes({"loja", "blog"}, D) == ["blog", "loja"] and C.raizes([], D) == [] and C.raizes(["fila", "pagamentos"], D) == []
+      x = random.Random(3)
+      for _ in range(100): d = sorteia(x); a = x.sample(list(d), x.randint(1, 5)); assert C.raizes(a, d) == rz(a, d)
+      FIM
+  - titulo: Ordene as suspeitas
+    enunciado: |
+      `suspeitas(alertas, mudancas, deps, janela=30)` devolve a lista dos `id` das mudanças suspeitas, da mais à menos provável:
+
+      - valem as que ocorreram **antes** do primeiro alerta e até `janela` minutos antes dele, inclusive;
+      - só entram as de serviços em alerta ou de que eles dependem;
+      - primeiro as dos serviços **raiz**. Em cada grupo, a mais recente antes.
+    dica: "Ordene por uma tupla: `(-peso, -minuto)`, com peso maior para as raízes."
+    solucao: grep -n -A12 'def suspeitas' ~/causa.py
+    verificar: |
+      como_aluno python3 - <<'FIM'
+      exec(open("/opt/lab/t.py").read()); I = "/home/aluno/incidente/"
+      A = [{"servico": s, "minuto": m} for s, m in (("loja", 72), ("pagamentos", 70), ("banco", 69))]; M = lambda *l: [{"id": i, "servico": s, "minuto": m} for i, s, m in l]
+      assert C.suspeitas(A, M(("a", "loja", 50), ("b", "banco", 62), ("c", "blog", 68), ("d", "banco", 80), ("e", "indice", 66), ("f", "banco", 10)), D) == ["b", "e", "a"]
+      assert C.suspeitas(A, M(("a", "banco", 39), ("b", "banco", 38), ("c", "banco", 69), ("d", "banco", 60)), D) == ["d", "a"] and C.suspeitas(A, M(("a", "banco", 50)), D, janela=10) == [] and C.suspeitas(A, [], D) == []
+      FIM
+  - titulo: O relatório
+    enunciado: "`python3 ~/causa.py PASTA` lê os três arquivos da pasta e imprime um JSON com `raizes` (lista), `afetados` (lista **ordenada**, de todas as raízes juntas) e `suspeitas` (lista)."
+    dica: "`json.dumps` não aceita conjuntos: use `sorted`."
+    solucao: python3 ~/causa.py ~/incidente | jq .
+    verificar: |
+      r() { como_aluno timeout 5 python3 -B $CASA/causa.py $1 | jq -cS '{raizes, afetados, suspeitas}'; }; t=$(mktemp -d)
+      echo '{"a": ["b"], "b": ["c"], "c": [], "d": ["c"], "x": []}' > $t/dependencias.json; echo '[{"servico": "b", "minuto": 40}, {"servico": "x", "minuto": 41}]' > $t/alertas.json; echo '[{"id": "k", "servico": "c", "minuto": 39}, {"id": "z", "servico": "x", "minuto": 20}]' > $t/mudancas.json; chmod -R a+rX $t; chmod 755 $t
+      a=$(r $CASA/incidente); b=$(r $t); rm -rf $t; [ "$a" = '{"afetados":["fila","loja","pagamentos","relatorios"],"raizes":["banco"],"suspeitas":["m2","m5","m1"]}' ] && [ "$b" = '{"afetados":["a"],"raizes":["b","x"],"suspeitas":["z","k"]}' ]

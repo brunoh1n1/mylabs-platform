@@ -1,0 +1,18 @@
+cenas:
+  - titulo: O roteiro certo, na hora certa
+    fala: A sua equipe já resolveu esse problema antes, e alguém escreveu como. O difícil é achar o texto às três da manhã. Neste módulo, você constrói essa busca.
+  - titulo: Modelos não conhecem a sua empresa
+    fala: Um modelo de linguagem não sabe como o seu sistema funciona. Se você perguntar mesmo assim, ele inventa algo que parece razoável. A saída é entregar o texto certo junto com a pergunta.
+    fluxo: ["Pergunta", "Busca nos roteiros", "Trechos encontrados", "Modelo responde com base neles"]
+  - titulo: Palavras raras valem mais
+    fala: A palavra servidor aparece em todos os roteiros e não ajuda a escolher. A palavra certificado aparece em um só. A busca dá mais peso ao que é raro no conjunto e frequente no texto.
+    tabela: [["Palavra", "Aparece em", "Peso"], ["servidor", "todos", "zero"], ["conexão", "alguns", "médio"], ["certificado", "um", "alto"]]
+  - titulo: Por significado
+    fala: Outra técnica transforma textos em listas de números, em que sentidos parecidos ficam próximos. Assim, lento encontra demora. Para códigos de erro e nomes exatos, a busca por palavras continua melhor. Use as duas.
+    tabela: [["Busca", "Boa para"], ["por palavras", "códigos, nomes, comandos"], ["por significado", "perguntas em linguagem comum"]]
+  - titulo: Se não achou, diga
+    fala: Quando nenhum roteiro serve, a resposta certa é não encontrei. E toda resposta deve citar de qual roteiro saiu, para a pessoa poder conferir.
+    pontos: ["Cite a fonte", "Mostre a data do texto", "Aceite não encontrar"]
+  - titulo: Agora é com você
+    fala: No laboratório, você escreve o buscador do zero e mede quantas vezes ele acerta.
+    pontos: ["Separe as palavras", "Calcule os pesos", "Meça o acerto"]

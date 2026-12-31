@@ -1,0 +1,128 @@
+texto: |
+  Em `~/roteiros` há textos curtos, um por problema. Escreva `~/buscar.py`, que acha o mais adequado para uma pergunta, com TF-IDF e só com a biblioteca padrão.
+preparar: |
+  mkdir -p roteiros && cd roteiros
+  echo 'Servidor com disco cheio. Veja o uso com df e procure arquivos grandes com du. Apague registros antigos e confira a rotação. O disco cheio impede o banco de gravar.' > disco-cheio.md
+  echo 'Servidor com certificado vencido. O navegador mostra aviso de segurança. Veja a validade com openssl e renove o certificado. Depois recarregue o proxy.' > certificado-vencido.md
+  echo 'Servidor com conexão recusada pelo banco. Veja se o banco responde e quantas conexões estão abertas. Se as conexões chegaram ao limite, recicle.' > conexao-banco.md
+  echo 'Servidor com memória esgotada. O processo foi encerrado pelo sistema, com código 137. Procure vazamento e aumente o limite de memória.' > memoria-esgotada.md
+  echo 'Servidor com fila atrasada. As mensagens se acumulam porque os consumidores pararam. Veja os consumidores e reinicie o que travou.' > fila-atrasada.md
+  echo 'Servidor com erro 504 no proxy. A aplicação demora demais para responder. Veja a latência e as consultas lentas.' > erro-504.md
+  cat > ../perguntas.csv <<'FIM'
+  pergunta;esperado
+  o navegador diz que o certificado venceu;certificado-vencido
+  processo encerrado com código 137;memoria-esgotada
+  CONEXAO recusada;conexao-banco
+  erro 504;erro-504
+  mensagens acumuladas na fila;fila-atrasada
+  não consigo gravar arquivos;disco-cheio
+  tudo muito lento hoje cedo;erro-504
+  banco não aceita conexões;conexao-banco
+  FIM
+  chown -R aluno:aluno /home/aluno/roteiros /home/aluno/perguntas.csv
+  cat > /opt/lab/t.py <<'FIM'
+  import math, random, signal, sys
+  signal.alarm(8); sys.dont_write_bytecode = True; sys.path.insert(0, "/home/aluno")
+  import buscar as B
+  def idf(d): return {p: math.log(len(d) / sum(p in w for w in d.values())) for w in d.values() for p in w}
+  def nota(q, d):
+      i = idf(d); r = {n: sum(w.count(p) / len(w) * i.get(p, 0) for p in set(q)) for n, w in d.items() if w}; return sorted(((n, s) for n, s in r.items() if s > 0), key=lambda x: (-x[1], x[0]))
+  FIM
+  chmod 755 /opt/lab
+tarefas:
+  - titulo: Separe as palavras
+    enunciado: "`palavras(texto)` devolve a lista de palavras em minúsculas, **sem acentos**, só com letras e números, com **três ou mais** caracteres, na ordem e com repetições."
+    dica: "`unicodedata.normalize(\"NFKD\", texto)` separa os acentos das letras. Depois, `re.findall(r\"[a-z0-9]+\", ...)`."
+    solucao: |
+      cat > ~/buscar.py <<'FIM'
+      import math
+      import re
+      import sys
+      import unicodedata
+      from pathlib import Path
+
+
+      def palavras(texto):
+          separado = unicodedata.normalize("NFKD", texto.lower())
+          limpo = "".join(c for c in separado if not unicodedata.combining(c))
+          return [p for p in re.findall(r"[a-z0-9]+", limpo) if len(p) >= 3]
+
+
+      def raridade(textos):
+          todas = {p for lista in textos.values() for p in lista}
+          return {p: math.log(len(textos) / sum(p in lista for lista in textos.values())) for p in todas}
+
+
+      def pontuar(pergunta, textos):
+          idf = raridade(textos)
+          notas = []
+          for nome, lista in textos.items():
+              nota = sum(lista.count(p) / len(lista) * idf.get(p, 0) for p in set(pergunta)) if lista else 0
+              if nota > 0:
+                  notas.append((nome, nota))
+          return sorted(notas, key=lambda x: (-x[1], x[0]))
+
+
+      def carregar(pasta):
+          return {a.stem: palavras(a.read_text()) for a in Path(pasta).glob("*.md")}
+
+
+      if __name__ == "__main__":
+          achados = pontuar(palavras(" ".join(sys.argv[2:])), carregar(sys.argv[1]))
+          for nome, _ in achados[:3]:
+              print(nome)
+          if not achados:
+              print("nada encontrado")
+      FIM
+    verificar: |
+      como_aluno python3 - <<'FIM'
+      exec(open("/opt/lab/t.py").read()); assert B.palavras("A Conexão, de novo: ERRO 504! é ação_x") == ["conexao", "novo", "erro", "504", "acao"] and B.palavras("") == [] and B.palavras("fila fila") == ["fila", "fila"]
+      FIM
+  - titulo: Quanto vale cada palavra
+    enunciado: "`raridade(textos)` recebe um dicionário `{nome: lista de palavras}` e devolve `{palavra: log(N ÷ quantidade de textos que a têm)}`, com logaritmo natural."
+    dica: Uma palavra repetida no mesmo texto conta uma vez só.
+    solucao: grep -n -A3 'def raridade' ~/buscar.py
+    verificar: |
+      como_aluno python3 - <<'FIM'
+      exec(open("/opt/lab/t.py").read()); d = {"a": ["x", "x", "y"], "b": ["x"], "c": ["z", "y"], "d": ["x"]}; r = B.raridade(d); e = idf(d); assert set(r) == set(e) and all(abs(r[k] - e[k]) < 1e-9 for k in e)
+      FIM
+  - titulo: A nota de cada texto
+    enunciado: "`pontuar(pergunta, textos)` recebe a **lista de palavras** da pergunta e o dicionário. Devolve uma lista de pares `(nome, nota)`, da maior para a menor, só com notas acima de zero. A nota soma, para cada palavra **distinta** da pergunta, `(vezes no texto ÷ total de palavras do texto) × raridade`."
+    dica: Palavras que não estão em nenhum texto valem zero. Em caso de empate, ordem alfabética.
+    solucao: grep -n -A9 'def pontuar' ~/buscar.py
+    verificar: |
+      como_aluno python3 - <<'FIM'
+      exec(open("/opt/lab/t.py").read()); x = random.Random(6); V = "abcdefghij"
+      for _ in range(150):
+          d = {f"t{i}": x.choices(V, k=x.randint(1, 9)) for i in range(5)}; q = x.choices(V + "z", k=3); a, b = B.pontuar(q, d), nota(q, d)
+          assert len(a) == len(b) and all(abs(m[1] - n[1]) < 1e-9 for m, n in zip(a, b)) and {m[0] for m in a} == {n[0] for n in b}
+      assert B.pontuar(["nada"], {"a": ["x"], "b": ["y"]}) == [] and B.pontuar(["x"], {"b": ["x", "k"], "a": ["x", "k"], "c": ["q"]})[0][0] == "a"
+      FIM
+  - titulo: O comando
+    enunciado: "`python3 ~/buscar.py PASTA pergunta com várias palavras` imprime o nome, sem `.md`, dos **três** melhores, um por linha. Se nada servir, imprime `nada encontrado`."
+    dica: "`Path(pasta).glob(\"*.md\")` e `arquivo.stem`."
+    solucao: python3 ~/buscar.py ~/roteiros conexao recusada
+    verificar: |
+      b() { como_aluno timeout 5 python3 -B $CASA/buscar.py "$@"; }; t=$(mktemp -d); echo "gato preto dorme" > $t/um.md; echo "gato branco corre" > $t/dois.md; echo "peixe nada" > $t/tres.md; echo "gato preto preto" > $t/quatro.md; echo "gato verde" > $t/cinco.md; echo "cachorro" > $t/seis.md; chmod -R a+rX $t; chmod 755 $t
+      x=$(b $t gato preto | xargs); y=$(b $t inexistente); rm -rf $t; [ "$x" = "quatro um cinco" ] && [ "$y" = "nada encontrado" ] && [ "$(b $CASA/roteiros CONEXAO recusada | head -1)" = conexao-banco ] && [ "$(b $CASA/roteiros erro 504 | head -1)" = erro-504 ]
+  - titulo: Meça o acerto
+    enunciado: "Para cada linha de `~/perguntas.csv` (`pergunta;esperado`), veja se o **primeiro** resultado é o esperado. Grave em `~/acerto.txt` a taxa, de 0 a 1, com duas casas decimais. Depois, leia a pergunta que falhou e pense no motivo."
+    dica: Uma das perguntas não usa nenhuma palavra do roteiro certo. É o limite da busca por palavras.
+    solucao: |
+      cd ~ && python3 - > ~/acerto.txt <<'FIM'
+      import csv
+
+      from buscar import carregar, palavras, pontuar
+
+      textos = carregar("roteiros")
+      with open("perguntas.csv") as f:
+          casos = list(csv.DictReader(f, delimiter=";"))
+      certos = sum((pontuar(palavras(c["pergunta"]), textos) or [("", 0)])[0][0] == c["esperado"] for c in casos)
+      print(f"{certos / len(casos):.2f}")
+      FIM
+    verificar: |
+      certo=$(cd $CASA && como_aluno python3 -B - <<'FIM'
+      exec(open("/opt/lab/t.py").read()); import csv; from pathlib import Path
+      t = {a.stem: B.palavras(a.read_text()) for a in Path("/home/aluno/roteiros").glob("*.md")}; c = list(csv.DictReader(open("/home/aluno/perguntas.csv"), delimiter=";")); print(f"{sum((nota(B.palavras(x['pergunta']), t) or [('', 0)])[0][0] == x['esperado'] for x in c) / len(c):.2f}")
+      FIM
+      ) && [ -n "$certo" ] && [ "$(tr -d "[:space:]" < $CASA/acerto.txt | tr , .)" = "$certo" ]

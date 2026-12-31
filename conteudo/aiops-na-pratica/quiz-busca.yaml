@@ -1,0 +1,21 @@
+perguntas:
+  - pergunta: Uma palavra aparece em todos os roteiros. Quanto ela vale no TF-IDF?
+    opcoes: ["O máximo", "Zero", "Metade", "Depende do tamanho"]
+    certa: 1
+    explicacao: O logaritmo de 1 é zero. Ela não ajuda a escolher entre os textos.
+  - pergunta: Para achar um código de erro exato, como `ORA-12541`, qual busca é melhor?
+    opcoes: ["Por significado", "Por data", "Por palavras", "Aleatória"]
+    certa: 2
+    explicacao: A busca por significado pode confundir códigos parecidos.
+  - pergunta: Nenhum roteiro serve para a pergunta. O que o sistema deve fazer?
+    opcoes: ["Dizer que não encontrou", "Mostrar o mais longo", "Deixar o modelo inventar", "Repetir a busca para sempre"]
+    certa: 0
+    explicacao: E registrar a pergunta. A lista das que ficaram sem resposta mostra o que falta escrever.
+  - pergunta: Qual é a melhor forma de dividir um roteiro longo em trechos?
+    opcoes: ["A cada 500 letras", "Por linha", "Ao acaso", "Por seção, levando o título junto"]
+    certa: 3
+    explicacao: O trecho precisa fazer sentido sozinho, e um corte fixo parte comandos ao meio.
+  - pergunta: O que mais ajuda um roteiro a ser encontrado durante um incidente?
+    opcoes: ["Um título criativo", "O texto do erro, copiado como aparece", "A história do sistema", "Muitas imagens"]
+    certa: 1
+    explicacao: É exatamente isso que a pessoa, ou o alerta, vai usar na busca.

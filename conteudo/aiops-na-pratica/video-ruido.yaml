@@ -1,0 +1,20 @@
+cenas:
+  - titulo: Primeiro, o silêncio
+    fala: Boas-vindas ao curso de AIOps. Antes de usar inteligência artificial, você vai limpar os sinais. Um modelo que recebe ruído só produz ruído mais depressa.
+  - titulo: Uma noite de plantão
+    fala: O banco de dados perde a conexão. Em cinco minutos, chegam trezentos alertas, de doze serviços. Só um deles aponta a causa. Quem está de plantão precisa achá-lo, às três da manhã.
+    fluxo: ["1 causa", "12 serviços afetados", "300 alertas"]
+  - titulo: Três formas de reduzir
+    fala: Junte os repetidos. Agrupe os que têm a mesma origem. E silencie o que é consequência de algo que você já sabe. Cada passo costuma cortar a maior parte do que sobrou.
+    tabela: [["Passo", "Junta"], ["repetidos", "o mesmo alerta, várias vezes"], ["agrupar", "alertas do mesmo problema"], ["inibir", "consequências de uma causa conhecida"]]
+  - titulo: A impressão digital
+    fala: Para saber que dois alertas são o mesmo, escolha os campos que o identificam, como nome e serviço. Deixe de fora o que muda sempre, como a hora e o número da instância.
+    codigo: |-
+      identidade = (alerta["nome"], alerta["servico"])
+      # fora: horário, instância, valor medido
+  - titulo: O barulhento não é o culpado
+    fala: O serviço com mais alertas costuma ser só o mais afetado. Olhe quem falou primeiro. A ordem dos acontecimentos diz mais que a quantidade.
+    pontos: ["Quem falou primeiro?", "Quem depende de quem?", "O que mudou antes?"]
+  - titulo: Agora é com você
+    fala: No laboratório, você transforma centenas de alertas em uma lista que uma pessoa consegue ler.
+    pontos: ["Conte os grupos", "Resuma", "Aponte o suspeito"]

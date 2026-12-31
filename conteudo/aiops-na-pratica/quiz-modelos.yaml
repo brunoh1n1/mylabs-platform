@@ -1,0 +1,21 @@
+perguntas:
+  - pergunta: O provedor garante que a resposta é um JSON no formato pedido. O que ainda é preciso conferir?
+    opcoes: ["Nada", "Se o conteúdo é verdadeiro e se a evidência existe na entrada", "O tamanho da fonte", "Se há vírgulas"]
+    certa: 1
+    explicacao: O formato certo não garante uma resposta certa.
+  - pergunta: O modelo está fora do ar durante um incidente. O que deve acontecer com o alerta?
+    opcoes: ["Esperar o modelo voltar", "Ser descartado", "Chegar na hora, só sem a análise", "Ir para o provedor"]
+    certa: 2
+    explicacao: A análise enriquece o alerta e nunca pode segurá-lo.
+  - pergunta: Qual tarefa combina **menos** com um modelo de linguagem?
+    opcoes: ["Verificar se o disco passou de 90%", "Resumir um incidente", "Explicar um erro obscuro", "Rascunhar um relatório"]
+    certa: 0
+    explicacao: Se uma regra resolve, ela é mais barata, rápida e certa.
+  - pergunta: Por que delimitar os dados com marcas e removê-las de dentro do texto?
+    opcoes: ["Fica mais bonito", "Economiza", "O JSON exige", "Para que um texto do registro não saia do bloco de dados e pareça instrução"]
+    certa: 3
+    explicacao: Reduz o risco, mas não o elimina. Os limites de ação continuam necessários.
+  - pergunta: Qual é a melhor forma de um dado pessoal não vazar para o provedor?
+    opcoes: ["Pedir segredo ao modelo", "Não enviá-lo", "Enviar em maiúsculas", "Enviar em partes"]
+    certa: 1
+    explicacao: Envie só os campos necessários e mascare o resto.

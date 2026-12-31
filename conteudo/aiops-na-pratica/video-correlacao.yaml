@@ -1,0 +1,18 @@
+cenas:
+  - titulo: Quem começou isso
+    fala: Doze serviços reclamam ao mesmo tempo. Neste módulo, você ensina o computador a responder a pergunta mais importante do incidente. Onde começou, e o que mudou.
+  - titulo: O mapa de dependências
+    fala: A loja depende do pagamento. O pagamento depende do banco. Se os três reclamam, o banco é o suspeito, porque ele não depende de ninguém que esteja com problema.
+    fluxo: ["Loja", "Pagamentos", "Banco"]
+  - titulo: A regra da raiz
+    fala: Entre os serviços com alerta, procure o que não tem nenhuma dependência também em alerta. Os outros, provavelmente, só estão sofrendo a consequência.
+    tabela: [["Em alerta", "Depende de", "Raiz?"], ["loja", "pagamentos, em alerta", "não"], ["pagamentos", "banco, em alerta", "não"], ["banco", "ninguém em alerta", "sim"]]
+  - titulo: O que mudou antes
+    fala: Agora cruze com as mudanças. Uma publicação no banco, sete minutos antes do primeiro alerta, vale muito mais que uma mudança na loja, feita ontem.
+    fluxo: ["14:02 mudança no banco", "14:09 primeiro alerta", "14:12 mais onze alertas"]
+  - titulo: Junto não é por causa
+    fala: Duas coisas acontecerem próximas não prova que uma causou a outra. A correlação entrega uma lista curta de suspeitos. Quem confirma é um teste, como desfazer a mudança.
+    pontos: ["Correlação sugere", "Teste confirma", "Mostre sempre os motivos"]
+  - titulo: Agora é com você
+    fala: No laboratório, você escreve um programa que aponta a raiz, os afetados e a mudança mais suspeita.
+    pontos: ["Ande pelo mapa", "Ordene as suspeitas", "Explique a escolha"]

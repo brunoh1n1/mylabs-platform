@@ -1,0 +1,21 @@
+perguntas:
+  - pergunta: Por que trocar o IP antes dos números?
+    opcoes: ["É mais rápido", "Senão o IP vira `<N>.<N>.<N>.<N>` e a regra dele nunca combina", "Por ordem alfabética", "Não faz diferença"]
+    certa: 1
+    explicacao: Vá sempre do mais específico para o mais geral.
+  - pergunta: O movimento dobrou, e todas as contagens também. O que comparar?
+    opcoes: ["Os números absolutos", "Só os erros", "As proporções sobre o total de cada período", "O tamanho dos arquivos"]
+    certa: 2
+    explicacao: Sem isso, todo dia movimentado parece um incidente.
+  - pergunta: A linha "backup concluído" não apareceu hoje. Que comparação mostra isso?
+    opcoes: ["Os moldes que sumiram", "Os novos", "Os mais frequentes", "Nenhuma"]
+    certa: 0
+    explicacao: A ausência não gera alerta sozinha. É preciso procurá-la.
+  - pergunta: Por que não enviar todas as linhas direto a um modelo de linguagem?
+    opcoes: ["Modelos não leem texto", "É proibido", "Os registros estão em inglês", "É caro e lento, e a linha importante se perde no volume"]
+    certa: 3
+    explicacao: Reduza primeiro com técnicas baratas e envie só o que mudou.
+  - pergunta: Um texto digitado em um formulário aparece no registro com uma ordem. Como tratá-lo?
+    opcoes: ["Executando", "Como dado, sem obedecer", "Apagando o registro inteiro", "Como erro do servidor"]
+    certa: 1
+    explicacao: Parte do conteúdo dos registros é escrita por qualquer pessoa.

@@ -1,0 +1,22 @@
+cenas:
+  - titulo: Fora do normal
+    fala: Um limite fixo não serve para todos os serviços. Neste módulo, você ensina o computador a notar o que é estranho para cada um.
+  - titulo: O normal de cada um
+    fala: Quinhentos milissegundos é ótimo para um relatório e péssimo para um login. Em vez de um número para todos, compare cada serviço com o próprio passado.
+    tabela: [["Serviço", "Normal", "Hoje", "Estranho?"], ["relatório", "900 ms", "920 ms", "não"], ["login", "20 ms", "400 ms", "muito"]]
+  - titulo: Quantos desvios
+    fala: Pegue o valor atual, tire a média recente e divida pelo desvio padrão. O resultado diz quantas vezes o ponto está mais longe que o balanço comum. Acima de três ou quatro, merece atenção.
+    codigo: |-
+      nota = (valor - media) / desvio
+      # 0.5  normal
+      # 2    acontece
+      # 6    estranho
+  - titulo: A média é frágil
+    fala: Um único pico puxa a média e aumenta o desvio. O próximo problema fica escondido. A mediana resiste. Metade dos valores precisa mudar para que ela mude.
+    pontos: ["Média: um pico já muda", "Mediana: resiste", "Use a mediana quando houver picos"]
+  - titulo: Um ponto não é problema
+    fala: Um valor alto isolado costuma ser só acaso. Peça três seguidos, ou três em cinco, antes de acordar alguém. Você perde um minuto e ganha noites de sono.
+    fluxo: ["1 ponto: anote", "3 de 5: avise", "Voltou: encerre"]
+  - titulo: Agora é com você
+    fala: Você faz dois laboratórios. No primeiro, o detector simples. No segundo, um que resiste a picos e a falhas na coleta.
+    pontos: ["Janela que desliza", "Mediana no lugar da média", "Persistência"]

@@ -1,0 +1,118 @@
+texto: |
+  Um detector deu uma nota a cada caso, e uma pessoa disse se era mesmo um incidente. Os dados estão em `~/avaliacao`:
+
+  - `casos.csv`: `id,nota,real`, com nota de 0 a 1 e `real` igual a `sim` ou `nao`;
+  - `versao-a.json` e `versao-b.json`: medidas de duas versões do sistema.
+
+  Avisar significa `nota >= corte`.
+preparar: |
+  mkdir -p avaliacao && cd avaliacao && python3 - <<'PY'
+  import json, random
+  r = random.Random(41); D = "/home/aluno/avaliacao/"
+  c = [(min(.99, max(.01, r.gauss(.72, .16))), "sim") for _ in range(40)] + [(min(.99, max(.01, r.gauss(.33, .17))), "nao") for _ in range(360)]
+  r.shuffle(c)
+  open(D + "casos.csv", "w").write("id,nota,real\n" + "".join(f"{i},{n:.2f},{x}\n" for i, (n, x) in enumerate(c, 1)))
+  json.dump({"precisao": .62, "cobertura": .90, "custo": 40.0}, open(D + "versao-a.json", "w")); json.dump({"precisao": .81, "cobertura": .80, "custo": 44.0}, open(D + "versao-b.json", "w"))
+  PY
+  chown -R aluno:aluno /home/aluno/avaliacao
+  cat > /opt/lab/t.py <<'FIM'
+  import csv, random, signal, sys
+  signal.alarm(8); sys.dont_write_bytecode = True; sys.path.insert(0, "/home/aluno")
+  import medir as M
+  def ler(): return [(float(x["nota"]), x["real"] == "sim") for x in csv.DictReader(open("/home/aluno/avaliacao/casos.csv"))]
+  def mt(c, k): return (sum(n >= k and r for n, r in c), sum(n >= k and not r for n, r in c), sum(n < k and r for n, r in c), sum(n < k and not r for n, r in c))
+  def md(c, k): v, f, p, _ = mt(c, k); return (v / (v + f) if v + f else 0, v / (v + p) if v + p else 0)
+  def sorteia(x): return [(round(x.random(), 2), x.random() < .4) for _ in range(x.randint(1, 30))]
+  FIM
+  chmod 755 /opt/lab
+tarefas:
+  - titulo: A matriz
+    enunciado: "Em `~/medir.py`, escreva `ler(caminho)`, que devolve pares `(nota, real)` com `real` em `True` ou `False`, e `matriz(casos, corte)`, que devolve a tupla `(vp, fp, fn, vn)`."
+    dica: "Avisou é `nota >= corte`. Verdadeiro positivo: avisou e era real."
+    solucao: |
+      cat > ~/medir.py <<'FIM'
+      import csv
+      import sys
+
+
+      def ler(caminho):
+          with open(caminho) as f:
+              return [(float(x["nota"]), x["real"] == "sim") for x in csv.DictReader(f)]
+
+
+      def matriz(casos, corte):
+          vp = sum(1 for nota, real in casos if nota >= corte and real)
+          fp = sum(1 for nota, real in casos if nota >= corte and not real)
+          fn = sum(1 for nota, real in casos if nota < corte and real)
+          return vp, fp, fn, len(casos) - vp - fp - fn
+
+
+      def medidas(casos, corte):
+          vp, fp, fn, _ = matriz(casos, corte)
+          return (vp / (vp + fp) if vp + fp else 0.0, vp / (vp + fn) if vp + fn else 0.0)
+
+
+      def melhor_corte(casos, cobertura_minima=0.9):
+          validos = []
+          for corte in sorted({nota for nota, _ in casos}):
+              precisao, cobertura = medidas(casos, corte)
+              if cobertura >= cobertura_minima:
+                  validos.append((precisao, corte))
+          return max(validos)[1] if validos else None
+
+
+      if __name__ == "__main__":
+          casos = ler(sys.argv[1])
+          corte = melhor_corte(casos)
+          precisao, cobertura = medidas(casos, corte)
+          print(f"corte={corte:.2f} precisao={precisao:.2f} cobertura={cobertura:.2f}")
+      FIM
+    verificar: |
+      como_aluno python3 - <<'FIM'
+      exec(open("/opt/lab/t.py").read()); c = M.ler("/home/aluno/avaliacao/casos.csv"); assert [tuple(z) for z in c] == ler() and isinstance(c[0][1], bool); x = random.Random(1)
+      for _ in range(100): d = sorteia(x); k = round(x.random(), 2); assert tuple(M.matriz(d, k)) == mt(d, k)
+      FIM
+  - titulo: Precisão e cobertura
+    enunciado: "`medidas(casos, corte)` devolve `(precisao, cobertura)`, de 0 a 1. Quando a divisão seria por zero, o valor é 0."
+    dica: Sem nenhum aviso, a precisão não tem como ser calculada. Aqui, combinamos que vale 0.
+    solucao: grep -n -A3 'def medidas' ~/medir.py
+    verificar: |
+      como_aluno python3 - <<'FIM'
+      exec(open("/opt/lab/t.py").read()); x = random.Random(2); assert tuple(M.medidas([(.1, True), (.2, False)], .9)) == (0, 0) and tuple(M.medidas([(.5, False)], .5)) == (0, 0)
+      for _ in range(100): d = sorteia(x); k = round(x.random(), 2); assert all(abs(a - b) < 1e-9 for a, b in zip(M.medidas(d, k), md(d, k)))
+      FIM
+  - titulo: Escolha o corte
+    enunciado: "`melhor_corte(casos, cobertura_minima=0.9)` testa como corte cada **nota existente** nos casos. Entre os que atingem a cobertura mínima, devolve o de **maior precisão**. Em caso de empate, o maior corte. Se nenhum servir, `None`."
+    dica: "Guarde pares `(precisao, corte)` e use `max`."
+    solucao: grep -n -A8 'def melhor_corte' ~/medir.py; python3 ~/medir.py ~/avaliacao/casos.csv
+    verificar: |
+      como_aluno python3 - <<'FIM'
+      exec(open("/opt/lab/t.py").read())
+      def ref(c, m=.9): v = [(md(c, k)[0], k) for k in {n for n, _ in c} if md(c, k)[1] >= m]; return max(v)[1] if v else None
+      x = random.Random(3); assert M.melhor_corte(ler()) == ref(ler()) and M.melhor_corte(ler(), .5) == ref(ler(), .5) and M.melhor_corte([(.3, False)]) is None
+      for _ in range(80): d = sorteia(x); assert M.melhor_corte(d) == ref(d)
+      FIM
+  - titulo: Quanto custa por mês?
+    enunciado: "O sistema faz **1.200** análises por mês. Cada uma usa **6.000** tokens de entrada e **500** de saída. Em um preço **fictício** de R$ 10 por milhão de tokens de entrada e R$ 50 por milhão de saída, grave o custo mensal em `~/custo.txt`, em reais, com duas casas decimais."
+    dica: "Entrada: 1.200 × 6.000 = 7,2 milhões. Faça o mesmo com a saída e some."
+    solucao: python3 -c 'print(f"{1200 * (6000 * 10 + 500 * 50) / 1e6:.2f}")' > ~/custo.txt
+    verificar: '[ "$(tr -d "R$ [:space:]" < $CASA/custo.txt | tr , .)" = 102.00 ]'
+  - titulo: Barre a versão pior
+    enunciado: "Crie `~/liberar.sh ATUAL NOVA`, executável, que recebe dois JSON como os de exemplo. Sai com 0 só se a nova **não** perder mais de **0,02** de cobertura **e não** custar mais que **20%** acima da atual. Senão, sai com 1. Arquivo inválido também sai com 1."
+    dica: "`jq -en --slurpfile a \"$1\" --slurpfile b \"$2\" '...'`. A versão B do exemplo é mais precisa, mas perde cobertura demais. Cuidado com o arredondamento: some 1e-9 na comparação."
+    solucao: |
+      cat > ~/liberar.sh <<'FIM'
+      #!/usr/bin/env bash
+      # Barra a versão nova se ela perder cobertura ou ficar cara demais.
+      jq -en --slurpfile a "$1" --slurpfile b "$2" '
+        $a[0] as $atual | $b[0] as $nova
+        | ([$atual.cobertura, $atual.custo, $nova.cobertura, $nova.custo] | all(type == "number"))
+          and $nova.cobertura + 0.02 + 1e-9 >= $atual.cobertura
+          and $nova.custo <= $atual.custo * 1.2 + 1e-9' > /dev/null 2>&1 || exit 1
+      FIM
+      chmod +x ~/liberar.sh
+    verificar: |
+      l=$CASA/liberar.sh; [ -x $l ] || exit 1; t=$(mktemp -d); chmod 755 $t; n=0
+      j() { echo "{\"precisao\": .5, \"cobertura\": $1, \"custo\": $2}" > $t/b; chmod 644 $t/*; como_aluno $l $t/a $t/b >/dev/null 2>&1; }
+      echo '{"precisao": 0.6, "cobertura": 0.9, "custo": 40}' > $t/a; chmod 644 $t/a
+      j 0.9 40 || n=1; j 0.88 48 || n=1; j 0.95 10 || n=1; j 0.87 40 && n=1; j 0.9 48.5 && n=1; j '"x"' 40 && n=1; j null 40 && n=1; echo 'quebrado{' > $t/b; como_aluno $l $t/a $t/b >/dev/null 2>&1 && n=1; como_aluno $l $CASA/avaliacao/versao-a.json $CASA/avaliacao/versao-b.json >/dev/null 2>&1 && n=1; rm -rf $t; exit $n

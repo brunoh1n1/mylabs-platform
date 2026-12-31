@@ -1,0 +1,192 @@
+minutos: 55
+texto: |
+  Construa `~/central.py`, a central de incidentes. Em `~/caso` há um exemplo:
+
+  - `alertas.json`: lista de `{nome, servico, minuto}`, com repetições;
+  - `dependencias.json`: cada serviço e os que ele usa;
+  - `mudancas.json`: lista de `{id, servico, minuto}`;
+  - `logs/SERVICO.log`: linhas como `42 ERRO mensagem`, em que o número inicial é o minuto.
+
+  Cada tarefa pede uma função. O corretor usa outros incidentes. Você pode copiar ideias dos labs anteriores.
+preparar: |
+  mkdir -p caso/logs && cat > /opt/lab/gerar.py <<'FIM'
+  import json, os, random, sys
+  def caso(d, semente, deps, causa, alertando, inicio, mudancas, erro):
+      r = random.Random(semente); os.makedirs(d + "/logs", exist_ok=True); w = lambda n, x: json.dump(x, open(f"{d}/{n}.json", "w"))
+      a = [{"nome": "ErroAlto", "servico": causa, "minuto": inicio}] + [{"nome": r.choice(["ErroAlto", "LatenciaAlta"]), "servico": s, "minuto": inicio + r.randint(1, 20)} for s in alertando for _ in range(9)]
+      r.shuffle(a); w("alertas", a); w("dependencias", deps); w("mudancas", mudancas)
+      for s in deps:
+          l = [f"{m} INFO pedido {r.randint(100, 9999)} de ana{r.randint(1, 9)}@exemplo.com atendido em {r.randint(5, 80)} ms" for m in range(0, 100, 2)] + [f"{r.randint(0, 99)} ERRO tentativa {i} sem sucesso" for i in range(6)]
+          if s == causa: l += [f"{r.randint(inicio, 99)} " + erro.replace("#", str(r.randint(10, 999))) for _ in range(25)]
+          l.sort(key=lambda x: int(x.split()[0])); open(f"{d}/logs/{s}.log", "w").write("\n".join(l) + "\n")
+  D = {"loja": ["pagamentos", "busca"], "pagamentos": ["banco"], "busca": [], "banco": [], "blog": []}
+  def exemplo(d): caso(d, 1, D, "banco", ["loja", "pagamentos", "banco"], 60, [{"id": "m1", "servico": "blog", "minuto": 58}, {"id": "m2", "servico": "banco", "minuto": 53}, {"id": "m3", "servico": "banco", "minuto": 70}, {"id": "m4", "servico": "banco", "minuto": 35}], "ERRO limite de # conexoes atingido por rita@exemplo.com token=ab#")
+  E = {"site": ["api"], "api": ["fila", "cache"], "fila": ["api"], "cache": ["disco"], "disco": [], "painel": ["cache"]}
+  def outro(d): caso(d, 2, E, "cache", ["api", "site", "fila"], 45, [{"id": "k1", "servico": "disco", "minuto": 44}, {"id": "k2", "servico": "cache", "minuto": 10}], "ERRO chave # expirada senha=x# para joao@exemplo.org")
+  FIM
+  python3 -B -c "
+  import sys; sys.path.insert(0, '/opt/lab'); import gerar; gerar.exemplo('/home/aluno/caso')"
+  chown -R aluno:aluno /home/aluno/caso
+  cat > /opt/lab/t.py <<'FIM'
+  import json, signal, sys, tempfile
+  signal.alarm(10); sys.dont_write_bytecode = True; sys.path[:0] = ["/home/aluno", "/opt/lab"]
+  import central as C, gerar
+  J = lambda n: json.load(open(f"/home/aluno/caso/{n}.json"))
+  def aa(*l): return [{"nome": n, "servico": s, "minuto": m} for n, s, m in l]
+  FIM
+  chmod 755 /opt/lab
+tarefas:
+  - titulo: Junte os alertas
+    enunciado: "`agrupar(alertas)` devolve uma lista de `{\"nome\", \"servico\", \"quantidade\", \"primeiro\"}`, um por combinação de nome e serviço, em ordem de `primeiro` (o menor minuto)."
+    dica: Use um dicionário com a chave `(nome, servico)`. Em empate de minuto, qualquer ordem serve.
+    solucao: |
+      cat > ~/central.py <<'FIM'
+      import json
+      import re
+      import sys
+      from collections import Counter
+      from pathlib import Path
+
+      REGRAS = [
+          (re.compile(r"\b(senha|token)=\S+", re.IGNORECASE), r"\1=[SEGREDO]"),
+          (re.compile(r"[\w.+-]+@[\w-]+(\.[\w-]+)+"), "[EMAIL]"),
+          (re.compile(r"\d+"), "<N>"),
+      ]
+
+
+      def agrupar(alertas):
+          grupos = {}
+          for a in alertas:
+              g = grupos.setdefault(
+                  (a["nome"], a["servico"]),
+                  {"nome": a["nome"], "servico": a["servico"], "quantidade": 0, "primeiro": a["minuto"]},
+              )
+              g["quantidade"] += 1
+              g["primeiro"] = min(g["primeiro"], a["minuto"])
+          return sorted(grupos.values(), key=lambda g: g["primeiro"])
+
+
+      def dependencias(servico, deps):
+          vistos, pendentes = set(), list(deps.get(servico, []))
+          while pendentes:
+              atual = pendentes.pop()
+              if atual not in vistos:
+                  vistos.add(atual)
+                  pendentes += deps.get(atual, [])
+          return vistos - {servico}
+
+
+      def causa(alertas, deps):
+          inicio = {}
+          for a in alertas:
+              inicio[a["servico"]] = min(a["minuto"], inicio.get(a["servico"], a["minuto"]))
+          raizes = [s for s in inicio if not dependencias(s, deps) & set(inicio)]
+          return min(raizes or inicio, key=lambda s: (inicio[s], s))
+
+
+      def mudanca(servico, alertas, mudancas, janela=30):
+          inicio = min(a["minuto"] for a in alertas)
+          validas = [m for m in mudancas if m["servico"] == servico and inicio - janela <= m["minuto"] < inicio]
+          return max(validas, key=lambda m: m["minuto"])["id"] if validas else None
+
+
+      def evidencia(linhas):
+          moldes = Counter()
+          for linha in linhas:
+              _, _, texto = linha.strip().partition(" ")
+              if texto.startswith("ERRO"):
+                  for regra, troca in REGRAS:
+                      texto = regra.sub(troca, texto)
+                  moldes[texto] += 1
+          return moldes.most_common(1)[0][0] if moldes else None
+
+
+      def analisar(pasta):
+          pasta = Path(pasta)
+          alertas, deps, mudancas = (
+              json.loads((pasta / f"{n}.json").read_text()) for n in ("alertas", "dependencias", "mudancas")
+          )
+          servico = causa(alertas, deps)
+          log = pasta / "logs" / f"{servico}.log"
+          return {
+              "causa": servico,
+              "afetados": sorted({a["servico"] for a in alertas} - {servico}),
+              "mudanca": mudanca(servico, alertas, mudancas),
+              "evidencia": evidencia(log.read_text().splitlines() if log.exists() else []),
+              "grupos": len(agrupar(alertas)),
+              "alertas": len(alertas),
+          }
+
+
+      def texto(r):
+          return "\n".join([
+              f"Causa provável: {r['causa']}",
+              f"Afetados: {', '.join(r['afetados']) or 'nenhum'}",
+              f"Mudança: {r['mudanca'] or 'nenhuma encontrada'}",
+              f"Evidência: {r['evidencia'] or 'nenhuma encontrada'}",
+              f"Alertas: {r['alertas']} em {r['grupos']} grupos",
+          ])
+
+
+      if __name__ == "__main__":
+          resultado = analisar(sys.argv[1])
+          print(texto(resultado) if "--texto" in sys.argv else json.dumps(resultado, ensure_ascii=False))
+      FIM
+    verificar: |
+      como_aluno python3 - <<'FIM'
+      exec(open("/opt/lab/t.py").read()); r = C.agrupar(aa(("A", "x", 9), ("B", "x", 3), ("A", "x", 5), ("A", "y", 7))); assert [(g["nome"], g["servico"], g["quantidade"], g["primeiro"]) for g in r] == [("B", "x", 1, 3), ("A", "x", 2, 5), ("A", "y", 1, 7)] and list(C.agrupar([])) == []
+      a = J("alertas"); r = C.agrupar(a); assert sum(g["quantidade"] for g in r) == len(a) and r[0]["servico"] == "banco"
+      FIM
+  - titulo: Ache a causa provável
+    enunciado: "`causa(alertas, deps)` devolve o serviço em alerta que não tem nenhuma dependência, direta ou indireta, também em alerta. Se houver mais de um, o que alertou **primeiro**. Se não houver nenhum, por causa de um ciclo, o que alertou primeiro entre todos."
+    dica: Reaproveite o percurso do lab de correlação, com o conjunto de visitados.
+    solucao: python3 ~/central.py ~/caso
+    verificar: |
+      como_aluno python3 - <<'FIM'
+      exec(open("/opt/lab/t.py").read()); D = {"a": ["b"], "b": ["c"], "c": [], "x": ["y"], "y": ["x"], "z": []}
+      assert C.causa(J("alertas"), J("dependencias")) == "banco" and C.causa(aa(("A", "a", 1), ("A", "c", 5)), D) == "c" and C.causa(aa(("A", "a", 4), ("A", "z", 2), ("A", "c", 3)), D) == "z" and C.causa(aa(("A", "x", 5), ("A", "y", 4)), D) == "y" and C.causa(aa(("A", "z", 9), ("A", "b", 8), ("A", "z", 1)), D) == "z"
+      FIM
+  - titulo: O que mudou?
+    enunciado: "`mudanca(servico, alertas, mudancas, janela=30)` devolve o `id` da mudança **mais recente** naquele serviço, feita antes do primeiro alerta e até `janela` minutos antes dele, inclusive. Sem nenhuma, devolve `None`."
+    dica: "O primeiro alerta é o menor minuto de todos. A mudança precisa ser estritamente anterior."
+    solucao: grep -n -A3 'def mudanca' ~/central.py
+    verificar: |
+      como_aluno python3 - <<'FIM'
+      exec(open("/opt/lab/t.py").read()); A = aa(("A", "a", 50), ("A", "b", 40)); M = lambda *l: [{"id": i, "servico": s, "minuto": m} for i, s, m in l]
+      assert C.mudanca("banco", J("alertas"), J("mudancas")) == "m2" and C.mudanca("b", A, M(("p", "b", 10), ("q", "b", 40), ("r", "a", 39))) == "p" and C.mudanca("b", A, M(("p", "b", 9))) is None and C.mudanca("b", A, []) is None and C.mudanca("b", A, M(("p", "b", 30)), janela=5) is None
+      FIM
+  - titulo: A prova, sem vazar
+    enunciado: |
+      `evidencia(linhas)` olha só as linhas de nível `ERRO` e devolve o **molde** mais frequente, sem o minuto inicial. No molde:
+
+      - `senha=...` e `token=...` viram `senha=[SEGREDO]` e `token=[SEGREDO]`;
+      - e-mails viram `[EMAIL]`;
+      - números viram `<N>`.
+
+      Sem erros, devolve `None`.
+    dica: "O resultado do exemplo é `ERRO limite de <N> conexoes atingido por [EMAIL] token=[SEGREDO]`."
+    solucao: grep -n -A10 'def evidencia' ~/central.py
+    verificar: |
+      como_aluno python3 - <<'FIM'
+      exec(open("/opt/lab/t.py").read()); assert C.evidencia(open("/home/aluno/caso/logs/banco.log").read().splitlines()) == "ERRO limite de <N> conexoes atingido por [EMAIL] token=[SEGREDO]"
+      assert C.evidencia(["1 INFO ERRO x", "2 ERRO a 1", "3 ERRO b", "4 ERRO a 22"]) == "ERRO a <N>" and C.evidencia(["1 INFO ok"]) is None and C.evidencia([]) is None
+      FIM
+  - titulo: A central completa
+    enunciado: "`python3 ~/central.py PASTA` imprime um JSON com `causa`, `afetados` (os **outros** serviços em alerta, em ordem alfabética), `mudanca`, `evidencia`, `grupos` (quantos grupos de alerta) e `alertas` (quantos ao todo)."
+    dica: "Use `json.dumps(..., ensure_ascii=False)`. Os valores ausentes saem como `null`."
+    solucao: python3 ~/central.py ~/caso | jq .
+    verificar: |
+      c() { como_aluno timeout 6 python3 -B $CASA/central.py $1 | jq -cS '[.causa, .afetados, .mudanca, .evidencia, .alertas]'; }; t=$(mktemp -d); python3 -B -c "
+      import sys; sys.path.insert(0, '/opt/lab'); import gerar; gerar.outro('$t/c')"; chmod -R a+rX $t; chmod 755 $t
+      a=$(c $CASA/caso); b=$(c $t/c); g=$(como_aluno python3 -B $CASA/central.py $t/c | jq .grupos); h=$(jq 'unique_by([.nome, .servico]) | length' $t/c/alertas.json); rm -rf $t
+      [ "$a" = '["banco",["loja","pagamentos"],"m2","ERRO limite de <N> conexoes atingido por [EMAIL] token=[SEGREDO]",28]' ] && [ "$b" = '["cache",["api","fila","site"],null,"ERRO chave <N> expirada senha=[SEGREDO] para [EMAIL]",28]' ] && [ "$g" = "$h" ]
+  - titulo: Para quem está de plantão
+    enunciado: "Com `--texto` no fim, o programa imprime, no lugar do JSON, um resumo em até **8 linhas**, com a causa, os afetados, a mudança e a evidência. Quando não houver mudança, escreva `nenhuma encontrada`. Nenhum e-mail ou segredo pode aparecer."
+    dica: "`python3 ~/central.py ~/caso --texto`. Monte uma lista de linhas e junte com `\\n`."
+    solucao: python3 ~/central.py ~/caso --texto
+    verificar: |
+      t=$(mktemp -d); python3 -B -c "
+      import sys; sys.path.insert(0, '/opt/lab'); import gerar; gerar.outro('$t/c')"; chmod -R a+rX $t; chmod 755 $t; p="timeout 6 python3 -B $CASA/central.py"
+      a=$(como_aluno $p $CASA/caso --texto); b=$(como_aluno $p $t/c --texto); rm -rf $t
+      for x in banco loja pagamentos m2 "limite de"; do grep -q "$x" <<<"$a" || exit 1; done; for x in cache api fila site "nenhuma encontrada" expirada; do grep -q "$x" <<<"$b" || exit 1; done
+      [ "$(wc -l <<<"$a")" -le 8 ] && [ "$(wc -l <<<"$b")" -le 8 ] && ! grep -qE '@exemplo|token=ab|senha=x|^\{' <<<"$a$b"

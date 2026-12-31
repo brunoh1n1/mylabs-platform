@@ -1,0 +1,24 @@
+cenas:
+  - titulo: Um modelo no plantão
+    fala: Modelos de linguagem leem registros e escrevem hipóteses muito bem. Também erram com segurança. Neste módulo, você aprende a usá-los como uma peça do sistema, com conferência na entrada e na saída.
+  - titulo: Onde ajudam
+    fala: Resumir um incidente longo. Traduzir um erro obscuro. Propor hipóteses. Escrever o rascunho do relatório. Em tudo isso, uma pessoa consegue conferir o resultado depressa.
+    tabela: [["Boa tarefa", "Má tarefa"], ["resumir", "fazer contas exatas"], ["propor hipóteses", "decidir sozinho"], ["classificar texto", "substituir um limite simples"]]
+  - titulo: Peça em formato fixo
+    fala: Um programa não sabe ler um texto livre. Peça a resposta em JSON, com campos combinados. Depois confira cada campo. O modelo pode esquecer um, inventar outro ou colocar um texto em volta.
+    codigo: |-
+      {
+        "servico": "pagamentos",
+        "gravidade": "alta",
+        "confianca": 0.8,
+        "evidencia": "conexao recusada pelo banco"
+      }
+  - titulo: Exija a prova
+    fala: Peça sempre o trecho que sustenta a conclusão. E confira, no seu programa, se aquele trecho existe mesmo na entrada. Essa verificação simples derruba boa parte das respostas inventadas.
+    fluxo: ["Modelo cita um trecho", "Existe na entrada?", "Sim: aceite", "Não: recuse"]
+  - titulo: O que não pode sair
+    fala: Antes de enviar qualquer texto, tire senhas, tokens, e-mails e documentos. E combine com a empresa o que pode ser enviado, e para quem.
+    pontos: ["Limpe antes de enviar", "Envie só o necessário", "Registre o que foi enviado"]
+  - titulo: Agora é com você
+    fala: No laboratório, você conversa com um modelo simulado, que às vezes responde errado de propósito. O seu programa precisa resistir.
+    pontos: ["Limpe a entrada", "Confira a saída", "Tente de novo, com limite"]

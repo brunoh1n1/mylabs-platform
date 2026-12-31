@@ -1,0 +1,121 @@
+texto: |
+  A coleta em `~/series` tem picos, falhas e serviços muito diferentes. Escreva `~/robusto.py`, só com a biblioteca padrão:
+
+  ```text
+  nota = 0,6745 × (valor − mediana) ÷ max(MAD, 1)
+  ```
+
+  Cada CSV tem `minuto,valor`. Em alguns minutos, o valor está **vazio**: a coleta falhou.
+
+  O programa é feito em partes: cada tarefa pede uma função, com o nome e os argumentos indicados.
+preparar: |
+  mkdir -p series && python3 - <<'PY'
+  import random
+  r = random.Random(23)
+  def g(nome, base, ruido, picos=(), trecho=(), falha=()):
+      with open(f"/home/aluno/series/{nome}.csv", "w") as f:
+          f.write("minuto,valor\n")
+          for i in range(240):
+              v = round(base + r.uniform(-ruido, ruido), 1)
+              if i in picos: v = base * 6
+              if trecho and trecho[0] <= i < trecho[1]: v = round(base * 2.5 + r.uniform(-ruido, ruido), 1)
+              f.write(f"{i},{'' if i in falha else v}\n")
+  g("login", 40, 4, picos=(60, 63), trecho=(150, 162), falha=(100, 101, 102))
+  g("relatorio", 900, 40, picos=(90,), falha=(30,))
+  g("busca", 120, 8, trecho=(200, 230))
+  PY
+  chown -R aluno:aluno /home/aluno/series
+  cat > /opt/lab/t.py <<'FIM'
+  import random, signal, statistics, sys
+  signal.alarm(8); sys.dont_write_bytecode = True; sys.path.insert(0, "/home/aluno")
+  import robusto as R
+  def nota(j, v):
+      m = statistics.median(j); return 0.6745 * (v - m) / max(statistics.median(abs(x - m) for x in j), 1)
+  S = "/home/aluno/series/"
+  FIM
+  chmod 755 /opt/lab
+tarefas:
+  - titulo: Leia com falhas
+    enunciado: "`ler(caminho)` devolve uma lista de pares `(minuto, valor)`, com o minuto inteiro e o valor decimal, **sem** as linhas em que o valor está vazio."
+    dica: "`csv.DictReader` e um `if linha[\"valor\"]`."
+    solucao: |
+      cat > ~/robusto.py <<'FIM'
+      import csv
+      import statistics
+      import sys
+
+
+      def ler(caminho):
+          with open(caminho) as f:
+              return [(int(x["minuto"]), float(x["valor"])) for x in csv.DictReader(f) if x["valor"].strip()]
+
+
+      def nota(janela, valor):
+          meio = statistics.median(janela)
+          mad = statistics.median(abs(x - meio) for x in janela)
+          return 0.6745 * (valor - meio) / max(mad, 1)
+
+
+      def anomalias(serie, janela=30, limite=6):
+          saida = []
+          for i in range(janela, len(serie)):
+              anteriores = [v for _, v in serie[i - janela : i]]
+              if nota(anteriores, serie[i][1]) > limite:
+                  saida.append(serie[i][0])
+          return saida
+
+
+      def episodios(minutos, seguidos=3, distancia=2):
+          grupos = []
+          for m in minutos:
+              if grupos and m - grupos[-1][-1] <= distancia:
+                  grupos[-1].append(m)
+              else:
+                  grupos.append([m])
+          return [(g[0], g[-1]) for g in grupos if len(g) >= seguidos]
+
+
+      if __name__ == "__main__":
+          for inicio, fim in episodios(anomalias(ler(sys.argv[1]))):
+              print(f"{inicio}-{fim}")
+      FIM
+    verificar: |
+      como_aluno python3 - <<'FIM'
+      exec(open("/opt/lab/t.py").read()); a = R.ler(S + "login.csv"); assert len(a) == 237 and a[0][0] == 0 and isinstance(a[0][0], int) and isinstance(a[0][1], float) and 101 not in dict(a) and dict(a)[60] == 240 and len(R.ler(S + "busca.csv")) == 240
+      FIM
+  - titulo: A nota que resiste a picos
+    enunciado: "`nota(janela, valor)` calcula a nota robusta do valor em relação à lista `janela`, pela fórmula do início."
+    dica: "O MAD é a mediana de `abs(x - mediana)` para cada `x`. Use `statistics.median` duas vezes."
+    solucao: grep -n -A3 'def nota' ~/robusto.py
+    verificar: |
+      como_aluno python3 - <<'FIM'
+      exec(open("/opt/lab/t.py").read()); r = random.Random(4); assert abs(R.nota([100, 101, 99, 100, 900], 900) - 539.6) < 1e-6 and abs(R.nota([5] * 9, 8) - 2.0235) < 1e-6
+      for _ in range(200): j = [r.uniform(0, 90) for _ in range(r.randint(3, 30))]; v = r.uniform(-50, 200); assert abs(R.nota(j, v) - nota(j, v)) < 1e-6
+      FIM
+  - titulo: Percorra a série
+    enunciado: "`anomalias(serie, janela=30, limite=6)` recebe a lista de pares e devolve os **minutos** cuja nota, em relação aos `janela` pontos anteriores, passa do limite. Os primeiros `janela` pontos não são avaliados."
+    dica: A janela de um ponto não inclui o próprio ponto. Conte pontos, e não minutos, porque há falhas.
+    solucao: grep -n -A7 'def anomalias' ~/robusto.py
+    verificar: |
+      como_aluno python3 - <<'FIM'
+      exec(open("/opt/lab/t.py").read())
+      def ref(s, j=30, l=6): return [s[i][0] for i in range(j, len(s)) if nota([v for _, v in s[i - j:i]], s[i][1]) > l]
+      for n in ("login", "relatorio", "busca"): s = R.ler(S + n + ".csv"); e = ref(s); assert e and R.anomalias(s) == e and R.anomalias(s, janela=10, limite=4) == ref(s, 10, 4)
+      assert {60, 63, 150} <= set(R.anomalias(R.ler(S + "login.csv"))) and R.anomalias([(i, 5.0) for i in range(80)]) == [] and R.anomalias([]) == []
+      FIM
+  - titulo: Só o que persiste
+    enunciado: "`episodios(minutos, seguidos=3, distancia=2)` junta minutos separados por até `distancia` e devolve pares `(inicio, fim)` só dos grupos com **pelo menos** `seguidos` minutos. `[5, 6, 8, 20]` vira `[(5, 8)]`."
+    dica: Percorra os minutos e compare com o último do grupo atual. Se estiver longe, abra um grupo novo.
+    solucao: grep -n -A9 'def episodios' ~/robusto.py
+    verificar: |
+      como_aluno python3 - <<'FIM'
+      exec(open("/opt/lab/t.py").read()); f = lambda *a, **k: [tuple(x) for x in R.episodios(*a, **k)]
+      assert f([5, 6, 8, 20]) == [(5, 8)] and f([]) == [] and f([1, 4, 7]) == [] and f([1, 4, 7], distancia=3) == [(1, 7)] and f([3, 4], seguidos=2) == [(3, 4)] and f([1, 2, 3, 10, 11, 12]) == [(1, 3), (10, 12)] and f([9], seguidos=1) == [(9, 9)]
+      FIM
+  - titulo: Junte tudo
+    enunciado: "`python3 ~/robusto.py ARQUIVO` imprime cada episódio como `inicio-fim`, um por linha. Picos isolados não aparecem. Uma série sem episódios não imprime nada."
+    dica: "Dentro de `if __name__ == \"__main__\":`, encadeie as quatro funções."
+    solucao: for s in ~/series/*.csv; do echo "$(basename $s) $(python3 ~/robusto.py $s | xargs)"; done
+    verificar: |
+      r() { como_aluno timeout 6 python3 -B $CASA/robusto.py $1; }; a=$(r $CASA/series/login.csv) && b=$(r $CASA/series/relatorio.csv) && c=$(r $CASA/series/busca.csv) || exit 1
+      [ -z "$b" ] && [ "$(echo "$a" | wc -l)" = 1 ] && [[ $a =~ ^150-1[56][0-9]$ ]] && [ "$(echo "$c" | wc -l)" = 1 ] && [[ $c =~ ^200-2[0-9]{2}$ ]]

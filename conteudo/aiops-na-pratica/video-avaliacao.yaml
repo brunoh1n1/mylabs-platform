@@ -1,0 +1,20 @@
+cenas:
+  - titulo: Funciona mesmo?
+    fala: Uma demonstração que deu certo não prova nada. Neste módulo, você mede quanto a sua automação acerta, quanto custa e quando não deve ser usada.
+  - titulo: Dois jeitos de errar
+    fala: Avisar quando não havia problema. E ficar quieto quando havia. O primeiro cansa. O segundo derruba. Um número só não mostra os dois.
+    tabela: [["", "Havia problema", "Não havia"], ["avisou", "acerto", "alarme falso"], ["ficou quieto", "perdeu", "acerto"]]
+  - titulo: Precisão e cobertura
+    fala: Precisão. De cada dez avisos, quantos eram reais? Cobertura. De cada dez problemas reais, quantos foram avisados? Melhorar uma costuma piorar a outra.
+    codigo: |-
+      precisao  = acertos / tudo_que_avisou
+      cobertura = acertos / tudo_que_havia
+  - titulo: A armadilha dos noventa e nove
+    fala: Se só um por cento dos casos é incidente, um programa que nunca avisa acerta noventa e nove por cento. E não serve para nada. Desconfie de qualquer taxa de acerto sem a precisão e a cobertura.
+    pontos: ["99% de acerto", "0 incidentes encontrados", "Inútil"]
+  - titulo: Teste a cada mudança
+    fala: Guarde casos reais, com a resposta certa. Mudou o pedido, o modelo ou uma regra? Rode todos de novo. Sem isso, cada melhoria pode estragar outra coisa sem ninguém notar.
+    fluxo: ["Mudança", "Casos guardados", "Melhorou?", "Publica ou recusa"]
+  - titulo: Agora é com você
+    fala: No laboratório, você calcula as medidas, escolhe o ponto de corte e cria a trava que barra uma versão pior.
+    pontos: ["Meça", "Escolha o corte", "Compare o custo"]

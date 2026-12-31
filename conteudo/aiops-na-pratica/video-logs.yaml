@@ -1,0 +1,22 @@
+cenas:
+  - titulo: Milhões de linhas, poucas frases
+    fala: Ninguém lê dez milhões de linhas de registro. Mas elas costumam ser poucas dezenas de frases repetidas com valores diferentes. Neste módulo, você descobre essas frases.
+  - titulo: O molde
+    fala: Troque o que varia por um marcador. O número do pedido, o endereço, o tempo. O que sobra é o molde da mensagem. Milhões de linhas viram uma lista que cabe na tela.
+    codigo: |-
+      pedido 8812 falhou em 340 ms
+      pedido 9107 falhou em 95 ms
+
+      pedido <N> falhou em <N> ms      2 vezes
+  - titulo: O que é novo
+    fala: Com os moldes na mão, a pergunta fica simples. O que apareceu hoje e nunca tinha aparecido? Uma mensagem inédita, logo depois de uma publicação, é uma das melhores pistas que existem.
+    fluxo: ["Moldes de ontem", "Moldes de hoje", "Só os novos"]
+  - titulo: O que disparou
+    fala: E o que já existia, mas aumentou muito. Um aviso que aparecia dez vezes por hora e agora aparece mil. Compare proporções, porque o movimento também muda.
+    tabela: [["Molde", "Ontem", "Hoje"], ["pedido salvo", "9.000", "9.400"], ["tempo esgotado no banco", "12", "2.300"]]
+  - titulo: O que sumiu
+    fala: Às vezes, a pista é a ausência. A linha que diz backup concluído não apareceu hoje. Ninguém recebe alerta de uma linha que não foi escrita, a menos que alguém procure por ela.
+    pontos: ["Novo", "Disparou", "Sumiu"]
+  - titulo: Agora é com você
+    fala: No laboratório, você escreve um agrupador de registros e acha, em milhares de linhas, a que importa.
+    pontos: ["Troque o que varia", "Conte", "Compare dois dias"]

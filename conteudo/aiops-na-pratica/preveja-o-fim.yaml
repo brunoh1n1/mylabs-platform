@@ -1,0 +1,156 @@
+texto: |
+  Em `~/dados` há dois conjuntos:
+
+  - `pedidos.csv`: `dia,hora,valor`, com 28 dias completos. O dia 0 é uma segunda-feira. O fim de semana são os dias em que `dia % 7` é 5 ou 6;
+  - `hoje.csv`: o dia 28, no mesmo formato;
+  - `discos.csv`: `disco,dia,uso`, em percentual, com 14 dias.
+preparar: |
+  mkdir -p dados && python3 - <<'PY'
+  import random
+  r = random.Random(29); D = "/home/aluno/dados/"
+  def v(d, h):
+      b = 20 + (400 if 9 <= h < 18 else 120 if 18 <= h < 23 else 0)
+      return round((b * (0.3 if d % 7 > 4 else 1)) * r.uniform(.95, 1.05))
+  with open(D + "pedidos.csv", "w") as f:
+      f.write("dia,hora,valor\n")
+      for d in range(28):
+          for h in range(24): f.write(f"{d},{h},{2500 if (d, h) == (14, 11) else v(d, h)}\n")
+  with open(D + "hoje.csv", "w") as f:
+      f.write("dia,hora,valor\n")
+      for h in range(24): f.write(f"28,{h},{90 if h in (14, 15) else 70 if h == 3 else v(28, h)}\n")
+  with open(D + "discos.csv", "w") as f:
+      f.write("disco,dia,uso\n")
+      for n, b, c in (("banco", 40, 3.5), ("logs", 80, .5), ("fotos", 60, 0), ("backup", 70, -1), ("fila", 30, 2)):
+          for d in range(14): f.write(f"{n},{d},{round(b + c * d + r.uniform(-.2, .2), 2)}\n")
+  PY
+  chown -R aluno:aluno /home/aluno/dados
+  cat > /opt/lab/ref.py <<'FIM'
+  import csv, statistics, sys
+  from collections import defaultdict
+  def ler(p): return [(int(x["dia"]), int(x["hora"]), float(x["valor"])) for x in csv.DictReader(open(p))]
+  def base(p):
+      g = defaultdict(list)
+      for d, h, v in ler(p): g[(d % 7 > 4, h)].append(v)
+      return {k: statistics.median(v) for k, v in g.items()}
+  def disc(p):
+      g = defaultdict(list)
+      for x in csv.DictReader(open(p)): g[x["disco"]].append((int(x["dia"]), float(x["uso"])))
+      o = []
+      for n, l in g.items():
+          l.sort(); i = statistics.linear_regression(*zip(*l)).slope
+          if i >= 0.1: o.append(((100 - l[-1][1]) / i, n))
+      return sorted(o)
+  FIM
+  cat > /opt/lab/nova.py <<'FIM'
+  import random, sys
+  t = sys.argv[1]; r = random.Random(77)
+  with open(t + "/p.csv", "w") as f:
+      f.write("dia,hora,valor\n"); [f.write(f"{d},{h},{(100 + 30 * h) * (2 if d % 7 > 4 else 1) + r.randint(-3, 3)}\n") for d in range(14) for h in range(24)]
+  with open(t + "/h.csv", "w") as f:
+      f.write("dia,hora,valor\n"); [f.write(f"19,{h},{(100 + 30 * h) * (.4 if h == 7 else 2)}\n") for h in range(24)]
+  with open(t + "/d.csv", "w") as f:
+      f.write("disco,dia,uso\n"); [f.write(f"{n},{d},{b + c * d}\n") for d in range(10) for n, b, c in (("a", 10, 1), ("b", 50, 4), ("c", 90, .05), ("e", 20, 5))]
+  FIM
+  chmod 755 /opt/lab
+tarefas:
+  - titulo: O normal de cada hora
+    enunciado: "Crie `~/base.py ARQUIVO`, que imprime `tipo,hora,mediana` para cada hora, com `tipo` igual a `util` ou `fds`, e a mediana com uma casa decimal. São 48 linhas, em qualquer ordem."
+    dica: "Agrupe por `(dia % 7 >= 5, hora)` com um `defaultdict(list)` e use `statistics.median`."
+    solucao: |
+      cat > ~/base.py <<'FIM'
+      import csv
+      import statistics
+      import sys
+      from collections import defaultdict
+
+
+      def calcular(caminho):
+          grupos = defaultdict(list)
+          with open(caminho) as f:
+              for x in csv.DictReader(f):
+                  tipo = "fds" if int(x["dia"]) % 7 >= 5 else "util"
+                  grupos[(tipo, int(x["hora"]))].append(float(x["valor"]))
+          return {chave: statistics.median(v) for chave, v in grupos.items()}
+
+
+      if __name__ == "__main__":
+          for (tipo, hora), mediana in sorted(calcular(sys.argv[1]).items()):
+              print(f"{tipo},{hora},{mediana:.1f}")
+      FIM
+    verificar: |
+      t=$(mktemp -d); python3 /opt/lab/nova.py $t; chmod -R a+rX $t; chmod 755 $t; for f in $CASA/dados/pedidos.csv $t/p.csv; do como_aluno timeout 5 python3 -B $CASA/base.py $f | sort > $t/a; python3 -c "
+      import sys; sys.dont_write_bytecode = True; sys.path.insert(0, '/opt/lab'); import ref
+      for (f, h), v in ref.base('$f').items(): print(f'{\"fds\" if f else \"util\"},{h},{v:.1f}')" | sort > $t/b; [ -s $t/a ] && cmp -s $t/a $t/b || { rm -rf $t; exit 1; }; done; rm -rf $t
+  - titulo: Hoje está estranho?
+    enunciado: "Crie `~/comparar.py HISTORICO HOJE`, que imprime as **horas** de hoje, em ordem, em que o valor é menor que a **metade** ou maior que o **dobro** da mediana daquela hora, no mesmo tipo de dia, **e** a diferença é de pelo menos 30."
+    dica: "Você pode importar a função do `base.py`, se os dois estiverem na mesma pasta."
+    solucao: |
+      cat > ~/comparar.py <<'FIM'
+      import csv
+      import sys
+
+      from base import calcular
+
+      normal = calcular(sys.argv[1])
+      with open(sys.argv[2]) as f:
+          for x in csv.DictReader(f):
+              hora, valor = int(x["hora"]), float(x["valor"])
+              esperado = normal[("fds" if int(x["dia"]) % 7 >= 5 else "util", hora)]
+              if (valor < esperado / 2 or valor > esperado * 2) and abs(valor - esperado) >= 30:
+                  print(hora)
+      FIM
+    verificar: |
+      t=$(mktemp -d); python3 /opt/lab/nova.py $t; chmod -R a+rX $t; chmod 755 $t; p="timeout 5 python3 -B $CASA/comparar.py"; a=$(como_aluno $p $CASA/dados/pedidos.csv $CASA/dados/hoje.csv | xargs); b=$(como_aluno $p $t/p.csv $t/h.csv | xargs); rm -rf $t; [ "$a" = "3 14 15" ] && [ "$b" = 7 ]
+  - titulo: Quando o disco enche?
+    enunciado: "Crie `~/discos.py ARQUIVO`, que imprime `disco dias` para cada disco que **cresce** 0,1 ponto por dia ou mais, do mais urgente ao menos urgente. `dias` é `(100 − último uso) ÷ inclinação`, arredondado para inteiro."
+    dica: "`statistics.linear_regression(dias, usos).slope` dá a inclinação. Ordene pelos dias que faltam."
+    solucao: |
+      cat > ~/discos.py <<'FIM'
+      import csv
+      import sys
+      from collections import defaultdict
+      from statistics import linear_regression
+
+      series = defaultdict(list)
+      with open(sys.argv[1]) as f:
+          for x in csv.DictReader(f):
+              series[x["disco"]].append((int(x["dia"]), float(x["uso"])))
+
+      prazos = []
+      for disco, pontos in series.items():
+          pontos.sort()
+          dias, usos = zip(*pontos)
+          inclinacao = linear_regression(dias, usos).slope
+          if inclinacao >= 0.1:
+              prazos.append(((100 - usos[-1]) / inclinacao, disco))
+
+      for faltam, disco in sorted(prazos):
+          print(disco, round(faltam))
+      FIM
+    verificar: |
+      t=$(mktemp -d); python3 /opt/lab/nova.py $t; chmod -R a+rX $t; chmod 755 $t; for f in $CASA/dados/discos.csv $t/d.csv; do a=$(como_aluno timeout 5 python3 -B $CASA/discos.py $f | xargs); b=$(python3 -c "
+      import sys; sys.dont_write_bytecode = True; sys.path.insert(0, '/opt/lab'); import ref
+      print(*(f'{n} {round(d)}' for d, n in ref.disc('$f')))"); [ -n "$a" ] && [ "$a" = "$b" ] || { rm -rf $t; exit 1; }; done; rm -rf $t
+  - titulo: Decida a urgência
+    enunciado: "Crie `~/avisar.sh ARQUIVO`, executável, que usa o seu `discos.py` e imprime, com os prazos **já arredondados**, `plantao DISCO` para prazos **menores que 1** dia, `aviso DISCO` até 7 dias, `tarefa DISCO` até 30, e nada acima disso."
+    dica: "O `awk` resolve: `$2 < 1`, depois `$2 <= 7`, depois `$2 <= 30`."
+    solucao: |
+      cat > ~/avisar.sh <<'FIM'
+      #!/usr/bin/env bash
+      set -euo pipefail
+      python3 "$(dirname "$0")/discos.py" "$1" | awk '
+        $2 < 1   { print "plantao", $1; next }
+        $2 <= 7  { print "aviso", $1; next }
+        $2 <= 30 { print "tarefa", $1 }'
+      FIM
+      chmod +x ~/avisar.sh; ~/avisar.sh ~/dados/discos.csv
+    verificar: |
+      [ -x $CASA/avisar.sh ] || exit 1; t=$(mktemp -d); { echo disco,dia,uso; for d in 0 1 2 3 4; do echo "x,$d,$((60 + d * 10))"; echo "y,$d,$((70 + d * 5))"; echo "z,$d,$((10 + d))"; echo "w,$d,$((50 + d * 2))"; echo "u,$d,$((30 + d * 10))"; done; } > $t/d.csv; sed -i 's/^x,4,100/x,4,99.9/' $t/d.csv; chmod -R a+rX $t; chmod 755 $t
+      a=$(como_aluno $CASA/avisar.sh $t/d.csv | sort | xargs); b=$(como_aluno $CASA/avisar.sh $CASA/dados/discos.csv | sort | xargs); rm -rf $t; [ "$a" = "aviso u aviso y plantao x tarefa w" ] && [ "$b" = "aviso banco tarefa fila tarefa logs" ]
+  - titulo: Confira as previsões
+    enunciado: "Em `~/dados/previsoes.csv`, que você vai criar com o conteúdo `disco,previsto,real` e as linhas `banco,10,12`, `logs,20,15` e `fila,8,7`, calcule o **erro médio absoluto**. Grave o número em `~/erro.txt`, com duas casas decimais."
+    dica: "As diferenças são 2, 5 e 1."
+    solucao: |
+      printf 'disco,previsto,real\nbanco,10,12\nlogs,20,15\nfila,8,7\n' > ~/dados/previsoes.csv
+      awk -F, 'NR > 1 {d = $2 - $3; s += d < 0 ? -d : d; n++} END {printf "%.2f\n", s / n}' ~/dados/previsoes.csv > ~/erro.txt
+    verificar: '[ "$(wc -l < $CASA/dados/previsoes.csv)" -ge 3 ] && [ "$(tr -d "[:space:]" < $CASA/erro.txt | tr , .)" = 2.67 ]'

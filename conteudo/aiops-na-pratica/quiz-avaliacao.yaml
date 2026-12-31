@@ -1,0 +1,21 @@
+perguntas:
+  - pergunta: Só 1% dos alertas é incidente. Um sistema que nunca avisa acerta quanto?
+    opcoes: ["1%", "99%, sem encontrar nenhum incidente", "50%", "0%"]
+    certa: 1
+    explicacao: Por isso, o acerto geral engana. Olhe a precisão e a cobertura.
+  - pergunta: O sistema apontou 30 casos, 15 reais. Havia 20 incidentes. Qual é a cobertura?
+    opcoes: ["50%", "60%", "75%", "15%"]
+    certa: 2
+    explicacao: São 15 encontrados de 20 que existiam. A precisão é que é 50%.
+  - pergunta: Para decidir se alguém deve ser acordado, o que mais importa?
+    opcoes: ["Precisão alta", "Cobertura de 100%", "Texto longo", "Custo zero"]
+    certa: 0
+    explicacao: Alarmes falsos de madrugada destroem a confiança no sistema.
+  - pergunta: O que é o modo sombra?
+    opcoes: ["Rodar à noite", "Desligar o painel", "Usar um modelo menor", "Analisar casos reais sem mostrar nem agir, só para medir"]
+    certa: 3
+    explicacao: Custa pouco, não atrapalha e ainda gera os casos de avaliação.
+  - pergunta: Nada mudou no seu código, e a qualidade caiu. Como você descobriria?
+    opcoes: ["Esperando reclamações", "Rodando a avaliação toda semana, mesmo sem mudanças", "Lendo o código", "Não há como"]
+    certa: 1
+    explicacao: O modelo, os registros ou os serviços podem ter mudado sem aviso.

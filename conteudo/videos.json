@@ -1,4 +1,94 @@
 {
+ "aiops-na-pratica/video-agentes": {
+  "arquivos": {
+   "jpg": "d45052f97d7b73730a0237e810b1152c7249c27efb0fb53da49392041a720605",
+   "mp4": "5ba6c6899d0b86dac6098d5069f7242aa731b776fafac929e577d0bbbda1a1a9",
+   "vtt": "d57a1bb98d48e877181face9beec1abd47a98253473a6fec88e783f3bf489349"
+  },
+  "assinatura": "4ad5baef03656167",
+  "segundos": 65
+ },
+ "aiops-na-pratica/video-anomalia": {
+  "arquivos": {
+   "jpg": "64f7ffae525996cca467c0760a3f6b9b94eed3264749cc68430eb21e10a29467",
+   "mp4": "0afaec10c008a4e4b9319c8b7a77619aa27d443785fb098efa0be42795e277eb",
+   "vtt": "a9042e22106f86611544e8fe30b81da9496f45b107fb9c2022c846e9b4a6ae07"
+  },
+  "assinatura": "17371fec007148ca",
+  "segundos": 58
+ },
+ "aiops-na-pratica/video-avaliacao": {
+  "arquivos": {
+   "jpg": "4f9bd128077924cb5bd850f0a61b1f80932bd2f20aabe2484dfd94a8a8e21c34",
+   "mp4": "a9f89b03fea6cc50143098ce9c8185fdaffbb6d0ae3a5294d868de23e41ddb45",
+   "vtt": "bc5bff11f90b6e214922f05c1aee70d70c55a0150fd6be9c0309c45b62e63d85"
+  },
+  "assinatura": "09b33b0cf40f2c0b",
+  "segundos": 59
+ },
+ "aiops-na-pratica/video-busca": {
+  "arquivos": {
+   "jpg": "052f1c4b729790accaa499b93e60341b536ae5cc15d6cc0b8b49d135340a8202",
+   "mp4": "6b48adc3bccc48fe069448b323935395bde0dc2feb6dd443cbbde6b4e3d1e873",
+   "vtt": "247d2d1a3457cb630efd97520d5d7c9134d454ea0f104918633e8b878a64ed54"
+  },
+  "assinatura": "e433cf31bb2644b0",
+  "segundos": 62
+ },
+ "aiops-na-pratica/video-correlacao": {
+  "arquivos": {
+   "jpg": "baf270b2e14836eca6e74577ae14b60c57e0ff325e63a1a9fffc7a4676660a91",
+   "mp4": "7b42bc6b88ac4779ee29c81ab818e40357b9749be0b231c9e4d7f3418d622cc0",
+   "vtt": "b0fb175e5a6c8a7ec6a73bd750edaf04626825885e44f62c67c1cad15e76f6ab"
+  },
+  "assinatura": "2cd86b3620337484",
+  "segundos": 55
+ },
+ "aiops-na-pratica/video-logs": {
+  "arquivos": {
+   "jpg": "20f7069d25fc7a83fba7f6921e1a0bd04d3a1fe6a2f03fed2c6cdd52721d3f0e",
+   "mp4": "6948578b4327c57ebfed160a11a3cf6a15a2cfb89aaacfa11e7b61c42e680a5e",
+   "vtt": "a9a34b009fcdfd373d0e014f0670e380b7e446c2bc853d050b6b787f44c83502"
+  },
+  "assinatura": "b0e4f2ba863459ed",
+  "segundos": 60
+ },
+ "aiops-na-pratica/video-modelos": {
+  "arquivos": {
+   "jpg": "82eb882fec24976cd31749b686f0d28fceac0020e1180f49fbd3e4d410f6074b",
+   "mp4": "c649518b42f6e6229898fd6da7bdbf210e257fe3505dbbb091ee99f592eb3616",
+   "vtt": "7fd09ea25b4433943109d7fbcb44524df40b21c1cb4fecd59b7e88915b4610ff"
+  },
+  "assinatura": "bb5dc9f870718441",
+  "segundos": 65
+ },
+ "aiops-na-pratica/video-previsao": {
+  "arquivos": {
+   "jpg": "2a0478b65798bdb4cf9fc141cc8702c1adf74e599b47bf971706b866ae7822be",
+   "mp4": "17f590a45c7d10acb8ba3284393853beca48f9b8850e8c0096b72e522ca40134",
+   "vtt": "73172828ced3b399ae923b60abfa58106fb86d60bae69a91e071209c643bafbb"
+  },
+  "assinatura": "9cf081c98df4be51",
+  "segundos": 56
+ },
+ "aiops-na-pratica/video-projeto": {
+  "arquivos": {
+   "jpg": "864748270f582c7c732c1758461f4a6ffbe5d3a83cf66990af458f89523882c2",
+   "mp4": "2d00537116d973d56fdefed16676635cecef30483b317ca56d3fb535fad4c17e",
+   "vtt": "97239fa86255f8c2a919a9c1383a59b74a637ea8a0e735e1bb9df0ff4da42365"
+  },
+  "assinatura": "8393c6498cbcf3dc",
+  "segundos": 54
+ },
+ "aiops-na-pratica/video-ruido": {
+  "arquivos": {
+   "jpg": "681366f6214aba70c91e53bf18811ce6fd13f36c00a5ee4f77fa261a6d581a25",
+   "mp4": "a4db21e8970316ee76d656cb4353421d70fc552ac156598e93eb9c4feb819355",
+   "vtt": "df884aeeab03c52e7064a4355d570884cbda27d0483053bcef561fcf2b31f5a3"
+  },
+  "assinatura": "46421699df1c2037",
+  "segundos": 57
+ },
  "automacao-devops/video-apis": {
   "arquivos": {
    "jpg": "33fd3808ac354cf9f24a273e01f5dee31484f17ffcdd2ec133f989b49138a9f9",

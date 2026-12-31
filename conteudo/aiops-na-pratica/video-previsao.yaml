@@ -1,0 +1,20 @@
+cenas:
+  - titulo: Hora, dia e tendência
+    fala: Segunda-feira às dez não se parece com domingo às três. Neste módulo, você ensina o detector a respeitar o relógio e a prever quando algo vai acabar.
+  - titulo: O falso das nove da manhã
+    fala: Todo dia, às nove, o movimento sobe. Para um detector que só olha a última meia hora, é uma anomalia. Para quem conhece o serviço, é terça-feira.
+    fluxo: ["Subida às 9h", "Detector avisa", "Todo dia", "Ninguém lê mais"]
+  - titulo: Compare com a mesma hora
+    fala: A solução é comparar com a mesma hora dos dias anteriores. As dez de hoje com as dez de ontem, de anteontem e da semana passada. O padrão do dia deixa de ser surpresa.
+    tabela: [["Comparar", "Com"], ["terça, 10h", "outras terças, 10h"], ["domingo, 3h", "outros domingos, 3h"]]
+  - titulo: Prever é traçar uma reta
+    fala: O disco cresce dois por cento ao dia. Está em oitenta. Acaba em dez dias. Essa conta simples evita mais incidentes que muitos modelos complicados.
+    codigo: |-
+      dias = (100 - uso_atual) / crescimento_por_dia
+      # (100 - 80) / 2 = 10 dias
+  - titulo: Desconfie da previsão
+    fala: O futuro só repete o passado enquanto nada muda. Mostre sempre uma faixa, e não um número só. E confira as previsões antigas com o que aconteceu de verdade.
+    pontos: ["Dê uma faixa", "Meça o erro passado", "Refaça todo dia"]
+  - titulo: Agora é com você
+    fala: No laboratório, você constrói uma linha de base por hora e avisa quais discos vão encher primeiro.
+    pontos: ["Normal de cada hora", "Reta de tendência", "Ordem de urgência"]

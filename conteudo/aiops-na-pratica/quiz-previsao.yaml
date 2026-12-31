@@ -1,0 +1,21 @@
+perguntas:
+  - pergunta: Todo dia, às 9h, o detector avisa. O que está faltando?
+    opcoes: ["Um limite mais baixo", "Comparar com a mesma hora de outros dias", "Mais alertas", "Uma janela de 5 minutos"]
+    certa: 1
+    explicacao: A subida da manhã faz parte do padrão e não é surpresa.
+  - pergunta: Um disco tem limpeza toda noite. A reta das últimas 6 horas avisa todo fim de tarde. O que usar?
+    opcoes: ["Uma janela de 1 hora", "Desligar a limpeza", "O máximo de cada dia, ao longo de vários dias", "Um disco maior"]
+    certa: 2
+    explicacao: A janela precisa conter vários ciclos.
+  - pergunta: Depois de uma otimização, a latência caiu pela metade, e tudo parece anormal. O que fazer?
+    opcoes: ["Reiniciar o histórico a partir da mudança", "Desfazer a otimização", "Silenciar para sempre", "Aumentar a latência"]
+    certa: 0
+    explicacao: O patamar mudou, e o passado deixou de representar o normal.
+  - pergunta: A previsão diz que o disco acaba em 10 dias. Quem deve ser avisado?
+    opcoes: ["O plantão, agora", "Ninguém, nunca", "Os clientes", "O time, com uma tarefa"]
+    certa: 3
+    explicacao: Acordar alguém por algo de 10 dias queima a confiança no alerta.
+  - pergunta: Por que mostrar uma faixa em vez de um número?
+    opcoes: ["Fica mais bonito", "Porque a previsão é incerta, e o desacordo entre janelas indica mudança de ritmo", "Porque o cálculo exige", "Para confundir menos"]
+    certa: 1
+    explicacao: Um número único passa uma certeza que não existe.

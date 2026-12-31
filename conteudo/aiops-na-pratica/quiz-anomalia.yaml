@@ -1,0 +1,21 @@
+perguntas:
+  - pergunta: "Em `[100, 101, 99, 100, 900]`, por que a nota comum do 900 é baixa?"
+    opcoes: ["900 é normal", "O próprio pico aumentou a média e o desvio", "Faltam dados", "A fórmula exige inteiros"]
+    certa: 1
+    explicacao: Com mediana e MAD, o mesmo valor recebe uma nota altíssima.
+  - pergunta: A coleta falhou por três minutos. Como tratar esses pontos?
+    opcoes: ["Como zero", "Repetindo o último valor para sempre", "Pulando no cálculo e avisando, em separado, da falta de dados", "Apagando a série"]
+    certa: 2
+    explicacao: Zero cria uma queda falsa, e só ignorar esconde que a coleta parou.
+  - pergunta: Para que exigir 3 dos últimos 5 pontos fora do normal?
+    opcoes: ["Para eliminar quase todos os alarmes por acaso", "Para detectar mais cedo", "Para economizar memória", "Para usar a média"]
+    certa: 0
+    explicacao: Perde-se pouco tempo e ganham-se muitos falsos a menos.
+  - pergunta: Você tem o p99 de dez servidores. Como obter o p99 do serviço?
+    opcoes: ["Pela média dos dez", "Pelo maior dos dez", "Pela soma", "Juntando os histogramas e calculando de novo"]
+    certa: 3
+    explicacao: Percentis não podem ser combinados por média.
+  - pergunta: O tráfego dobrou por causa de uma promoção. O detector avisou. O que isso mostra?
+    opcoes: ["Que o detector quebrou", "Que uma anomalia não é, sozinha, um problema", "Que o limite deve ser fixo", "Que a promoção foi um erro"]
+    certa: 1
+    explicacao: Use a anomalia como pista, junto de um alerta que indique impacto em quem usa.

@@ -1,13 +1,95 @@
 titulo: AIOps na prática
-resumo: Reduza o ruído dos alertas e detecte anomalias com um código que você entende linha por linha.
+resumo: Reduza ruído, detecte anomalias, ache a causa e use modelos de linguagem com limites e medidas. Tudo em Python, com dados fictícios e um modelo simulado.
 area: AIOps
 nivel: avançado
 ordem: 7
 modulos:
-  - slug: base
-    titulo: Base
+  - slug: ruido
+    titulo: Sinais limpos
+    resumo: Transforme centenas de alertas em algo que uma pessoa consiga ler.
     aulas:
+      - {slug: video-ruido, titulo: "Primeiro, o silêncio", tipo: video}
       - {slug: do-alerta-a-causa, titulo: Do alerta à causa, tipo: leitura}
+      - {slug: sinais-limpos, titulo: Sinais limpos, tipo: leitura}
       - {slug: agrupe-os-alertas, titulo: "Lab: agrupe os alertas", tipo: lab}
+      - {slug: quiz-ruido, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: anomalias
+    titulo: Detecção de anomalias
+    resumo: Encontre o que foge do normal de cada serviço, sem limite fixo.
+    aulas:
+      - {slug: video-anomalia, titulo: Fora do normal, tipo: video}
+      - {slug: estatistica-para-operacao, titulo: Estatística para operação, tipo: leitura}
       - {slug: detecte-anomalias, titulo: "Lab: detecte anomalias", tipo: lab}
-      - {slug: revisao, titulo: Revisão, tipo: quiz}
+      - {slug: detector-robusto, titulo: "Lab: detector robusto", tipo: lab}
+      - {slug: quiz-anomalia, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: previsao
+    titulo: Sazonalidade e previsão
+    resumo: Respeite o relógio e saiba antes o que vai acabar.
+    aulas:
+      - {slug: video-previsao, titulo: "Hora, dia e tendência", tipo: video}
+      - {slug: sazonalidade, titulo: Sazonalidade, tipo: leitura}
+      - {slug: prever-capacidade, titulo: Prever capacidade, tipo: leitura}
+      - {slug: preveja-o-fim, titulo: "Lab: preveja o fim", tipo: lab}
+      - {slug: quiz-previsao, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: correlacao
+    titulo: Correlação e causa
+    resumo: Use o mapa de dependências e as mudanças para apontar onde começou.
+    aulas:
+      - {slug: video-correlacao, titulo: Quem começou isso, tipo: video}
+      - {slug: mapa-de-dependencias, titulo: Mapa de dependências, tipo: leitura}
+      - {slug: mudancas-e-causa, titulo: Mudanças e causa, tipo: leitura}
+      - {slug: ache-a-causa, titulo: "Lab: ache a causa", tipo: lab}
+      - {slug: quiz-correlacao, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: registros
+    titulo: Registros em escala
+    resumo: Reduza milhares de linhas a poucos moldes e veja o que mudou.
+    aulas:
+      - {slug: video-logs, titulo: "Milhões de linhas, poucas frases", tipo: video}
+      - {slug: registros-em-moldes, titulo: Registros em moldes, tipo: leitura}
+      - {slug: da-linha-ao-sinal, titulo: Da linha ao sinal, tipo: leitura}
+      - {slug: ache-a-linha-nova, titulo: "Lab: ache a linha nova", tipo: lab}
+      - {slug: quiz-logs, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: modelos
+    titulo: Modelos de linguagem
+    resumo: Use um modelo como peça do sistema, com conferência na entrada e na saída.
+    aulas:
+      - {slug: video-modelos, titulo: Um modelo no plantão, tipo: video}
+      - {slug: modelos-como-componente, titulo: Modelos como componente, tipo: leitura}
+      - {slug: privacidade-e-falhas, titulo: Privacidade e falhas, tipo: leitura}
+      - {slug: triagem-com-modelo, titulo: "Lab: triagem com modelo", tipo: lab}
+      - {slug: quiz-modelos, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: busca
+    titulo: Busca de roteiros
+    resumo: Encontre o procedimento certo a partir do próprio alerta.
+    aulas:
+      - {slug: video-busca, titulo: "O roteiro certo, na hora certa", tipo: video}
+      - {slug: busca-para-incidentes, titulo: Busca para incidentes, tipo: leitura}
+      - {slug: roteiros-que-funcionam, titulo: Roteiros que funcionam, tipo: leitura}
+      - {slug: escreva-o-buscador, titulo: "Lab: escreva o buscador", tipo: lab}
+      - {slug: quiz-busca, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: agentes
+    titulo: Agentes com limites
+    resumo: Dê ferramentas a um modelo sem dar a ele as chaves da casa.
+    aulas:
+      - {slug: video-agentes, titulo: Dar mãos ao modelo, tipo: video}
+      - {slug: agentes-com-limites, titulo: Agentes com limites, tipo: leitura}
+      - {slug: automacao-que-corrige, titulo: Automação que corrige, tipo: leitura}
+      - {slug: agente-com-grades, titulo: "Lab: agente com grades", tipo: lab}
+      - {slug: quiz-agentes, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: avaliacao
+    titulo: Avaliação e custo
+    resumo: Meça o acerto, escolha o corte e barre a versão pior.
+    aulas:
+      - {slug: video-avaliacao, titulo: "Funciona mesmo?", tipo: video}
+      - {slug: medir-acertos, titulo: Medir acertos, tipo: leitura}
+      - {slug: custo-e-confianca, titulo: Custo e confiança, tipo: leitura}
+      - {slug: meca-o-acerto, titulo: "Lab: meça o acerto", tipo: lab}
+      - {slug: quiz-avaliacao, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: projeto
+    titulo: Projeto final
+    resumo: Construa uma central que resume um incidente que ela nunca viu.
+    aulas:
+      - {slug: video-projeto, titulo: Projeto final, tipo: video}
+      - {slug: da-ideia-ao-plantao, titulo: Da ideia ao plantão, tipo: leitura}
+      - {slug: central-de-incidentes, titulo: "Projeto: central de incidentes", tipo: lab}
+      - {slug: revisao, titulo: Revisão final, tipo: quiz}

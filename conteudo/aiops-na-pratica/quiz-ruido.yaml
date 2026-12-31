@@ -1,0 +1,21 @@
+perguntas:
+  - pergunta: Trezentos alertas chegam em cinco minutos. Qual costuma ser a melhor pista da causa?
+    opcoes: ["O serviço com mais alertas", "O primeiro alerta e o que mudou pouco antes", "O alerta mais recente", "O nome mais longo"]
+    certa: 1
+    explicacao: O mais barulhento costuma ser apenas o mais afetado.
+  - pergunta: Quais campos **não** devem entrar na identidade de um alerta?
+    opcoes: ["Nome", "Serviço", "Horário e valor medido", "Ambiente"]
+    certa: 2
+    explicacao: Eles mudam sempre, e cada repetição pareceria um alerta novo.
+  - pergunta: O que a inibição faz?
+    opcoes: ["Silencia consequências de uma causa já conhecida", "Apaga métricas", "Aumenta a gravidade", "Reinicia serviços"]
+    certa: 0
+    explicacao: Se o banco caiu, não adianta avisar de cada serviço que depende dele.
+  - pergunta: Que dado costuma faltar e ajuda mais a achar a causa?
+    opcoes: ["A cor do painel", "O uso de disco", "O número de pessoas no plantão", "O registro de mudanças, com hora e serviço"]
+    certa: 3
+    explicacao: A maior parte dos incidentes começa com uma mudança.
+  - pergunta: Por que medir o ruído antes de automatizar?
+    opcoes: ["É exigido por lei", "Para saber depois se a automação ajudou", "Para escolher o modelo mais caro", "Para aumentar os alertas"]
+    certa: 1
+    explicacao: Sem a medida inicial, o resultado vira opinião.

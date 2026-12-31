@@ -1,0 +1,125 @@
+texto: |
+  Em `~/registros` há dois dias de um serviço: `ontem.log` e `hoje.log`, com milhares de linhas. Escreva `~/moldes.py`, uma função por tarefa, só com a biblioteca padrão.
+
+  Veja o formato com `head -5 ~/registros/hoje.log`
+preparar: |
+  mkdir -p registros && python3 - <<'PY'
+  import random, uuid
+  r = random.Random(31); D = "/home/aluno/registros/"
+  def ip(): return f"10.0.{r.randint(0, 9)}.{r.randint(1, 250)}"
+  F = [lambda: f"INFO pedido {r.randint(1000, 99999)} salvo em {r.randint(5, 90)} ms", lambda: f"INFO acesso de {ip()} status 200", lambda: f"AVISO tempo esgotado no banco {ip()} depois de {r.randint(1000, 3000)} ms", lambda: f"INFO sessao {uuid.UUID(int=r.getrandbits(128))} aberta", lambda: f"INFO backup concluido em {r.randint(100, 200)} s"]
+  def g(dia, contas, extra=()):
+      l = [F[i]() for i, n in enumerate(contas) for _ in range(n)] + list(extra); r.shuffle(l)
+      open(f"{D}{dia[0]}.log", "w").write("".join(f"2026-01-{dia[1]}T{i * 86399 // len(l) // 3600:02d}:{i * 86399 // len(l) // 60 % 60:02d}:{i * 86399 // len(l) % 60:02d}Z {x}\n" for i, x in enumerate(l)))
+  g(("ontem", 14), (3000, 2500, 12, 900, 4))
+  g(("hoje", 15), (3100, 2600, 400, 950, 0), [f"ERRO certificado de {ip()} vence em {n} dias" for n in (2, 2, 1)])
+  PY
+  chown -R aluno:aluno /home/aluno/registros
+  cat > /opt/lab/t.py <<'FIM'
+  import signal, sys
+  signal.alarm(10); sys.dont_write_bytecode = True; sys.path.insert(0, "/home/aluno")
+  import moldes as M
+  D = "/home/aluno/registros/"
+  def L(n): return open(D + n + ".log").read().splitlines()
+  FIM
+  chmod 755 /opt/lab
+tarefas:
+  - titulo: Troque o que varia
+    enunciado: |
+      `molde(linha)` tira a data do início e troca, nesta ordem:
+
+      1. UUID, como `3f2b8c1e-…`, por `<ID>`;
+      2. endereço IPv4 por `<IP>`;
+      3. qualquer sequência de algarismos por `<N>`.
+    dica: "A data é `^\\S+Z `. Um UUID é `[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}`. Use `re.sub` em sequência."
+    solucao: |
+      cat > ~/moldes.py <<'FIM'
+      import re
+      import sys
+      from collections import Counter
+
+      REGRAS = [
+          (re.compile(r"^\d{4}-\d{2}-\d{2}T\S+Z "), ""),
+          (re.compile(r"[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}"), "<ID>"),
+          (re.compile(r"\b\d{1,3}(\.\d{1,3}){3}\b"), "<IP>"),
+          (re.compile(r"\d+"), "<N>"),
+      ]
+
+
+      def molde(linha):
+          for regra, troca in REGRAS:
+              linha = regra.sub(troca, linha)
+          return linha.strip()
+
+
+      def contar(linhas):
+          return Counter(molde(x) for x in linhas if x.strip())
+
+
+      def novos(ontem, hoje):
+          return sorted(set(contar(hoje)) - set(contar(ontem)))
+
+
+      def sumiram(ontem, hoje):
+          return novos(hoje, ontem)
+
+
+      def subiram(ontem, hoje, fator=3, minimo=10):
+          antes, agora = contar(ontem), contar(hoje)
+          total_antes, total_agora = sum(antes.values()), sum(agora.values())
+          saida = []
+          for m, n in agora.items():
+              if m in antes and n >= minimo:
+                  proporcao = (n / total_agora) / (antes[m] / total_antes)
+                  if proporcao >= fator:
+                      saida.append((proporcao, m))
+          return [m for _, m in sorted(saida, reverse=True)]
+
+
+      if __name__ == "__main__":
+          with open(sys.argv[1]) as a, open(sys.argv[2]) as b:
+              ontem, hoje = a.readlines(), b.readlines()
+          for nome, funcao in (("NOVO", novos), ("SUBIU", subiram), ("SUMIU", sumiram)):
+              for m in funcao(ontem, hoje):
+                  print(nome, m)
+      FIM
+    verificar: |
+      como_aluno python3 - <<'FIM'
+      exec(open("/opt/lab/t.py").read()); d = "2026-01-15T14:02:11Z "
+      for a, b in (("INFO pedido 8812 salvo em 34 ms", "INFO pedido <N> salvo em <N> ms"), ("AVISO banco 10.0.3.7 caiu", "AVISO banco <IP> caiu"), ("sessao 3f2b8c1e-1a2b-4c3d-8e9f-0123456789ab aberta", "sessao <ID> aberta"), ("sem nada", "sem nada"), ("req2 de 192.0.2.10:443", "req<N> de <IP>:<N>")): assert M.molde(d + a).strip() == b, M.molde(d + a)
+      FIM
+  - titulo: Conte os moldes
+    enunciado: "`contar(linhas)` devolve um `Counter` (ou dicionário) com a quantidade de cada molde. Linhas em branco não contam."
+    dica: "`collections.Counter` aceita um gerador."
+    solucao: python3 -c 'import sys; sys.path.insert(0, "/home/aluno"); import moldes; print(moldes.contar(open("/home/aluno/registros/hoje.log")).most_common())'
+    verificar: |
+      como_aluno python3 - <<'FIM'
+      exec(open("/opt/lab/t.py").read()); assert dict(M.contar(["2026-01-15T14:02:11Z a 1", "", "  \n", "2026-01-15T14:02:12Z a 22\n", "b"])) == {"a <N>": 2, "b": 1} and not M.contar([])
+      assert sorted(M.contar(L("ontem")).values()) == [4, 12, 900, 2500, 3000]
+      FIM
+  - titulo: O que nunca apareceu
+    enunciado: "`novos(ontem, hoje)` recebe duas listas de linhas e devolve, em ordem alfabética, os moldes que só existem **hoje**. `sumiram(ontem, hoje)` devolve os que só existiam **ontem**."
+    dica: Diferença de conjuntos. A segunda função é a primeira com os argumentos trocados.
+    solucao: grep -n -A2 'def novos\|def sumiram' ~/moldes.py
+    verificar: |
+      como_aluno python3 - <<'FIM'
+      exec(open("/opt/lab/t.py").read()); assert list(M.novos(L("ontem"), L("hoje"))) == ["ERRO certificado de <IP> vence em <N> dias"] and list(M.sumiram(L("ontem"), L("hoje"))) == ["INFO backup concluido em <N> s"]
+      assert list(M.novos([], ["b 1", "a", "b 2"])) == ["a", "b <N>"] and list(M.novos(["a"], ["a"])) == []
+      FIM
+  - titulo: O que disparou
+    enunciado: "`subiram(ontem, hoje, fator=3, minimo=10)` devolve os moldes que existem nos dois dias, têm **pelo menos** `minimo` ocorrências hoje e cuja **proporção** sobre o total do dia cresceu `fator` vezes ou mais. O que mais cresceu vem primeiro."
+    dica: "Proporção de hoje = quantidade ÷ total de hoje. Compare com a de ontem."
+    solucao: grep -n -A11 'def subiram' ~/moldes.py
+    verificar: |
+      como_aluno python3 - <<'FIM'
+      exec(open("/opt/lab/t.py").read()); assert list(M.subiram(L("ontem"), L("hoje"))) == ["AVISO tempo esgotado no banco <IP> depois de <N> ms"]
+      o = ["a"] * 90 + ["b"] * 5 + ["c"] * 2 + ["d"] * 3; f = lambda h, **k: list(M.subiram(o, h, **k))
+      assert f(o * 5) == [] and f(["a"] * 50 + ["b"] * 20 + ["c"] * 30) == ["c", "b"] and f(["a"] * 20 + ["c"] * 9) == [] and f(["a"] * 20 + ["c"] * 9, minimo=5) == ["c"] and f(["a"] * 70 + ["n"] * 30) == [] and f(["a"] * 80 + ["b"] * 20, fator=5) == []
+      FIM
+  - titulo: O resumo do dia
+    enunciado: "`python3 ~/moldes.py ONTEM HOJE` imprime uma linha para cada achado, começando por `NOVO`, `SUBIU` ou `SUMIU`, seguida do molde."
+    dica: Chame as três funções e imprima o resultado de cada uma.
+    solucao: python3 ~/moldes.py ~/registros/ontem.log ~/registros/hoje.log
+    verificar: |
+      p="timeout 8 python3 -B $CASA/moldes.py"; a=$(como_aluno $p $CASA/registros/ontem.log $CASA/registros/hoje.log | cut -d' ' -f1-3 | sort | xargs); b=$(como_aluno $p $CASA/registros/hoje.log $CASA/registros/hoje.log) || exit 1
+      [ "$a" = "NOVO ERRO certificado SUBIU AVISO tempo SUMIU INFO backup" ] && [ -z "$b" ]

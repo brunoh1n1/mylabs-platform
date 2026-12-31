@@ -1,0 +1,18 @@
+cenas:
+  - titulo: Projeto final
+    fala: Você limpou alertas, achou anomalias, cruzou mudanças, resumiu registros e pôs limites em um agente. Agora junte tudo em uma central de incidentes.
+  - titulo: O que ela recebe
+    fala: Alertas repetidos, de vários serviços. O mapa de dependências. A lista de mudanças. E os registros de cada serviço. Tudo misturado, como na vida real.
+    pontos: ["Alertas", "Dependências", "Mudanças", "Registros"]
+  - titulo: O que ela entrega
+    fala: Uma página curta. Qual é a causa provável, quem foi afetado, o que mudou e qual mensagem prova isso. Quem está de plantão lê em trinta segundos.
+    fluxo: ["Junta", "Relaciona", "Prova", "Resume"]
+  - titulo: Funcionar em outro caso
+    fala: O corretor usa incidentes que você não viu. Se o seu programa só acerta o exemplo, ele decorou em vez de aprender. Teste com dados inventados por você.
+    pontos: ["Sem nomes fixos no código", "Sem mudança também é resposta", "Teste casos estranhos"]
+  - titulo: Não vaze nada
+    fala: O relatório vai para um canal que muita gente lê. E-mails e tokens que estavam nos registros não podem aparecer nele. Confira antes de enviar.
+    pontos: ["Limpe os exemplos", "Cite a fonte", "Diga o que não sabe"]
+  - titulo: Agora é com você
+    fala: São seis tarefas. Depois delas, a revisão final libera o seu certificado.
+    pontos: ["Uma parte por vez", "Teste cada uma", "Junte no fim"]

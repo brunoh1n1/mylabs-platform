@@ -1,0 +1,21 @@
+perguntas:
+  - pergunta: Loja, pagamentos e banco estão em alerta. A loja usa pagamentos, que usa o banco. Qual é a raiz provável?
+    opcoes: ["A loja", "O banco", "Pagamentos", "Os três"]
+    certa: 1
+    explicacao: É o único sem nenhuma dependência também em alerta.
+  - pergunta: Três serviços em alerta usam o mesmo serviço, que está sem alerta. O que pensar?
+    opcoes: ["Que ele está saudável", "Que os três têm defeitos diferentes", "Que ele pode ter caído a ponto de não emitir alerta", "Que o mapa está errado"]
+    certa: 2
+    explicacao: O silêncio também é um sinal.
+  - pergunta: Uma mudança foi feita dois minutos **depois** do primeiro alerta. Ela é suspeita?
+    opcoes: ["Não, e pode até ser a tentativa de correção", "Sim, é a principal", "Sim, se for no banco", "Só se for grande"]
+    certa: 0
+    explicacao: A causa vem antes do efeito.
+  - pergunta: A empresa faz 200 publicações por dia. O que isso significa para a correlação por tempo?
+    opcoes: ["Que ela é perfeita", "Que é preciso publicar menos", "Nada", "Que sempre haverá uma mudança recente, e é preciso filtrar pelo mapa"]
+    certa: 3
+    explicacao: Em qualquer janela de 30 minutos haverá cerca de quatro candidatas.
+  - pergunta: Qual é a forma mais rápida de confirmar uma suspeita durante o incidente?
+    opcoes: ["Escrever um relatório", "Desfazer a mudança e observar", "Esperar o dia seguinte", "Perguntar ao fornecedor"]
+    certa: 1
+    explicacao: Desfazer uma mudança inocente custa minutos. Manter a culpada custa muito mais.
