@@ -38,3 +38,6 @@
 		file_server
 	}
 }
+
+# Outros sites no mesmo servidor, se houver: monte arquivos .caddy nesta pasta.
+import /etc/caddy/sites/*.caddy
