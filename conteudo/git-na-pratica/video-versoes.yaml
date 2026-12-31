@@ -1,0 +1,22 @@
+cenas:
+  - titulo: Versões e publicação
+    fala: Qual versão está em produção? O que mudou desde a anterior? Neste módulo, você aprende a marcar versões e a organizar o caminho até a publicação.
+  - titulo: A tag é um marco
+    fala: O branch se move, a tag fica parada. Ela marca para sempre o commit que virou a versão. Prefira a tag anotada, que guarda quem marcou, quando e por quê.
+    terminal: |-
+      $ git tag -a v1.4.0 -m "Frete grátis e prazo na tela"
+      $ git push origin v1.4.0
+      $ git describe
+      v1.4.0-3-g9b03d7e
+  - titulo: Três números com significado
+    fala: No versionamento semântico, cada número faz uma promessa. O último é correção. O do meio é novidade que não quebra nada. O primeiro avisa que algo mudou de forma incompatível.
+    tabela: [["Mudança", "De 1.4.2 para"], ["correção", "1.4.3"], ["novidade compatível", "1.5.0"], ["quebra algo existente", "2.0.0"]]
+  - titulo: Escolha um fluxo simples
+    fala: Para a maioria das equipes, basta uma principal sempre pronta para publicar e branches curtos, que voltam para ela em poucos dias. Fluxos com muitos branches fixos só compensam quando há várias versões em suporte.
+    fluxo: ["Branch curto", "Revisão e testes", "`main`", "Tag", "Produção"]
+  - titulo: Correção urgente
+    fala: Produção quebrou, e a principal já tem novidades que não podem ir ainda. Crie um branch a partir da tag que está no ar, corrija, marque a nova versão e leve a correção de volta para a principal.
+    fluxo: ["Tag no ar", "Branch de correção", "Nova tag", "De volta à `main`"]
+  - titulo: Agora é com você
+    fala: No laboratório, você lança uma versão, atende a uma emergência e escreve a lista de novidades a partir do histórico.
+    pontos: ["Escolha o número certo", "Corrija a partir da tag", "Gere as novidades"]

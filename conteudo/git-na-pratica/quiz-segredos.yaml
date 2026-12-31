@@ -1,0 +1,21 @@
+perguntas:
+  - pergunta: Uma chave foi enviada a um repositório público. Qual a primeira ação?
+    opcoes: ["Tornar o repositório privado", "Reescrever o histórico", "Trocar a chave e desativar a antiga", "Apagar o arquivo"]
+    certa: 2
+    explicacao: É a única ação que elimina o risco. O resto vem depois.
+  - pergunta: Você acrescentou `.env` ao `.gitignore`, mas ele continua aparecendo como modificado. Por quê?
+    opcoes: ["Ele já estava registrado, e a regra não age sobre arquivos rastreados", "Faltou reiniciar o Git", "O nome começa com ponto", "O `.gitignore` está no lugar errado"]
+    certa: 0
+    explicacao: Use `git rm --cached .env` para tirá-lo do controle sem apagar da pasta.
+  - pergunta: Depois de limpar o histórico, uma colega usou o clone antigo e enviou. O que acontece?
+    opcoes: ["Nada", "O servidor corrige", "Só o commit dela entra", "Os commits com o segredo voltam"]
+    certa: 3
+    explicacao: Por isso cada pessoa precisa clonar de novo depois da limpeza.
+  - pergunta: O que versionar para documentar as variáveis de ambiente?
+    opcoes: ["O `.env` criptografado com uma senha simples", "Um `.env.exemplo` sem valores verdadeiros", "O `.env` de desenvolvimento", "Nada"]
+    certa: 1
+    explicacao: Ele mostra do que o programa precisa, sem expor nada.
+  - pergunta: Em relação a uma chave fixa na pipeline, qual a vantagem do OIDC?
+    opcoes: ["Dispensa a pipeline", "A credencial é temporária e não fica guardada", "Funciona sem internet", "É mais rápido"]
+    certa: 1
+    explicacao: Sem segredo guardado, não há o que vazar, e o que for capturado expira logo.

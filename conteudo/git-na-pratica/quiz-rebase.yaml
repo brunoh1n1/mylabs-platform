@@ -1,0 +1,21 @@
+perguntas:
+  - pergunta: Qual é a regra de ouro do rebase?
+    opcoes: ["Fazer sempre às sextas", "Não refazer commits que outras pessoas já usam", "Usar só na `main`", "Nunca usar"]
+    certa: 1
+    explicacao: Os commits refeitos são outros, e quem se baseou nos antigos fica com uma história divergente.
+  - pergunta: No rebase interativo, o que faz `fixup`?
+    opcoes: ["Junta ao commit anterior e descarta a mensagem", "Corrige erros do código", "Apaga o commit e a mudança", "Muda o autor"]
+    certa: 0
+    explicacao: O `squash` faz o mesmo, mas une as duas mensagens.
+  - pergunta: Por que preferir `--force-with-lease` a `--force`?
+    opcoes: ["É mais rápido", "Funciona sem senha", "Evita sobrescrever commits que você ainda não viu", "Cria um backup"]
+    certa: 2
+    explicacao: Ele só sobrescreve se o servidor estiver no estado que você conhece.
+  - pergunta: Uma correção está na `main` e precisa ir para a `versao-1`, sem o restante. O que usar?
+    opcoes: ["`git merge main`", "`git rebase main`", "`git reset main`", "`git cherry-pick`"]
+    certa: 3
+    explicacao: Ele copia apenas o commit escolhido.
+  - pergunta: Como ter certeza de que a arrumação do histórico não alterou o código?
+    opcoes: ["Contar os commits", "Marcar um branch antes e comparar com `git diff` depois", "Ler o reflog", "Não há como"]
+    certa: 1
+    explicacao: Se o `diff` sai vazio, o conteúdo final é idêntico.

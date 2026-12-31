@@ -1,0 +1,21 @@
+perguntas:
+  - pergunta: Um commit com defeito já foi enviado para a `main` da equipe. Como desfazer?
+    opcoes: ["`git reset --hard HEAD~1`", "`git revert CÓDIGO`", "Apagar a pasta `.git`", "`git commit --amend`"]
+    certa: 1
+    explicacao: O `revert` acrescenta a mudança contrária, sem reescrever o que os outros já têm.
+  - pergunta: Qual destes pode apagar trabalho que não volta?
+    opcoes: ["`git restore ARQUIVO` com edições não registradas", "`git reset --soft HEAD~1`", "`git branch -D antigo`", "`git revert HEAD`"]
+    certa: 0
+    explicacao: O que nunca entrou em um commit nem na preparação não tem cópia no Git.
+  - pergunta: Você rodou `git reset --hard HEAD~3` e se arrependeu. Qual o caminho?
+    opcoes: ["Não há como voltar", "`git pull`", "`git reflog`, achar o ponto anterior e voltar a ele", "`git stash pop`"]
+    certa: 2
+    explicacao: Os commits continuam guardados, e o reflog mostra onde você estava.
+  - pergunta: O `git stash` não guardou um arquivo novo. Por quê?
+    opcoes: ["O arquivo é grande", "Arquivos não rastreados exigem o `-u`", "Está no `.gitignore`", "O stash só guarda commits"]
+    certa: 1
+    explicacao: Por padrão, a gaveta só recebe arquivos que o Git já conhece.
+  - pergunta: Apagar um branch com `git branch -D` apaga os commits dele na hora?
+    opcoes: ["Sim, sempre", "Sim, se não houve push", "Só os três últimos", "Não, remove só o nome"]
+    certa: 3
+    explicacao: Os commits continuam no repositório por um tempo e podem ser achados pelo reflog.

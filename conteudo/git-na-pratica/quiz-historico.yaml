@@ -1,0 +1,21 @@
+perguntas:
+  - pergunta: Qual é a melhor mensagem de commit?
+    opcoes: ["ajustes finais", "Altera a linha 40 de frete.py", "Evita frete negativo quando há cupom", "commit de sexta"]
+    certa: 2
+    explicacao: Ela diz o efeito da mudança. Qual linha mudou, o próprio Git mostra.
+  - pergunta: Como descobrir quando o texto `TAXA_FIXA` foi removido do projeto?
+    opcoes: ["`git log -S TAXA_FIXA`", "`git status`", "`git blame TAXA_FIXA`", "`grep -r TAXA_FIXA .`"]
+    certa: 0
+    explicacao: O `-S` procura commits em que a quantidade de ocorrências mudou. O `grep` só vê a versão atual.
+  - pergunta: O que `git log v1.0..v2.0` mostra?
+    opcoes: ["As diferenças de conteúdo", "Commits que estão na v2.0 e não na v1.0", "Commits comuns às duas", "Só as tags"]
+    certa: 1
+    explicacao: É a lista de tudo o que entrou entre as duas versões.
+  - pergunta: Para que serve `git add -p`?
+    opcoes: ["Adicionar todos os arquivos", "Enviar ao servidor", "Escolher, trecho por trecho, o que entra no commit", "Pular a mensagem"]
+    certa: 2
+    explicacao: Ele permite separar em commits diferentes as mudanças feitas no mesmo arquivo.
+  - pergunta: O `git blame` aponta um commit que só trocou espaços. O que ajuda?
+    opcoes: ["`git blame -w`", "`git reset`", "`git log -1`", "Desistir"]
+    certa: 0
+    explicacao: O `-w` ignora mudanças de espaço e mostra quem realmente escreveu a linha.

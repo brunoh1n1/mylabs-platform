@@ -1,0 +1,66 @@
+minutos: 45
+texto: |
+  Você herdou o repositório `~/entregas` (empresa fictícia **Rota Certa**). O servidor da equipe é `/srv/equipe/entregas.git`. A situação:
+
+  - alguém fez commits direto na `main` local que deveriam estar em um branch;
+  - o branch `rastreio`, já revisado, precisa entrar, e há conflito;
+  - um commit já enviado quebrou o cálculo de prazo.
+
+  Não há roteiro. Observe primeiro com `git log --oneline --graph --all`.
+preparar: |
+  mkdir -p /srv/equipe && git init -q --bare -b main /srv/equipe/entregas.git
+  git clone -q /srv/equipe/entregas.git entregas 2>/dev/null; cd entregas; git switch -qC main
+  git config user.name "Aluno" && git config user.email aluno@example.com
+  c() { git add -A; git commit -qm "$1"; }
+  printf 'STATUS = ["criado", "entregue"]\nEMPRESA = "Rota"\n' > entregas.py; printf 'def prazo(km):\n    return 1 + km // 400\n' > prazo.py; c "Cria o controle de entregas"
+  echo '# Entregas' > README.md; c "Cria o README"
+  git push -q origin main
+  git switch -qc rastreio
+  sed -i 's/STATUS = .*/STATUS = ["criado", "em rota", "entregue"]/' entregas.py; c "Mostra quando está em rota"
+  git push -q -u origin rastreio; git switch -q main
+  sed -i 's/STATUS = .*/STATUS = ["criado", "entregue", "devolvido"]/' entregas.py; c "Registra devoluções"
+  printf 'def prazo(km):\n    return km // 400\n' > prazo.py; c "Simplifica o prazo"
+  sed -i 's/"Rota"/"Rota Certa"/' entregas.py; c "Corrige o nome da empresa"
+  git push -q origin main; mkdir -p /opt/lab; git rev-parse main > /opt/lab/pub
+  echo 'def mapa(): return "rascunho"' > mapa.py; c "Começa o mapa"
+  echo 'def rota(): return "rascunho"' >> mapa.py; c "Continua o mapa"
+  chown -R aluno:aluno /srv/equipe /home/aluno/entregas
+tarefas:
+  - titulo: Mova o trabalho para o lugar certo
+    enunciado: Os dois commits do mapa ainda não foram enviados. Eles devem ficar no branch `mapa`, e não na `main`. O branch deve ser enviado ao servidor.
+    dica: Crie o branch `mapa` onde você está, volte a `main` para `origin/main` e envie o `mapa`.
+    solucao: cd ~/entregas && git branch mapa && git reset --hard origin/main && git push -u origin mapa
+    verificar: |
+      s="git -c safe.directory=* -C /srv/equipe/entregas.git"; g="como_aluno git -C $CASA/entregas"
+      $s show mapa:mapa.py | grep -q 'def rota' && ! $g cat-file -e main:mapa.py
+  - titulo: Desfaça a quebra
+    enunciado: O commit "Simplifica o prazo" já foi enviado e fez entregas próximas terem prazo zero. Desfaça só ele, sem reescrever o histórico.
+    dica: Commit enviado se desfaz com `revert`.
+    solucao: cd ~/entregas && git switch main && git revert --no-edit $(git log --format=%h --grep='^Simplifica o prazo')
+    verificar: |
+      g="como_aluno git -C $CASA/entregas"
+      $g show main:prazo.py | grep -q 'return 1 + km' && $g merge-base --is-ancestor $(cat /opt/lab/pub) main
+  - titulo: Junte o rastreio
+    enunciado: "Traga `rastreio` para a `main`. A lista final deve ter as duas mudanças, nesta ordem: `criado`, `em rota`, `entregue`, `devolvido`. O nome da empresa corrigido permanece."
+    dica: Resolva o conflito em `entregas.py`, apague as marcas, faça `git add` e `git commit`.
+    solucao: |
+      cd ~/entregas && git merge rastreio || true
+      printf 'STATUS = ["criado", "em rota", "entregue", "devolvido"]\nEMPRESA = "Rota Certa"\n' > entregas.py
+      git add entregas.py && git commit -m "Junta o rastreio com as devoluções"
+    verificar: |
+      g="como_aluno git -C $CASA/entregas"; $g merge-base --is-ancestor rastreio main || exit 1
+      t=$(mktemp -d); $g show main:entregas.py > $t/e.py; (cd $t && python3 -B -c 'import e; assert e.STATUS == ["criado", "em rota", "entregue", "devolvido"] and e.EMPRESA == "Rota Certa"'); r=$?; rm -rf $t; [ $r = 0 ]
+  - titulo: Lance a versão
+    enunciado: Marque o resultado com a tag anotada `v1.1.0` e envie ao servidor a `main` **e** a tag.
+    dica: O `git push` comum não envia tags.
+    solucao: cd ~/entregas && git tag -a v1.1.0 -m "Rastreio e devoluções" && git push origin main v1.1.0
+    verificar: |
+      s="git -c safe.directory=* -C /srv/equipe/entregas.git"
+      [ "$($s cat-file -t v1.1.0)" = tag ] && $s merge-base --is-ancestor v1.1.0^{commit} main && $s show v1.1.0:entregas.py | grep -q 'em rota' && $s show v1.1.0:prazo.py | grep -q '1 + km' && $s merge-base --is-ancestor $(cat /opt/lab/pub) main
+  - titulo: Atualize o branch do mapa
+    enunciado: O branch `mapa` é só seu. Refaça-o em cima da nova `main`, junte os dois commits em **um** chamado `Cria o mapa` e envie ao servidor sem usar `--force` puro.
+    dica: "`git rebase main`, depois `git reset --soft main`, `git commit` e `git push --force-with-lease`."
+    solucao: cd ~/entregas && git switch mapa && git rebase main && git reset --soft main && git commit -m "Cria o mapa" && git push --force-with-lease origin mapa
+    verificar: |
+      s="git -c safe.directory=* -C /srv/equipe/entregas.git"
+      [ "$($s log --format=%s main..mapa)" = "Cria o mapa" ] && $s merge-base --is-ancestor v1.1.0^{commit} mapa && $s show mapa:mapa.py | grep -q 'def rota'

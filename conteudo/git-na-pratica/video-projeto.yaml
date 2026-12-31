@@ -1,0 +1,21 @@
+cenas:
+  - titulo: Projeto final
+    fala: Você chegou ao último módulo. Agora, vai cuidar de um repositório que foi maltratado por um bom tempo, do diagnóstico até a versão publicada.
+  - titulo: Primeiro, entenda
+    fala: Antes de digitar qualquer comando que altere algo, veja a situação. Quais branches existem, o que falta juntar e se há algo pendente. Dois minutos de leitura evitam uma hora de conserto.
+    terminal: |-
+      $ git status
+      $ git log --oneline --graph --all
+      $ git branch -vv
+      $ git stash list
+  - titulo: Tenha uma saída
+    fala: Marque o ponto de partida com um branch de segurança. Se algo der errado, você volta em um comando. É o cinto de segurança do Git, e custa uma linha.
+    terminal: |-
+      $ git branch seguranca
+      $ git reset --hard seguranca
+  - titulo: Pergunte antes de reescrever
+    fala: A pergunta que decide quase tudo é uma só. Alguém mais já tem este commit? Se tem, acrescente. Se não tem, arrume à vontade.
+    tabela: [["Alguém já tem?", "Use"], ["sim", "`revert` e `merge`"], ["não", "`rebase`, `amend` e `reset`"]]
+  - titulo: Agora é com você
+    fala: São cinco missões, sem roteiro. Tudo o que elas pedem, você já praticou. Na sequência, a revisão final libera o seu certificado.
+    pontos: ["Leia o histórico primeiro", "Marque um ponto de volta", "Confira depois de cada passo"]

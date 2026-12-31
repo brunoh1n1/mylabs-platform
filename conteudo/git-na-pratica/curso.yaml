@@ -1,13 +1,95 @@
 titulo: Git na prática
-resumo: Do primeiro commit ao conflito resolvido, entendendo o que o Git guarda em cada passo.
+resumo: Do primeiro commit ao repositório resgatado. Histórico, desfazer, branches, rebase, equipe, versões, bisect e segredos, sempre em repositórios de verdade.
 area: DevOps
 nivel: iniciante
 ordem: 2
 modulos:
-  - slug: base
-    titulo: Base
+  - slug: fundamentos
+    titulo: Como o Git pensa
+    resumo: Entenda o que é guardado a cada passo e crie o seu primeiro repositório.
     aulas:
-      - {slug: como-o-git-pensa, titulo: Como o Git pensa, tipo: leitura}
+      - {slug: video-fundamentos, titulo: Como o Git pensa, tipo: video}
+      - {slug: como-o-git-pensa, titulo: Os três lugares, tipo: leitura}
+      - {slug: por-dentro-do-repositorio, titulo: Por dentro do repositório, tipo: leitura}
       - {slug: primeiro-repositorio, titulo: "Lab: primeiro repositório", tipo: lab}
+      - {slug: quiz-fundamentos, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: historico
+    titulo: Histórico que ajuda
+    resumo: Escreva commits que explicam o porquê e encontre respostas no passado.
+    aulas:
+      - {slug: video-historico, titulo: Um histórico que conta a história, tipo: video}
+      - {slug: commits-que-ajudam, titulo: Commits que ajudam, tipo: leitura}
+      - {slug: investigar-o-passado, titulo: Investigar o passado, tipo: leitura}
+      - {slug: leia-o-historico, titulo: "Lab: leia o histórico", tipo: lab}
+      - {slug: quiz-historico, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: desfazer
+    titulo: Desfazer sem medo
+    resumo: Escolha o comando certo para cada erro e resgate o que parecia perdido.
+    aulas:
+      - {slug: video-desfazer, titulo: Desfazer sem medo, tipo: video}
+      - {slug: desfazer-sem-medo, titulo: Qual comando desfaz o quê, tipo: leitura}
+      - {slug: guardar-e-resgatar, titulo: Guardar e resgatar, tipo: leitura}
+      - {slug: desfaca-sem-medo, titulo: "Lab: conserte os acidentes", tipo: lab}
+      - {slug: quiz-desfazer, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: branches
+    titulo: Branches e conflitos
+    resumo: Trabalhe em paralelo e resolva conflitos respeitando as duas intenções.
+    aulas:
+      - {slug: video-branches, titulo: Trabalhar em paralelo, tipo: video}
+      - {slug: branches-e-merge, titulo: Branches e merge, tipo: leitura}
+      - {slug: resolver-conflitos, titulo: Resolver conflitos, tipo: leitura}
       - {slug: resolva-o-conflito, titulo: "Lab: resolva o conflito", tipo: lab}
-      - {slug: revisao, titulo: Revisão, tipo: quiz}
+      - {slug: quiz-branches, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: rebase
+    titulo: Rebase e histórico limpo
+    resumo: Arrume os seus commits antes de compartilhar, sem atrapalhar ninguém.
+    aulas:
+      - {slug: video-rebase, titulo: Um histórico limpo, tipo: video}
+      - {slug: rebase-na-medida, titulo: Rebase na medida, tipo: leitura}
+      - {slug: rebase-interativo, titulo: Rebase interativo, tipo: leitura}
+      - {slug: historico-limpo, titulo: "Lab: histórico limpo", tipo: lab}
+      - {slug: quiz-rebase, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: remotos
+    titulo: Trabalho em equipe
+    resumo: Sincronize com o servidor, revise código e envie sem atropelar os outros.
+    aulas:
+      - {slug: video-remotos, titulo: Trabalhar com a equipe, tipo: video}
+      - {slug: remotos-e-sincronia, titulo: Remotos e sincronia, tipo: leitura}
+      - {slug: a-revisao-de-codigo, titulo: A revisão de código, tipo: leitura}
+      - {slug: equipe-remota, titulo: "Lab: equipe remota", tipo: lab}
+      - {slug: quiz-remotos, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: versoes
+    titulo: Versões e publicação
+    resumo: Marque versões com significado e atenda a uma emergência em produção.
+    aulas:
+      - {slug: video-versoes, titulo: Versões e publicação, tipo: video}
+      - {slug: tags-e-versoes, titulo: Tags e versões, tipo: leitura}
+      - {slug: fluxos-de-trabalho, titulo: Fluxos de trabalho, tipo: leitura}
+      - {slug: lance-uma-versao, titulo: "Lab: lance uma versão", tipo: lab}
+      - {slug: quiz-versoes, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: investigar
+    titulo: Investigar e prevenir
+    resumo: Encontre o commit que causou o defeito e impeça que ele volte.
+    aulas:
+      - {slug: video-investigar, titulo: Ache o commit culpado, tipo: video}
+      - {slug: bisect, titulo: Busca com bisect, tipo: leitura}
+      - {slug: hooks, titulo: Verificações automáticas com hooks, tipo: leitura}
+      - {slug: ache-o-commit, titulo: "Lab: ache o commit", tipo: lab}
+      - {slug: quiz-investigar, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: segredos
+    titulo: Segredos fora do Git
+    resumo: Reaja a um vazamento na ordem certa e limpe o histórico de verdade.
+    aulas:
+      - {slug: video-segredos, titulo: Segredos fora do histórico, tipo: video}
+      - {slug: segredos-no-git, titulo: Segredos no Git, tipo: leitura}
+      - {slug: limpar-o-historico, titulo: Limpar o histórico, tipo: leitura}
+      - {slug: segredo-no-historico, titulo: "Lab: segredo no histórico", tipo: lab}
+      - {slug: quiz-segredos, titulo: Confira o que aprendeu, tipo: quiz}
+  - slug: projeto
+    titulo: Projeto final
+    resumo: Assuma um repositório maltratado e leve-o até a versão publicada.
+    aulas:
+      - {slug: video-projeto, titulo: Projeto final, tipo: video}
+      - {slug: roteiro-de-sobrevivencia, titulo: Roteiro de sobrevivência, tipo: leitura}
+      - {slug: repositorio-resgatado, titulo: "Projeto: repositório resgatado", tipo: lab}
+      - {slug: revisao, titulo: Revisão final, tipo: quiz}

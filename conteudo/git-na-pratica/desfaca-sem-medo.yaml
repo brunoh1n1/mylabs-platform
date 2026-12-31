@@ -1,0 +1,49 @@
+texto: |
+  O repositório `~/api` passou por um dia ruim. Cada tarefa é um acidente diferente, e todos têm conserto. Resolva **na ordem**.
+
+  A `main` já foi enviada para a equipe. Por isso, nada de reescrever os commits que existem nela.
+preparar: |
+  mkdir api && cd api && git init -q -b main
+  git config user.name "Aluno" && git config user.email aluno@example.com; git config advice.detachedHead false
+  c() { git add -A; git commit -qm "$1"; }
+  printf 'TEMPO = 30\nTENTATIVAS = 3\n' > config.py; echo 'def ping(): return "ok"' > api.py; c "Cria a API"
+  printf 'def prazo(d):\n    return d + 2\n' > prazo.py; c "Calcula o prazo"
+  sed -i 's/TENTATIVAS = 3/TENTATIVAS = 0/' config.py; c "Desliga as tentativas"
+  echo 'def versao(): return "1.4"' >> api.py; c "Informa a versão"
+  git switch -qc relatorio
+  echo 'def relatorio(): return "vendas"' > relatorio.py; c "Cria o relatório"
+  echo 'def exportar(): return "csv"' >> relatorio.py; c "Exporta o relatório em CSV"
+  git switch -q main && git branch -qD relatorio
+  mkdir -p /opt/lab && git rev-parse main > /opt/lab/main
+  printf 'isto não devia estar aqui\n' > api.py; echo 'rascunho' > notas.txt; git add notas.txt
+  chown -R aluno:aluno /home/aluno/api
+tarefas:
+  - titulo: Descarte a edição errada
+    enunciado: Alguém sobrescreveu `api.py`. Volte à versão do último commit.
+    dica: "`git restore ARQUIVO` descarta o que não foi registrado."
+    solucao: cd ~/api && git restore api.py
+    verificar: 'grep -q "def versao" $CASA/api/api.py && ! grep -q "devia" $CASA/api/api.py'
+  - titulo: Tire da preparação
+    enunciado: O `notas.txt` foi preparado por engano. Tire-o da área de preparação **sem apagar** o arquivo.
+    dica: A opção é `--staged`.
+    solucao: cd ~/api && git restore --staged notas.txt
+    verificar: '[ -f $CASA/api/notas.txt ] && [ -z "$(como_aluno git -C $CASA/api ls-files notas.txt)" ] && [ -z "$(como_aluno git -C $CASA/api log --all --format=%h -- notas.txt)" ]'
+  - titulo: Reverta o que já foi enviado
+    enunciado: O commit "Desliga as tentativas" causou o incidente. Desfaça só ele, com um commit novo, mantendo todo o histórico.
+    dica: Ache o código com `git log --oneline` e use `git revert --no-edit CÓDIGO`.
+    solucao: cd ~/api && git revert --no-edit $(git log --format=%h --grep='Desliga as tentativas')
+    verificar: |
+      g="como_aluno git -C $CASA/api"
+      $g show main:config.py | grep -q 'TENTATIVAS = 3' && $g merge-base --is-ancestor $(cat /opt/lab/main) main && $g show main:api.py | grep -q versao
+  - titulo: Ressuscite o branch
+    enunciado: O branch `relatorio` foi apagado com dois commits que não estavam em outro lugar. Traga-o de volta com o mesmo nome.
+    dica: "`git reflog` guarda os commits feitos nele. Procure \"Exporta o relatório\" e use `git branch relatorio CÓDIGO`."
+    solucao: cd ~/api && git branch relatorio $(git reflog --format='%h %gs' | grep 'Exporta o relat' | head -1 | cut -d' ' -f1)
+    verificar: 'como_aluno git -C $CASA/api show relatorio:relatorio.py | grep -q exportar && [ "$(como_aluno git -C $CASA/api rev-list --count $(cat /opt/lab/main)..relatorio)" = 2 ]'
+  - titulo: Guarde na gaveta
+    enunciado: Acrescente a linha `# em estudo` ao fim de `prazo.py`, mas **não** faça commit. Guarde essa mudança com `git stash`, com a descrição `estudo do prazo`, e deixe `prazo.py` limpo.
+    dica: "`git stash push -m \"descrição\"`"
+    solucao: 'cd ~/api && echo "# em estudo" >> prazo.py && git stash push -m "estudo do prazo"'
+    verificar: |
+      g="como_aluno git -C $CASA/api"
+      $g stash list | grep -q 'estudo do prazo' && $g stash show -p | grep -q '^+# em estudo' && $g diff --quiet HEAD -- prazo.py

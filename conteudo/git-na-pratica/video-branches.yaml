@@ -1,0 +1,29 @@
+cenas:
+  - titulo: Trabalhar em paralelo
+    fala: Cada pessoa mexe em uma parte, e no fim tudo precisa se encontrar. Neste módulo, você entende os branches e resolve conflitos com tranquilidade.
+  - titulo: Um branch é um marcador
+    fala: Criar um branch não copia nada. É só um nome apontando para um commit. Por isso é instantâneo, e você pode criar um para cada tarefa, por menor que seja.
+    terminal: |-
+      $ git switch -c ajuste-frete
+      Switched to a new branch 'ajuste-frete'
+      $ git commit -am "Corrige o frete"
+      $ git switch main
+      $ git merge ajuste-frete
+      Fast-forward
+  - titulo: Dois tipos de merge
+    fala: Se a principal não andou, o Git só avança o marcador. Se os dois lados andaram, ele cria um commit que une as duas histórias, com dois pais.
+    tabela: [["Situação", "Resultado"], ["só um lado andou", "avança o marcador"], ["os dois lados andaram", "commit de merge"]]
+  - titulo: O conflito não é um erro
+    fala: O conflito aparece quando os dois lados mudaram o mesmo trecho. O Git não sabe qual intenção vale, e pergunta a você. Entre as marcas estão as duas versões.
+    codigo: |-
+      <<<<<<< HEAD
+      cafe-especial=20
+      =======
+      cafe=15
+      >>>>>>> promocao
+  - titulo: Pergunte pela intenção
+    fala: Não escolha um lado no automático. Descubra o que cada pessoa queria. Muitas vezes, a resposta certa é uma terceira versão, que respeita as duas intenções.
+    pontos: ["O que cada lado queria?", "Escreva o resultado correto", "Apague as marcas e teste"]
+  - titulo: Agora é com você
+    fala: No laboratório, duas pessoas mudaram a mesma linha, e as duas tinham razão. Junte o trabalho sem perder nada.
+    pontos: ["Faça o merge", "Resolva o conflito", "Conclua e marque a versão"]

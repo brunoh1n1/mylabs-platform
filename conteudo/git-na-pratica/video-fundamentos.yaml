@@ -1,0 +1,28 @@
+cenas:
+  - titulo: Como o Git pensa
+    fala: Boas-vindas ao curso de Git. Neste módulo, você vai entender o que ele guarda a cada passo. Com essa imagem na cabeça, os comandos deixam de ser mágica.
+  - titulo: O problema das cópias
+    fala: Sem controle de versão, a pasta do projeto vira uma coleção de cópias. Final, final dois, agora vai. Ninguém sabe o que mudou, quem mudou nem por quê. O Git responde a essas três perguntas.
+    pontos: ["`projeto-final.zip`", "`projeto-final-2.zip`", "`projeto-final-AGORA-VAI.zip`"]
+  - titulo: Três lugares
+    fala: Seu arquivo passa por três lugares. A pasta de trabalho, onde você edita. A área de preparação, onde você escolhe o que entra. E o histórico, onde ficam as fotos já tiradas.
+    fluxo: ["Pasta de trabalho", "`git add`", "Preparação", "`git commit`", "Histórico"]
+  - titulo: O ciclo de todo dia
+    fala: O status mostra a situação e quase sempre sugere o próximo comando. Você prepara o que quer, faz o commit com uma mensagem clara e segue trabalhando.
+    terminal: |-
+      $ git status --short
+       M frete.py
+      ?? notas.txt
+      $ git add frete.py
+      $ git commit -m "Corrige arredondamento do frete"
+      [main 4f2a91c] Corrige arredondamento do frete
+  - titulo: O que não entra
+    fala: Senhas, chaves e arquivos gerados ficam fora desde o primeiro dia. Liste tudo no arquivo git ignore antes do primeiro commit, porque o histórico não esquece.
+    codigo: |-
+      # .gitignore
+      .env
+      *.pem
+      node_modules/
+  - titulo: Agora é com você
+    fala: No laboratório, você vai transformar uma pasta comum em um repositório, deixando de fora uma senha que está lá dentro.
+    pontos: ["Crie o repositório", "Ignore o segredo", "Faça o primeiro commit"]

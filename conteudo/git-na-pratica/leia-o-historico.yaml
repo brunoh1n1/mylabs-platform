@@ -1,0 +1,58 @@
+texto: |
+  O projeto `~/loja` tem um ano de história. Alguém apagou um arquivo, uma regra mudou sem aviso, e a equipe quer respostas. Grave cada uma no arquivo pedido.
+
+  Comece com `cd ~/loja && git log --oneline | head`
+preparar: |
+  mkdir loja && cd loja && git init -q -b main
+  git config user.name "Sistema" && git config user.email sistema@example.com
+  faz() { d=$1; a=$2; shift 2; git add -A; GIT_AUTHOR_DATE="$d 10:00:00 -0300" GIT_COMMITTER_DATE="$d 10:00:00 -0300" git commit -q --author="$a <${a,,}@example.com>" -m "$*"; }
+  printf 'FRETE = 15\nLIMITE = 5\n' > regras.py; echo '# Loja' > README.md; faz 2025-02-03 Ana "Cria as regras da loja"
+  printf 'def total(v):\n    return sum(v)\n' > carrinho.py; faz 2025-02-17 Bia "Soma o carrinho"
+  printf 'cupom,valor\nVERAO,10\nNATAL,20\n' > cupons.csv; faz 2025-03-05 Caio "Cria a tabela de cupons"
+  git tag v1.0
+  for i in $(seq 1 9); do echo "- nota $i" >> README.md; faz 2025-04-$(printf %02d $((i * 3))) Ana "Atualiza o README ($i)"; done
+  sed -i 's/FRETE = 15/FRETE = 19/' regras.py; faz 2025-06-11 Caio "Ajustes"
+  printf 'def total(v):\n    return round(sum(v), 2)\n' > carrinho.py; faz 2025-07-01 Bia "Arredonda o total em duas casas"
+  git rm -q cupons.csv; echo '- limpeza' >> README.md; faz 2025-08-20 Ana "Remove arquivos sem uso"
+  echo 'def vazio(v): return not v' >> carrinho.py; faz 2025-09-09 Bia "Detecta carrinho vazio"
+  git tag v2.0
+  chown -R aluno:aluno /home/aluno/loja
+tarefas:
+  - titulo: Quem mais contribuiu?
+    enunciado: Grave em `~/autor.txt` o nome de quem tem **mais commits** no projeto.
+    dica: "`git shortlog -sn HEAD` conta commits por pessoa."
+    solucao: cd ~/loja && git shortlog -sn HEAD | head -1 | cut -f2 > ~/autor.txt
+    verificar: '[ "$(tr -d "[:space:]" < $CASA/autor.txt)" = Ana ]'
+  - titulo: Quando o frete mudou?
+    enunciado: O frete era 15 e hoje é 19. Grave em `~/frete.txt` o identificador do commit que fez a mudança.
+    dica: "`git log -S 'FRETE = 19' --oneline` ou `git blame regras.py`."
+    solucao: cd ~/loja && git log -S 'FRETE = 19' --format=%h > ~/frete.txt
+    verificar: |
+      g="como_aluno git -C $CASA/loja"; c=$($g log --format=%H --grep='^Ajustes$')
+      r=$($g rev-parse --verify "$(tr -d '[:space:]' < $CASA/frete.txt)^{commit}") && [ "$r" = "$c" ]
+  - titulo: O que entrou na versão 2?
+    enunciado: Grave em `~/novidades.txt` os títulos dos commits de **Bia** que estão na `v2.0` e não estavam na `v1.0`, um por linha.
+    dica: "`git log v1.0..v2.0 --author=Bia --format=%s`"
+    solucao: cd ~/loja && git log v1.0..v2.0 --author=Bia --format=%s > ~/novidades.txt
+    verificar: '[ "$(grep . $CASA/novidades.txt | sort)" = "$(printf "Arredonda o total em duas casas\nDetecta carrinho vazio")" ]'
+  - titulo: Recupere o arquivo apagado
+    enunciado: A tabela `cupons.csv` ainda era usada. Traga-a de volta com o conteúdo original e registre em um commit.
+    dica: Ache quem apagou com `git log --diff-filter=D -- cupons.csv` e restaure a partir do commit anterior, com `~1`.
+    solucao: |
+      cd ~/loja && c=$(git log --diff-filter=D --format=%h -- cupons.csv)
+      git restore --source=$c~1 cupons.csv && git add cupons.csv && git commit -m "Recupera a tabela de cupons"
+    verificar: |
+      g="como_aluno git -C $CASA/loja"
+      [ "$($g show main:cupons.csv)" = "$($g show v1.0:cupons.csv)" ] && [ -n "$($g show v1.0:cupons.csv)" ]
+  - titulo: Separe em dois commits
+    enunciado: "Mude o `LIMITE` para `8` em `regras.py` e acrescente `Contato: loja@example.com` ao fim do `README.md`. Registre em **dois commits**, um por arquivo, com títulos de 10 a 60 caracteres."
+    dica: Use `git add` com um arquivo de cada vez.
+    solucao: |
+      cd ~/loja && sed -i 's/LIMITE = 5/LIMITE = 8/' regras.py && echo 'Contato: loja@example.com' >> README.md
+      git add regras.py && git commit -m "Aumenta o limite de itens para 8"
+      git add README.md && git commit -m "Informa o contato da loja"
+    verificar: |
+      g="como_aluno git -C $CASA/loja"; $g show main:regras.py | grep -q 'LIMITE = 8' && $g show main:README.md | grep -q 'loja@example.com' || exit 1
+      r=$($g log -S'LIMITE = 8' --format=%H -- regras.py | tail -1); m=$($g log -S'loja@example.com' --format=%H -- README.md | tail -1)
+      [ "$r" != "$m" ] || exit 1
+      for c in $r $m; do [ "$($g show --name-only --format= $c | grep -c .)" = 1 ] && t=$($g log -1 --format=%s $c) && [ ${#t} -ge 10 ] && [ ${#t} -le 60 ] || exit 1; done

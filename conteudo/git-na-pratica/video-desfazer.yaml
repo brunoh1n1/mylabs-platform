@@ -1,0 +1,24 @@
+cenas:
+  - titulo: Desfazer sem medo
+    fala: Errar no Git assusta porque existem vários comandos para desfazer. Neste módulo, você vai saber qual usar em cada caso e descobrir que quase nada se perde.
+  - titulo: Onde está o erro?
+    fala: A escolha depende de uma pergunta. Onde está o que você quer desfazer? Na pasta, na preparação, em um commit só seu ou em um commit que os outros já receberam?
+    tabela: [["Onde está", "Comando"], ["na pasta", "`git restore arquivo`"], ["na preparação", "`git restore --staged arquivo`"], ["commit só seu", "`git reset`"], ["commit já enviado", "`git revert`"]]
+  - titulo: Reset move, revert responde
+    fala: O reset volta o branch no tempo, como se o commit não existisse. O revert cria um commit novo, com a mudança contrária. Se alguém já recebeu o commit, use sempre o revert.
+    pontos: ["`reset` reescreve a história", "`revert` acrescenta à história", "Já enviou? Use `revert`"]
+  - titulo: Os três resets
+    fala: O soft desfaz só o commit e deixa tudo preparado. O padrão desfaz também a preparação. Já o hard apaga as mudanças da sua pasta. É o único que destrói trabalho, então confira antes.
+    tabela: [["Opção", "Commit", "Preparação", "Pasta"], ["`--soft`", "desfaz", "mantém", "mantém"], ["padrão", "desfaz", "desfaz", "mantém"], ["`--hard`", "desfaz", "desfaz", "**apaga**"]]
+  - titulo: A caixa-preta
+    fala: O Git anota cada movimento do seu repositório no reflog. Apagou um commit por engano? Ele ainda está lá, em geral por semanas. Ache o código e traga de volta.
+    terminal: |-
+      $ git reset --hard HEAD~2
+      $ git reflog -2
+      1c9d4aa HEAD@{0}: reset: moving to HEAD~2
+      a81f3c2 HEAD@{1}: commit: Limita o upload
+      $ git reset --hard a81f3c2
+      HEAD is now at a81f3c2 Limita o upload
+  - titulo: Agora é com você
+    fala: O laboratório reúne os acidentes mais comuns. Resolva cada um com o comando certo e perca o medo de vez.
+    pontos: ["Descarte uma edição", "Reverta um commit enviado", "Resgate um trabalho perdido"]

@@ -1,0 +1,21 @@
+perguntas:
+  - pergunta: Você editou dois arquivos e rodou `git add` em um deles. O que entra no próximo `git commit -m "..."`?
+    opcoes: ["Os dois arquivos", "Só o que passou pelo `git add`", "Nenhum", "Todos os arquivos da pasta"]
+    certa: 1
+    explicacao: O commit fotografa a área de preparação, e não a pasta de trabalho.
+  - pergunta: O que acontece ao usar `git commit --amend`?
+    opcoes: ["O commit é editado no lugar", "Um commit novo substitui o antigo, com outro identificador", "O histórico é apagado", "É criado um branch"]
+    certa: 1
+    explicacao: O identificador depende do conteúdo. Qualquer mudança gera outro commit.
+  - pergunta: O Git avisa que você está em "detached HEAD". O que isso significa?
+    opcoes: ["O repositório corrompeu", "Falta fazer push", "Você está em um commit sem passar por um branch", "O branch foi apagado"]
+    certa: 2
+    explicacao: Você está visitando um ponto do histórico. Para trabalhar a partir dele, crie um branch.
+  - pergunta: O que `HEAD~2` indica?
+    opcoes: ["Dois commits antes do atual", "O segundo branch", "Os dois últimos arquivos", "A versão 2"]
+    certa: 0
+    explicacao: O til conta quantos passos voltar a partir do ponto indicado.
+  - pergunta: Por que incluir `.env` no `.gitignore` antes do primeiro commit?
+    opcoes: ["Para o Git ficar mais rápido", "Porque depois de registrado ele fica no histórico, mesmo que seja apagado", "Porque o Git não aceita arquivos ocultos", "Para o arquivo ser criptografado"]
+    certa: 1
+    explicacao: O `.gitignore` não age sobre o que já foi registrado.

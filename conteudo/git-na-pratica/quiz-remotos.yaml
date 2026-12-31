@@ -1,0 +1,21 @@
+perguntas:
+  - pergunta: O que o `git fetch` altera nos seus arquivos?
+    opcoes: ["Nada, só atualiza as notícias do servidor", "Junta tudo ao seu branch", "Apaga mudanças locais", "Cria um commit"]
+    certa: 0
+    explicacao: Ele atualiza `origin/main` e os demais, sem tocar no seu trabalho.
+  - pergunta: "O push foi recusado com \"fetch first\". Qual o caminho correto?"
+    opcoes: ["`git push --force`", "Clonar de novo", "Buscar, juntar ou fazer rebase, testar e enviar", "Apagar o branch no servidor"]
+    certa: 2
+    explicacao: Há commits no servidor que você ainda não tem. Forçar apagaria o trabalho de outra pessoa.
+  - pergunta: "`git status -sb` mostra `[ahead 2, behind 1]`. O que isso quer dizer?"
+    opcoes: ["Faltam 2 para receber e 1 para enviar", "Você tem 2 commits para enviar e 1 para receber", "Há 3 conflitos", "O branch tem 3 commits"]
+    certa: 1
+    explicacao: Ahead é o que só você tem. Behind é o que só o servidor tem.
+  - pergunta: Qual destes pedidos de revisão tende a receber os melhores comentários?
+    opcoes: ["2.000 linhas sem descrição", "Um com o título \"ajustes\"", "Um que muda formatação e regra ao mesmo tempo", "100 linhas, com motivo e como testar"]
+    certa: 3
+    explicacao: Pequeno, com um assunto só e contexto, ele pode ser lido com atenção.
+  - pergunta: Por que não colocar o token no endereço do remoto?
+    opcoes: ["Porque fica em texto puro no `.git/config`", "Porque deixa o push lento", "Porque o Git recusa", "Porque o token muda sozinho"]
+    certa: 0
+    explicacao: Qualquer pessoa com acesso à pasta, ou à saída de `git remote -v`, veria o token.

@@ -1,0 +1,52 @@
+texto: |
+  O servidor da equipe, neste laboratório, é uma pasta: `/srv/equipe/loja.git`. Para o Git, funciona como qualquer remoto.
+
+  A Bia trabalha no mesmo projeto e já enviou um commit que você ainda não tem.
+preparar: |
+  mkdir -p /srv/equipe && cd /srv/equipe && git init -q --bare -b main loja.git
+  t=/opt/lab/semente; git clone -q loja.git $t 2>/dev/null; cd $t
+  git config user.name "Ana" && git config user.email ana@example.com; git switch -qC main
+  printf 'def preco(v):\n    return v\n' > preco.py; echo '# Loja' > README.md; git add -A; git commit -qm "Cria a loja"; git push -q origin main
+  git clone -q /srv/equipe/loja.git /home/aluno/loja
+  cd /home/aluno/loja && git config user.name "Aluno" && git config user.email aluno@example.com
+  echo 'def desconto(v): return v * 0.9' > desconto.py; git add -A; git commit -qm "Calcula o desconto"
+  cd $t && git config user.name "Bia" && git config user.email bia@example.com
+  echo 'def prazo(): return 5' > prazo.py; git add -A; git commit -qm "Informa o prazo"; git push -q origin main
+  git rev-parse HEAD > /opt/lab/bia
+  chown -R aluno:aluno /srv/equipe /home/aluno/loja
+tarefas:
+  - titulo: Descubra o que falta
+    enunciado: Seu repositório está em `~/loja`. Busque as novidades **sem juntar nada** e grave em `~/novidade.txt` o título do commit que está no servidor e você não tem.
+    dica: "`git fetch` e depois `git log --format=%s main..origin/main`."
+    solucao: cd ~/loja && git fetch && git log --format=%s main..origin/main > ~/novidade.txt
+    verificar: '[ "$(grep . $CASA/novidade.txt)" = "Informa o prazo" ]'
+  - titulo: Sincronize e envie
+    enunciado: Coloque o seu commit em cima do da Bia, sem commit de merge, e envie para a `main` do servidor. O trabalho dela não pode sumir.
+    dica: "`git rebase origin/main` e `git push`."
+    solucao: cd ~/loja && git fetch && git rebase origin/main && git push origin main
+    verificar: |
+      s="git -c safe.directory=* -C /srv/equipe/loja.git"
+      $s merge-base --is-ancestor $(cat /opt/lab/bia) main && c=$($s log main --format=%H -- desconto.py | tail -1) && [ "$($s rev-parse $c^)" = "$(cat /opt/lab/bia)" ]
+  - titulo: Abra um branch de trabalho
+    enunciado: Crie o branch `frete-gratis`, com um commit que adiciona `frete.py`, e envie-o. O branch local deve ficar ligado ao do servidor.
+    dica: "`git push -u origin frete-gratis` envia e faz a ligação."
+    solucao: |
+      cd ~/loja && git switch -c frete-gratis && echo 'def frete(v): return 0 if v > 200 else 15' > frete.py
+      git add frete.py && git commit -m "Libera frete grátis acima de 200" && git push -u origin frete-gratis
+    verificar: |
+      s="git -c safe.directory=* -C /srv/equipe/loja.git"; $s cat-file -e frete-gratis:frete.py || $s cat-file -e main:frete.py || exit 1
+      [ "$(como_aluno git -C $CASA/loja config branch.frete-gratis.merge)" = refs/heads/frete-gratis ] || $s cat-file -e main:frete.py
+  - titulo: Incorpore com registro
+    enunciado: Junte `frete-gratis` à `main` com um **commit de merge**, mesmo que desse para só avançar, e envie a `main`.
+    dica: "`git merge --no-ff`. Ele abre o editor para a mensagem. Use `-m` para informar direto."
+    solucao: cd ~/loja && git switch main && git merge --no-ff -m "Junta frete grátis" frete-gratis && git push origin main
+    verificar: |
+      s="git -c safe.directory=* -C /srv/equipe/loja.git"
+      [ "$($s rev-list --merges --count main)" = 1 ] && $s cat-file -e main:frete.py && $s merge-base --is-ancestor $(cat /opt/lab/bia) main
+  - titulo: Arrume a casa
+    enunciado: Apague o branch `frete-gratis` no servidor e na sua máquina.
+    dica: "`git push origin --delete NOME` e `git branch -d NOME`."
+    solucao: cd ~/loja && git push origin --delete frete-gratis && git branch -d frete-gratis
+    verificar: |
+      s="git -c safe.directory=* -C /srv/equipe/loja.git"; $s cat-file -e main:frete.py || exit 1
+      [ "$($s for-each-ref --format='%(refname:short)' refs/heads)" = main ] && [ "$(como_aluno git -C $CASA/loja for-each-ref --format='%(refname:short)' refs/heads)" = main ]

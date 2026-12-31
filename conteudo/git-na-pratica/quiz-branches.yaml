@@ -1,0 +1,21 @@
+perguntas:
+  - pergunta: Quando o merge é apenas um "fast-forward"?
+    opcoes: ["Quando não há testes", "Quando o branch de destino não andou desde a separação", "Quando há conflito", "Quando os dois lados mudaram"]
+    certa: 1
+    explicacao: Basta avançar o nome do branch, sem criar commit de merge.
+  - pergunta: "O original era `cafe=20`. Um lado tem `cafe-especial=20`, e o outro, `cafe=15`. Qual a resolução que respeita os dois?"
+    opcoes: ["`cafe-especial=20`", "`cafe=15`", "`cafe-especial=15`", "Manter as marcas"]
+    certa: 2
+    explicacao: Um lado mudou o nome e o outro mudou o preço. As duas mudanças devem valer.
+  - pergunta: No meio de um merge complicado, você quer voltar ao estado de antes. Qual comando?
+    opcoes: ["`git merge --abort`", "`rm -rf .git`", "`git push --force`", "`git stash`"]
+    certa: 0
+    explicacao: Ele cancela o merge em andamento e restaura o estado anterior.
+  - pergunta: O merge não teve conflito. O programa pode estar quebrado?
+    opcoes: ["Não, o Git garante", "Sim, porque o Git compara texto e não comportamento", "Só em Python", "Só com `--no-ff`"]
+    certa: 1
+    explicacao: Mudanças em arquivos diferentes podem ser incompatíveis. Rode os testes depois de juntar.
+  - pergunta: Por que evitar branches que duram meses?
+    opcoes: ["Ocupam muito disco", "O Git apaga branches antigos", "Não aceitam commits", "O conflito no fim cresce com a distância"]
+    certa: 3
+    explicacao: Quanto mais os dois lados andam separados, mais trechos em comum mudam.

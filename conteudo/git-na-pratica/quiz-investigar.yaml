@@ -1,0 +1,21 @@
+perguntas:
+  - pergunta: Há 500 commits entre a versão boa e a ruim. Quantos testes o bisect precisa, mais ou menos?
+    opcoes: ["500", "250", "50", "9"]
+    certa: 3
+    explicacao: Cada teste descarta metade. Nove passos cobrem 512 possibilidades.
+  - pergunta: O script do `git bisect run` saiu com 125. O que o Git entende?
+    opcoes: ["Commit bom", "Commit ruim", "Não dá para testar, pule", "Erro fatal"]
+    certa: 2
+    explicacao: Use quando o commit nem compila e não dá para avaliar o defeito.
+  - pergunta: Por que manter o script de teste fora do repositório durante o bisect?
+    opcoes: ["O Git troca os arquivos a cada passo, e o script mudaria junto", "O Git não executa arquivos versionados", "Para ficar mais rápido", "Por causa do `.gitignore`"]
+    certa: 0
+    explicacao: Em commits antigos, o script poderia nem existir.
+  - pergunta: Um hook local garante que nenhum segredo chega ao servidor?
+    opcoes: ["Sim, sempre", "Não, qualquer pessoa pode usar `--no-verify`", "Sim, se for `pre-push`", "Só no Linux"]
+    certa: 1
+    explicacao: O hook dá resposta rápida. A garantia precisa ficar no servidor.
+  - pergunta: O hook `pre-commit` deve examinar qual versão dos arquivos?
+    opcoes: ["A da pasta de trabalho", "A do último commit", "A que está na área de preparação", "A do servidor"]
+    certa: 2
+    explicacao: É ela que entra no commit, e pode ser diferente da que está na pasta.

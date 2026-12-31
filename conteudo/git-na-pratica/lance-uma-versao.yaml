@@ -1,0 +1,52 @@
+texto: |
+  A loja `~/loja` tem a versão `v1.0.0` no ar. A `main` já tem novidades. No meio do lançamento, aparece uma emergência em produção.
+preparar: |
+  mkdir loja && cd loja && git init -q -b main
+  git config user.name "Aluno" && git config user.email aluno@example.com
+  c() { git add -A; git commit -qm "$1"; }
+  echo 'def entrar(senha): return True' > login.py; echo '1.0.0' > VERSAO; c "feat: cria a loja"
+  git tag -a v1.0.0 -m "Primeira versão"
+  echo 'def frete(v): return 0 if v > 200 else 15' > frete.py; c "feat: frete grátis acima de 200"
+  echo 'def prazo(): return 5' > prazo.py; c "fix: corrige o prazo de entrega"
+  echo '# Loja' > README.md; c "docs: explica o projeto"
+  mkdir -p /opt/lab && git rev-parse main > /opt/lab/main; git rev-parse v1.0.0^{commit} > /opt/lab/v1
+  chown -R aluno:aluno /home/aluno/loja
+tarefas:
+  - titulo: Corrija a partir do que está no ar
+    enunciado: Em produção, o login aceita senha vazia. Crie o branch `correcao-login` a partir da `v1.0.0`, **sem** levar as novidades da `main`. Faça `login.py` conter `return len(senha) > 0` e registre em um commit.
+    dica: "`git switch -c correcao-login v1.0.0`"
+    solucao: |
+      cd ~/loja && git switch -c correcao-login v1.0.0
+      echo 'def entrar(senha): return len(senha) > 0' > login.py && git commit -am "fix: recusa senha vazia"
+    verificar: |
+      g="como_aluno git -C $CASA/loja"
+      $g show correcao-login:login.py | grep -q 'len(senha) > 0' && $g merge-base --is-ancestor $(cat /opt/lab/v1) correcao-login && ! $g cat-file -e correcao-login:frete.py
+  - titulo: Marque a versão de correção
+    enunciado: Crie uma tag **anotada** nesse commit, com o número que o versionamento semântico pede para uma correção.
+    dica: Só o último número muda. Use `-a` e `-m`.
+    solucao: cd ~/loja && git tag -a v1.0.1 -m "Recusa senha vazia" correcao-login
+    verificar: |
+      g="como_aluno git -C $CASA/loja"
+      [ "$($g cat-file -t v1.0.1)" = tag ] && $g show v1.0.1:login.py | grep -q 'len(senha)' && ! $g cat-file -e v1.0.1:frete.py
+  - titulo: Não deixe o defeito voltar
+    enunciado: Leve a correção para a `main`, que ainda tem o defeito. As novidades continuam lá.
+    dica: "`git switch main` e `git cherry-pick correcao-login`. Um merge também serve."
+    solucao: cd ~/loja && git switch main && git cherry-pick correcao-login
+    verificar: |
+      g="como_aluno git -C $CASA/loja"
+      $g show main:login.py | grep -q 'len(senha)' && $g cat-file -e main:frete.py && $g merge-base --is-ancestor $(cat /opt/lab/main) main
+  - titulo: Lance as novidades
+    enunciado: Na `main`, atualize o arquivo `VERSAO` com o próximo número, considerando que há uma **novidade compatível**. Registre em um commit e crie a tag anotada correspondente nele.
+    dica: Novidade compatível aumenta o número do meio e zera o último.
+    solucao: |
+      cd ~/loja && echo 1.1.0 > VERSAO && git commit -am "chore: versão 1.1.0" && git tag -a v1.1.0 -m "Frete grátis"
+    verificar: |
+      g="como_aluno git -C $CASA/loja"
+      [ "$($g cat-file -t v1.1.0)" = tag ] && [ "$($g show v1.1.0:VERSAO)" = 1.1.0 ] && $g cat-file -e v1.1.0:frete.py && $g show v1.1.0:login.py | grep -q 'len(senha)'
+  - titulo: Escreva as novidades
+    enunciado: Grave em `~/novidades.txt` os títulos dos commits entre `v1.0.0` e `v1.1.0` que começam com `feat:` ou `fix:`, um por linha.
+    dica: "`git log --format=%s v1.0.0..v1.1.0 | grep -E '^(feat|fix):'`"
+    solucao: cd ~/loja && git log --format=%s v1.0.0..v1.1.0 | grep -E '^(feat|fix):' > ~/novidades.txt
+    verificar: |
+      g="como_aluno git -C $CASA/loja"
+      diff <($g log --format=%s v1.0.0..v1.1.0 | grep -E '^(feat|fix):' | sort) <(grep . $CASA/novidades.txt | sort) && grep -q '^feat: frete' $CASA/novidades.txt

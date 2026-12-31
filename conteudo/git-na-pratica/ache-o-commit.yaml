@@ -1,0 +1,51 @@
+texto: |
+  O cálculo de `~/caixa` está errado: `total([10, 5])` deveria dar **15**. Na tag `v1.0` dava certo. De lá para cá foram 60 commits, muitos com a mesma mensagem.
+
+  Teste agora: `cd ~/caixa && python3 -c 'import caixa; print(caixa.total([10, 5]))'`
+preparar: |
+  mkdir caixa && cd caixa && git init -q -b main
+  git config user.name "Aluno" && git config user.email aluno@example.com; git config advice.detachedHead false
+  echo '__pycache__/' > .gitignore
+  modelo() { printf 'VERSAO = %s\n\ndef total(itens):\n    return %s\n' "$1" "$2" > caixa.py; }
+  modelo 0 'sum(itens)'; git add -A; git commit -qm "Cria o caixa"; git tag v1.0
+  for i in $(seq 1 60); do
+    if [ $i -lt 37 ]; then f='sum(itens)'; else f='sum(itens) - (len(itens) - 1)'; fi
+    modelo $i "$f"; git commit -qam "Ajusta o caixa"
+    [ $i = 37 ] && mkdir -p /opt/lab && git rev-parse HEAD > /opt/lab/ruim
+  done
+  chown -R aluno:aluno /home/aluno/caixa
+tarefas:
+  - titulo: Escreva o teste
+    enunciado: "Crie `~/testar.sh`, executável e **fora** do repositório. Rodando dentro de `~/caixa`, ele sai com 0 se `total([10, 5])` dá 15 e com 1 se não dá."
+    dica: "`python3 -c 'import caixa; assert caixa.total([10, 5]) == 15'` já sai com 1 quando falha. Acrescente `-B` para não criar cache."
+    solucao: |
+      printf '#!/bin/bash\npython3 -B -c "import caixa; assert caixa.total([10, 5]) == 15" 2>/dev/null\n' > ~/testar.sh; chmod +x ~/testar.sh
+    verificar: |
+      t=$(mktemp -d); chmod 755 $t; s=$CASA/testar.sh; [ -x $s ] || exit 1
+      echo 'def total(i): return sum(i)' > $t/caixa.py; chmod 644 $t/caixa.py; (cd $t && como_aluno $s); a=$?
+      echo 'def total(i): return 0' > $t/caixa.py; (cd $t && como_aluno $s); b=$?; rm -rf $t
+      [ $a = 0 ] && [ $b = 1 ]
+  - titulo: Encontre o culpado
+    enunciado: Use o `git bisect` entre a `v1.0` e a `main`. Grave em `~/culpado.txt` o identificador do **primeiro** commit com defeito.
+    dica: "`git bisect start main v1.0` e `git bisect run ~/testar.sh`. O resultado também fica em `refs/bisect/bad`."
+    solucao: cd ~/caixa && git bisect start main v1.0 && git bisect run ~/testar.sh && git rev-parse refs/bisect/bad > ~/culpado.txt && git bisect reset
+    verificar: '[ "$(como_aluno git -C $CASA/caixa rev-parse --verify "$(tr -d "[:space:]" < $CASA/culpado.txt)^{commit}")" = "$(cat /opt/lab/ruim)" ]'
+  - titulo: Volte e corrija
+    enunciado: Encerre o bisect, volte para a `main` e corrija a função em um commit novo.
+    dica: "`git bisect reset`, `git switch main` e deixe `return sum(itens)`."
+    solucao: cd ~/caixa; git bisect reset; git switch main; sed -i 's/return sum.*/return sum(itens)/' caixa.py && git commit -am "Corrige a soma do caixa"
+    verificar: |
+      g="como_aluno git -C $CASA/caixa"
+      [ "$($g symbolic-ref --short HEAD)" = main ] && [ ! -f $CASA/caixa/.git/BISECT_LOG ] || exit 1
+      t=$(mktemp -d); $g show main:caixa.py > $t/caixa.py; (cd $t && python3 -B -c 'import caixa; assert caixa.total([10,5]) == 15 and caixa.total([1,2,3]) == 6'); r=$?; rm -rf $t
+      [ $r = 0 ] && [ "$($g rev-list --count v1.0..main)" -ge 61 ]
+  - titulo: Impeça que volte
+    enunciado: Instale em `~/caixa` um hook `pre-commit` que rode o seu teste e recuse o commit quando `total` estiver errado.
+    dica: Crie `.git/hooks/pre-commit`, com `#!/bin/bash` e a chamada ao `~/testar.sh`. Não esqueça a permissão de execução.
+    solucao: |
+      printf '#!/bin/bash\nexec "$HOME/testar.sh"\n' > ~/caixa/.git/hooks/pre-commit; chmod +x ~/caixa/.git/hooks/pre-commit
+    verificar: |
+      t=$(mktemp -d); cp -r $CASA/caixa $t/c; chown -R aluno:aluno $t; cd $t/c; h=$(como_aluno git -C $t/c rev-parse HEAD)
+      echo '# ok' >> caixa.py; como_aluno git -C $t/c commit -qam "commit valido"; a=$?
+      sed -i 's/return sum.*/return 0/' caixa.py; como_aluno git -C $t/c commit -qam "commit ruim"; b=$?; cd /; rm -rf $t
+      [ $a = 0 ] && [ $b != 0 ]

@@ -1,0 +1,27 @@
+cenas:
+  - titulo: Ache o commit culpado
+    fala: Funcionava na semana passada e hoje não funciona. No meio, há duzentos commits. Neste módulo, você encontra o responsável em oito testes, ou deixa o Git fazer isso sozinho.
+  - titulo: Dividir ao meio
+    fala: O bisect testa o commit do meio. Se está bom, o defeito veio depois. Se está ruim, veio antes. A cada resposta, metade dos suspeitos sai da lista.
+    tabela: [["Commits suspeitos", "Testes necessários"], ["10", "4"], ["200", "8"], ["1.000", "10"], ["1.000.000", "20"]]
+  - titulo: Na prática
+    fala: Você informa um commit ruim e um bom. O Git leva você até o meio e espera a sua resposta. No fim, ele aponta o primeiro commit com defeito.
+    terminal: |-
+      $ git bisect start HEAD v1.0
+      Bisecting: 100 revisions left to test (roughly 7 steps)
+      $ git bisect good
+      Bisecting: 50 revisions left to test (roughly 6 steps)
+      $ git bisect bad
+  - titulo: Deixe rodar sozinho
+    fala: Se um comando consegue dizer se está bom ou ruim, entregue o comando ao Git. Zero quer dizer bom. Um quer dizer ruim. Ele testa tudo enquanto você toma um café.
+    terminal: |-
+      $ git bisect start HEAD v1.0
+      $ git bisect run ./testar.sh
+      e02c771 is the first bad commit
+      $ git bisect reset
+  - titulo: Evite antes de entrar
+    fala: Melhor que achar o defeito é impedir a entrada. Os hooks são scripts que o Git executa em certos momentos. O pré-commit pode recusar um commit com erro de sintaxe ou com uma senha.
+    fluxo: ["`git commit`", "pre-commit confere", "Passou?", "Commit criado"]
+  - titulo: Agora é com você
+    fala: No laboratório, você caça um defeito escondido entre sessenta commits e instala uma proteção para ele não voltar.
+    pontos: ["Escreva o teste", "Rode o bisect", "Crie o hook"]

@@ -1,0 +1,66 @@
+texto: |
+  Uma auditoria achou uma credencial **fictícia** no repositório `~/painel`. Alguém "removeu" o arquivo em um commit, mas ela continua no passado.
+
+  Considere que a credencial já foi trocada no sistema. Agora, limpe o repositório.
+preparar: |
+  mkdir painel && cd painel && git init -q -b main
+  git config user.name "Aluno" && git config user.email aluno@example.com
+  c() { git add -A; git commit -qm "$1"; }
+  echo 'print("painel")' > app.py; c "Cria o painel"
+  printf 'BANCO=painel\nCHAVE=ficticia-7Q2x-exemplo\n' > .env; c "Configura o ambiente"
+  for i in 1 2 3 4 5; do echo "# passo $i" >> app.py; c "Melhora o painel $i"; done
+  git rm -q --cached .env; git commit -qm "Remove o arquivo de ambiente"
+  echo '# fim' >> app.py; git add app.py; git commit -qm "Finaliza o painel"
+  git tag v1.0
+  chown -R aluno:aluno /home/aluno/painel
+tarefas:
+  - titulo: Ache a origem
+    enunciado: Grave em `~/origem.txt` o identificador **atual** do commit que colocou a credencial no repositório. Faça isto antes de limpar.
+    dica: "`git log --all --diff-filter=A --format=%h -- .env` mostra o commit que acrescentou o arquivo."
+    solucao: cd ~/painel && git log --all --diff-filter=A --format=%h -- .env > ~/origem.txt && git log -1 --format=%s $(cat ~/origem.txt) > ~/titulo.txt
+    verificar: |
+      o=$(tr -d '[:space:]' < $CASA/origem.txt); g="como_aluno git -C $CASA/painel"
+      [[ $o =~ ^[0-9a-f]{7,40}$ ]] || exit 1
+      if $g cat-file -e $o 2>/dev/null; then [ "$($g log -1 --format=%s $o)" = "Configura o ambiente" ]; else [ -z "$($g log --all --format=%h -- .env)" ]; fi
+  - titulo: Ignore daqui para a frente
+    enunciado: Faça o Git ignorar o `.env`, mas crie e registre um `.env.exemplo` com as chaves `BANCO=` e `CHAVE=`, sem valores verdadeiros.
+    dica: Crie o `.gitignore`, o `.env.exemplo` e faça um commit com os dois.
+    solucao: |
+      cd ~/painel && printf '.env\n' > .gitignore && printf 'BANCO=\nCHAVE=\n' > .env.exemplo
+      git add .gitignore .env.exemplo && git commit -m "Documenta as variáveis de ambiente"
+    verificar: |
+      g="como_aluno git -C $CASA/painel"
+      $g check-ignore -q .env && ! $g check-ignore -q .env.exemplo && e=$($g show main:.env.exemplo) && grep -q '^BANCO=' <<<"$e" && grep -q '^CHAVE=' <<<"$e" && ! grep -q 7Q2x <<<"$e"
+  - titulo: Limpe todos os commits
+    enunciado: Reescreva o histórico, com as tags, para que nenhum commit de nenhum branch ou tag contenha o `.env`. O resto do trabalho continua.
+    dica: Use o `git filter-branch` com `--index-filter`, como no texto. O aviso dele pode ser ignorado aqui.
+    solucao: |
+      cd ~/painel && FILTER_BRANCH_SQUELCH_WARNING=1 git filter-branch -f --index-filter 'git rm --cached --ignore-unmatch .env' --prune-empty --tag-name-filter cat -- --all
+    verificar: |
+      g="como_aluno git -C $CASA/painel"
+      [ -z "$($g log --branches --tags --format=%h -- .env)" ] && $g show v1.0:app.py | grep -q '# fim' && [ "$($g rev-list --count main)" -ge 7 ] && $g cat-file -e main:.env.exemplo
+  - titulo: Apague as sobras
+    enunciado: Remova as cópias guardadas em `refs/original` e no reflog, de modo que a credencial não exista mais em nenhum objeto do repositório.
+    dica: São três comandos, no fim do texto "Limpar o histórico".
+    solucao: |
+      cd ~/painel && git for-each-ref --format='%(refname)' refs/original | xargs -r -n1 git update-ref -d
+      git reflog expire --expire=now --all && git gc --prune=now
+    verificar: |
+      cd $CASA/painel && g="como_aluno git -C $CASA/painel"
+      ! $g cat-file --batch-all-objects --batch-check='%(objectname) %(objecttype)' | awk '$2=="blob"{print $1}' | while read o; do $g cat-file -p $o; done | grep -q 7Q2x && $g cat-file -e main:app.py
+  - titulo: Barre a próxima
+    enunciado: Crie um hook `pre-commit` que recuse commits com linhas novas contendo `CHAVE=` seguido de algum valor. `CHAVE=` vazio continua permitido.
+    dica: "`git diff --cached -U0 | grep -qE '^\\+.*CHAVE=.+'` encontra. Nesse caso, saia com 1."
+    solucao: |
+      cat > ~/painel/.git/hooks/pre-commit <<'FIM'
+      #!/bin/bash
+      if git diff --cached -U0 | grep -qE '^\+.*CHAVE=[^[:space:]]+'; then
+        echo "Credencial encontrada no commit." >&2; exit 1
+      fi
+      FIM
+      chmod +x ~/painel/.git/hooks/pre-commit
+    verificar: |
+      t=$(mktemp -d); cp -r $CASA/painel $t/p; chown -R aluno:aluno $t; g="como_aluno git -C $t/p"
+      echo 'CHAVE=' > $t/p/a.txt; $g add a.txt; $g commit -qm "chave vazia"; a=$?
+      echo 'CHAVE=valor-falso' > $t/p/b.txt; $g add b.txt; $g commit -qm "chave cheia"; b=$?; rm -rf $t
+      [ $a = 0 ] && [ $b != 0 ]

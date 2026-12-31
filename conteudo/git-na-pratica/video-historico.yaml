@@ -1,0 +1,27 @@
+cenas:
+  - titulo: Um histórico que conta a história
+    fala: Daqui a seis meses, alguém vai perguntar por que esta linha existe. Neste módulo, você aprende a escrever commits que respondem e a encontrar essa resposta.
+  - titulo: Um commit, uma ideia
+    fala: Um bom commit faz uma coisa só. Assim ele pode ser revisado em minutos e desfeito sem levar nada junto. Se a mensagem precisa da palavra e, provavelmente são dois commits.
+    pontos: ["Pequeno e completo", "Uma única ideia", "Pode ser desfeito sozinho"]
+  - titulo: A mensagem explica o porquê
+    fala: O que mudou, o próprio código mostra. A mensagem deve dizer por que mudou. Compare estes dois exemplos e pense em qual deles ajuda quem está investigando um defeito.
+    tabela: [["Vago", "Útil"], ["ajustes", "Limita o upload a 10 MB"], ["corrige bug", "Evita cobrança dupla ao recarregar"]]
+  - titulo: Leia o passado
+    fala: O log mostra a sequência. O show abre um commit. E o blame diz qual commit deixou cada linha como está. Use o blame para achar o contexto, e não o culpado.
+    terminal: |-
+      $ git log --oneline -3
+      a81f3c2 Limita o upload a 10 MB
+      77b0e19 Mostra o tamanho do arquivo
+      1c9d4aa Cria a tela de envio
+      $ git blame -L 12,12 envio.py
+      a81f3c2 (Caio 2026-02-10) LIMITE = 10_000_000
+  - titulo: Busque pelo conteúdo
+    fala: Quer saber quando um texto entrou ou saiu do projeto? A opção S maiúsculo procura em todo o histórico o commit que mudou a quantidade de vezes em que ele aparece.
+    terminal: |-
+      $ git log --oneline -S 'desconto_antigo'
+      e02c771 Remove a regra antiga de desconto
+      58aa1f0 Cria o cálculo de desconto
+  - titulo: Agora é com você
+    fala: No laboratório, você recebe um projeto com meses de história e vai responder a perguntas que só o histórico sabe.
+    pontos: ["Quem mudou esta linha?", "Quando o texto sumiu?", "O que entrou nesta versão?"]

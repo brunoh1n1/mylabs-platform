@@ -47,8 +47,8 @@ tarefas:
     verificar: |
       s=$CASA/manutencao/unico.sh; [ -x $s ] || exit 1
       como_aluno $s || exit 1
-      como_aluno flock -o /tmp/limpar.lock sleep 4 & p=$!; sleep 0.7
-      i=$(date +%s%N); como_aluno timeout 3 $s; c=$?; f=$(date +%s%N); kill $p
+      como_aluno flock -o /tmp/limpar.lock sleep 4 & sleep 0.7
+      i=$(date +%s%N); como_aluno timeout 3 $s; c=$?; f=$(date +%s%N); pkill -f 'flock -o .tmp.limpar'; sleep 0.2
       [ $c != 0 ] && [ $c != 124 ] && [ $(( (f - i) / 1000000 )) -lt 2500 ]
   - titulo: Monte a agenda
     enunciado: "Em `~/manutencao/agenda.cron`, escreva três linhas: `/opt/backup.sh` todo dia às 3h30, `/opt/limpar.sh` a cada 15 minutos e `/opt/relatorio.sh` às 8h de segunda a sexta. O backup deve registrar a saída **e os erros** em `/var/log/backup.log`, sem apagar o que já existe."

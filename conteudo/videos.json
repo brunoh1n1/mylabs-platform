@@ -1,4 +1,94 @@
 {
+ "git-na-pratica/video-branches": {
+  "arquivos": {
+   "jpg": "e501459ac67496c48e07209720e4851dad7ecac679e53b64d7dd1f526d33c372",
+   "mp4": "87bdb77e8a2c7c131ff2a7eb7c28edb2e1a6a016c60bc49fda3d2c181edb40c3",
+   "vtt": "f68458be70652208c7f3590b434e6cc8407e7102df7098d158449175d9aed646"
+  },
+  "assinatura": "5f9362bd206819b1",
+  "segundos": 55
+ },
+ "git-na-pratica/video-desfazer": {
+  "arquivos": {
+   "jpg": "f1b6903c9fbc1d9678addcec76b239449b509f8ccf58c410e891612beefa1ba1",
+   "mp4": "e051cf5e8aff0e0b234d1d69cb86278c57e020a033b92004e9f93c1294b1e3a9",
+   "vtt": "2032ad8a29c13e1d1c22a97c1c2673544becc428dffccab1d487ce976de707a6"
+  },
+  "assinatura": "afb797e458ef5d9b",
+  "segundos": 61
+ },
+ "git-na-pratica/video-fundamentos": {
+  "arquivos": {
+   "jpg": "2e17e8b6e74030809e917e7207d43adf15552a7f5735be47ec1f0cc53481860f",
+   "mp4": "d71e13c3c38d216b7d82966b8cd08cac8c7c2169680f19da276662a3c0a7bf5b",
+   "vtt": "d291a09e80783bf7648e051f5dbf38d6441ec7c94d8af7dd197586b0facb8d96"
+  },
+  "assinatura": "7689e1df93c1453a",
+  "segundos": 60
+ },
+ "git-na-pratica/video-historico": {
+  "arquivos": {
+   "jpg": "617a4e8f2b83ce5591bceb92701efe9225a73236a224f4a77482a421a63b4480",
+   "mp4": "b2d73edf74ff6235cea61ccd457a9bc4ce87317351ed6530aef5602b31143893",
+   "vtt": "aea487e466b3c7400a5abdfaf4e0ea8ef9ed34a5485cc5a579ad2d7b64855c33"
+  },
+  "assinatura": "d9d890f24cb41757",
+  "segundos": 58
+ },
+ "git-na-pratica/video-investigar": {
+  "arquivos": {
+   "jpg": "4915a79ac85fcd687061b9f3eaa4597fb58f4d7ce5f2f755760191c8c86c8c22",
+   "mp4": "1eeb43246c0eda73cba58feafbe9df6154c068cfbbf16fca43059dcbdebfbba4",
+   "vtt": "c0c0be454232883d8cb9bed05c82e0d27a0ee976d73d5ed9d2c46bec97bb14b9"
+  },
+  "assinatura": "23a8341fadb6179a",
+  "segundos": 61
+ },
+ "git-na-pratica/video-projeto": {
+  "arquivos": {
+   "jpg": "a8eb595d796de23266461ee2752c07124b767a7f5f60d77f00471a6f9ef00237",
+   "mp4": "7ff59ad01f027b82bcd4ec4abc2a6e100c3ab3500576b698a05a4ed88fe3bd82",
+   "vtt": "53cf95bb8d4f2622f1252ef2a60269271200e031257880eba6b84870b4053274"
+  },
+  "assinatura": "fa9b9b516de3f4de",
+  "segundos": 48
+ },
+ "git-na-pratica/video-rebase": {
+  "arquivos": {
+   "jpg": "b66a3919a0ad4136985fad095db98e6bab37399b3c6dae694f0376b3adf770f5",
+   "mp4": "2490bff1b71f0497b8b7bca7defcb0f323ba5bcac1d33c86fbb0ee509827f9cf",
+   "vtt": "4b973dddc681ef3f8f7ea6f17365f1965b3200aa4a3930143eb40cbd4fe2ca72"
+  },
+  "assinatura": "ba05bfd0c0bf82b5",
+  "segundos": 54
+ },
+ "git-na-pratica/video-remotos": {
+  "arquivos": {
+   "jpg": "bb95b3682621af9dcc147a6c6a585764f74e0df07cd0bd34fe5e9df535682fca",
+   "mp4": "f38562ca869dc77986d6e5665c9e9178404411ca94062cc77602534e92d3c5d2",
+   "vtt": "dffd37f19e110c702f285cca8daf5f1b9ebb81a552a88694adcb5d249568f0a2"
+  },
+  "assinatura": "83e62b745bc0db8f",
+  "segundos": 59
+ },
+ "git-na-pratica/video-segredos": {
+  "arquivos": {
+   "jpg": "524b251271c4dcb4477a94ef8d89b369ada2dba489a7277ae4a945a83436d592",
+   "mp4": "95c38d788bb022e91a32439caf0fe867f69b6ed04583d07a715e6014b01e452f",
+   "vtt": "d156de41e61f548f0786f4fb454dbdf609faf315821e07f3c63eba0933822107"
+  },
+  "assinatura": "31df3496353af558",
+  "segundos": 58
+ },
+ "git-na-pratica/video-versoes": {
+  "arquivos": {
+   "jpg": "369a49109936ddabe69ea69df0b3ca75913304bc836d67b5d18f6323d554846d",
+   "mp4": "b028be428bd7a75b6205966b467aa0f0eeb9862fb3dab4a026c955c6d989c982",
+   "vtt": "4ef6ff6f6e957bd718636cee62ffa1f6f87987fafffae2659a1fdbf01e6c97f3"
+  },
+  "assinatura": "a2f575edac947607",
+  "segundos": 61
+ },
  "linux-na-pratica/video-busca": {
   "arquivos": {
    "jpg": "422f22284b6d883f222ff3b0a720c22a4c01ddc14434a785ba809f98e6f2e582",

@@ -1,0 +1,26 @@
+cenas:
+  - titulo: Um histórico limpo
+    fala: Seu branch tem dez commits chamados ajuste, ajuste dois e agora vai. Neste módulo, você aprende a arrumar a casa antes de receber visita.
+  - titulo: O que o rebase faz
+    fala: O rebase pega os seus commits e os refaz, um por um, sobre um novo ponto de partida. O resultado é uma linha reta, como se você tivesse começado hoje.
+    fluxo: ["Guarda seus commits", "Vai para a `main` atual", "Reaplica um por um"]
+  - titulo: Commits refeitos são outros
+    fala: Preste atenção neste detalhe. Os commits refeitos têm outro identificador. Para o Git, são novos. Por isso existe uma regra de ouro. Não faça rebase do que outras pessoas já estão usando.
+    pontos: ["Branch só seu: pode", "Branch compartilhado: não", "Na dúvida, use merge"]
+  - titulo: Rebase interativo
+    fala: Com a opção i, o Git abre uma lista com os seus commits. Troque a palavra pick para juntar, renomear ou descartar. Salve, e ele executa o plano.
+    codigo: |-
+      pick   1c9d4aa Cria a exportação
+      fixup  77b0e19 ajuste
+      fixup  a81f3c2 agora vai
+      reword 5d21b08 testes
+      drop   e02c771 print de debug
+  - titulo: Pegar um commit só
+    fala: Às vezes, você quer apenas um commit de outro branch, como uma correção urgente. O cherry pick copia esse commit para onde você está.
+    terminal: |-
+      $ git switch versao-1
+      $ git cherry-pick 9b03d7e
+      [versao-1 c41e2f8] Corrige falha no login
+  - titulo: Agora é com você
+    fala: No laboratório, você vai transformar um branch bagunçado em dois commits claros e prontos para revisão.
+    pontos: ["Atualize sobre a `main`", "Junte os commits provisórios", "Leve a correção para outra versão"]

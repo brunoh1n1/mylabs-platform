@@ -1,0 +1,27 @@
+cenas:
+  - titulo: Trabalhar com a equipe
+    fala: Até aqui, tudo aconteceu na sua máquina. Neste módulo, seu repositório conversa com outros, e você aprende a sincronizar sem atropelar ninguém.
+  - titulo: Um remoto é outro repositório
+    fala: O GitHub não é o Git. É um lugar que hospeda repositórios. Para o Git, ele é só um remoto, um endereço com um apelido. O apelido padrão é origin.
+    fluxo: ["Seu repositório", "`push` envia", "origin", "`fetch` traz"]
+  - titulo: Fetch é seguro
+    fala: O fetch busca as novidades e guarda em separado, sem tocar no seu trabalho. Só depois você decide o que fazer. O pull faz as duas coisas de uma vez, busca e junta.
+    tabela: [["Comando", "O que faz"], ["`git fetch`", "busca, sem mexer em nada seu"], ["`git merge origin/main`", "junta o que foi buscado"], ["`git pull`", "os dois de uma vez"]]
+  - titulo: Push recusado
+    fala: Se alguém enviou antes de você, o servidor recusa o seu envio. É proteção, não é defeito. Busque as novidades, junte e envie de novo. Nunca force para se livrar da mensagem.
+    terminal: |-
+      $ git push
+      ! [rejected] main -> main (fetch first)
+      $ git fetch
+      $ git rebase origin/main
+      $ git push
+  - titulo: Veja a diferença
+    fala: Quer saber quem está na frente? Compare o seu branch com o do servidor. O que está de um lado é o que falta enviar. O que está do outro é o que falta receber.
+    terminal: |-
+      $ git status -sb
+      ## main...origin/main [ahead 2, behind 1]
+      $ git log --oneline main..origin/main
+      77b0e19 Mostra o prazo na tela
+  - titulo: Agora é com você
+    fala: No laboratório, você divide um repositório com uma colega. Ela envia um commit bem na hora em que você ia enviar o seu.
+    pontos: ["Clone e envie", "Receba a recusa", "Sincronize e envie de novo"]

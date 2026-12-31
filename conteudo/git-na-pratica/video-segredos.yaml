@@ -1,0 +1,24 @@
+cenas:
+  - titulo: Segredos fora do histórico
+    fala: Uma chave enviada por engano a um repositório público costuma ser encontrada por robôs em poucos minutos. Neste módulo, você aprende a evitar e a reagir na ordem certa.
+  - titulo: O histórico não esquece
+    fala: Apagar a senha em um commit novo não resolve. Ela continua nos commits antigos, e qualquer pessoa com um clone consegue ler.
+    terminal: |-
+      $ git rm --cached .env && git commit -m "remove segredo"
+      $ git log --all --oneline -- .env
+      9b03d7e remove segredo
+      1c9d4aa cria o projeto
+      $ git show 1c9d4aa:.env
+      SENHA_BANCO=exemplo-ficticio
+  - titulo: Primeiro, troque
+    fala: Vazou? A primeira ação é invalidar a credencial no sistema em que ela vale. Limpar o histórico vem depois. Enquanto a chave funcionar, o risco continua, não importa o que você faça no Git.
+    fluxo: ["Troque a credencial", "Confira o uso indevido", "Limpe o histórico", "Previna"]
+  - titulo: Reescrever com cuidado
+    fala: A limpeza refaz todos os commits, então os identificadores mudam. A equipe inteira precisa clonar de novo. Combine antes, e lembre que cópias antigas ainda têm o segredo.
+    pontos: ["Todos os identificadores mudam", "Cada pessoa clona de novo", "Cópias antigas continuam com o segredo"]
+  - titulo: Guarde no lugar certo
+    fala: O repositório guarda o nome da variável, com um valor de exemplo. O valor verdadeiro fica em um cofre ou nos segredos da pipeline, e chega ao programa só na hora de rodar.
+    tabela: [["No repositório", "Fora dele"], ["`.env.exemplo`", "`.env`"], ["nome da variável", "valor verdadeiro"]]
+  - titulo: Agora é com você
+    fala: No laboratório, uma credencial fictícia está no histórico há meses. Encontre todas as aparições, limpe e deixe uma proteção.
+    pontos: ["Procure em todo o histórico", "Remova de todos os commits", "Impeça a próxima"]

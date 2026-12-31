@@ -1,0 +1,57 @@
+texto: |
+  O branch `exportar`, em `~/relatorios`, funciona, mas o histórico é uma bagunça: commits provisórios, um arquivo de debug e uma correção urgente perdida no meio. A `main` andou enquanto isso.
+
+  Ninguém mais usa o `exportar`, então você pode reescrevê-lo. O editor é o `nano`: `Ctrl`+`O` e Enter salvam, `Ctrl`+`X` sai.
+preparar: |
+  mkdir relatorios && cd relatorios && git init -q -b main
+  git config user.name "Aluno" && git config user.email aluno@example.com
+  c() { git add -A; git commit -qm "$1"; }
+  echo 'def gerar(): return [1, 2]' > relatorio.py; echo 'def entrar(senha): return True' > login.py; c "Cria o relatório"
+  git branch versao-1
+  git switch -qc exportar
+  echo 'def csv(d): return ",".join(d)' > exportar.py; c "Exporta em CSV"
+  echo 'def csv(d): return ",".join(map(str, d))' > exportar.py; c "ajuste"
+  echo 'x = 1' > debug.py; c "debug temporario"
+  echo 'def entrar(senha): return len(senha) > 0' > login.py; c "Corrige login que aceitava senha vazia"
+  printf 'def csv(d): return ",".join(map(str, d))\ndef json(d): return str(d)\n' > exportar.py; c "Exporta em JSON"
+  git switch -q main; echo '# Relatórios' > README.md; c "Cria o README"
+  mkdir -p /opt/lab && git rev-parse main > /opt/lab/main
+  chown -R aluno:aluno /home/aluno/relatorios
+tarefas:
+  - titulo: Leve a correção para a versão 1
+    enunciado: A versão 1 também aceita senha vazia. Copie **só** o commit da correção do login para o branch `versao-1`.
+    dica: Ache o código com `git log --oneline exportar`. Depois, `git switch versao-1` e `git cherry-pick CÓDIGO`.
+    solucao: cd ~/relatorios && git switch versao-1 && git cherry-pick $(git log exportar --format=%h --grep='Corrige login')
+    verificar: |
+      g="como_aluno git -C $CASA/relatorios"
+      $g show versao-1:login.py | grep -q 'len(senha)' && [ "$($g rev-list --count versao-1)" = 2 ] && ! $g cat-file -e versao-1:exportar.py
+  - titulo: Atualize o exportar
+    enunciado: Refaça o branch `exportar` em cima da `main` atual, com rebase. Não pode sobrar commit de merge.
+    dica: "`git switch exportar` e `git rebase main`."
+    solucao: cd ~/relatorios && git switch exportar && git rebase main
+    verificar: |
+      g="como_aluno git -C $CASA/relatorios"
+      $g merge-base --is-ancestor $(cat /opt/lab/main) exportar && [ -z "$($g rev-list --merges exportar)" ] && [ ! -d $CASA/relatorios/.git/rebase-merge ]
+  - titulo: Descarte o debug
+    enunciado: O commit "debug temporario" e o arquivo `debug.py` não podem existir em nenhum ponto do histórico de `exportar`.
+    dica: "`git rebase -i main` e troque `pick` por `drop` nessa linha."
+    solucao: cd ~/relatorios && GIT_SEQUENCE_EDITOR="sed -i '/debug/s/^pick/drop/'" git rebase -i main
+    verificar: |
+      g="como_aluno git -C $CASA/relatorios"
+      [ -z "$($g log exportar --format=%h -- debug.py)" ] && $g show exportar:exportar.py | grep -q json && $g merge-base --is-ancestor $(cat /opt/lab/main) exportar
+  - titulo: Junte o ajuste
+    enunciado: O commit "ajuste" deve ser incorporado ao "Exporta em CSV". Restam **três** commits depois da `main`, e o conteúdo final é o mesmo.
+    dica: No `git rebase -i main`, troque `pick` por `fixup` na linha do ajuste, logo abaixo do CSV.
+    solucao: cd ~/relatorios && GIT_SEQUENCE_EDITOR="sed -i '/ ajuste/s/^pick/fixup/'" git rebase -i main
+    verificar: |
+      g="como_aluno git -C $CASA/relatorios"
+      b=$(cat /opt/lab/main); [ "$($g rev-list --count $b..exportar)" = 3 ] || exit 1
+      c=$($g log $b..exportar --reverse --format=%H | head -1)
+      $g show $c:exportar.py | grep -q 'map(str' && $g show exportar:exportar.py | grep -q json && $g show exportar:login.py | grep -q 'len(senha)'
+  - titulo: Entregue na main
+    enunciado: Incorpore o `exportar` à `main` apenas avançando o marcador, sem commit de merge.
+    dica: "`git switch main` e `git merge --ff-only exportar`."
+    solucao: cd ~/relatorios && git switch main && git merge --ff-only exportar
+    verificar: |
+      g="como_aluno git -C $CASA/relatorios"
+      [ "$($g rev-parse main)" = "$($g rev-parse exportar)" ] && [ -z "$($g rev-list --merges main)" ] && [ "$($g rev-list --count $(cat /opt/lab/main)..main)" = 3 ]

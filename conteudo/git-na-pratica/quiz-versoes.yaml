@@ -1,0 +1,21 @@
+perguntas:
+  - pergunta: Você removeu um campo da resposta de uma API pública. A versão atual é 2.3.1. Qual a próxima?
+    opcoes: ["2.3.2", "2.4.0", "3.0.0", "2.3.1-b"]
+    certa: 2
+    explicacao: Quem usava o campo vai quebrar, então é uma mudança incompatível.
+  - pergunta: A tag `v1.4.0` foi publicada com um erro. O que fazer?
+    opcoes: ["Mover a tag para o commit certo", "Publicar a `v1.4.1`", "Apagar o repositório", "Avisar por mensagem e deixar"]
+    certa: 1
+    explicacao: Quem já baixou a v1.4.0 não seria avisado de que o conteúdo mudou.
+  - pergunta: De onde deve partir a correção urgente de um defeito em produção?
+    opcoes: ["Da tag que está no ar", "Da `main`", "Do branch mais recente", "Do primeiro commit"]
+    certa: 0
+    explicacao: Partir da `main` levaria junto novidades ainda não testadas.
+  - pergunta: Você corrigiu em produção e não levou a correção para a `main`. O que acontece?
+    opcoes: ["Nada", "O Git avisa sozinho", "A tag é apagada", "O defeito volta na próxima versão"]
+    certa: 3
+    explicacao: A próxima versão sai da `main`, que ainda tem o defeito.
+  - pergunta: Você criou uma tag e rodou `git push`. Ela não apareceu no servidor. Por quê?
+    opcoes: ["Tags são só locais", "O `git push` comum não envia tags", "Faltou permissão", "A tag é inválida"]
+    certa: 1
+    explicacao: Use `git push origin NOME` ou `git push --follow-tags`.
